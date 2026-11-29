@@ -7,6 +7,8 @@ This log is for tracking changes that may not be pertinent to the individual too
 Changes
 -------
 
+- **2026-11-28** Made some GUI modals resizable (and stretching properly).
+
 - **2026-11-14** Installer can now be installed for current user only.
 
 - **2026-10-16** Made process modals cancellable.

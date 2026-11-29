@@ -19,6 +19,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -60,20 +61,268 @@ public final class ModalFactory
 	 * @param title the modal title.
 	 * @param contentPane the content pane that also contains a way to extract values from it.
 	 * @param validator the validator function for the input. Input parameter is the selected choice; returns true if modal can continue, false if not.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
 	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
 	 * @param choices the boolean choices on the modal (one must return <code>true</code> for a non-null response).
 	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
 	 */
 	@SafeVarargs
-	public static <C extends Container, T> T settingsModal(Container owner, List<Image> icons, String title, C contentPane, Predicate<Boolean> validator, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	public static <C extends Container, T> T settingsModal(Container owner, List<Image> icons, String title, C contentPane, Predicate<C> validator, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
 	{
-		Boolean out = modal(owner, icons, title, ModalityType.APPLICATION_MODAL, contentPane, validator, choices).openThenDispose();
+		Modal<Boolean> modal = modal(owner, icons, title, ModalityType.APPLICATION_MODAL, contentPane, validator, choices);
+		if (modalModifier != null)
+			modalModifier.accept(modal);
+		Boolean out = modal.openThenDispose();
 		if (out == Boolean.TRUE)
 			return settingExtractor.apply(contentPane);
 		else
 			return null;
 	}
 	
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param owner the owning component.
+	 * @param icon the modal icon.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @param choices the boolean choices on the modal (one must return <code>true</code> for a non-null response).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	@SafeVarargs
+	public static <C extends Container, T> T settingsModal(Container owner, Image icon, String title, C contentPane, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	{
+		return settingsModal(owner, icon, title, contentPane, null, modalModifier, settingExtractor, choices);
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections. 
+	 * Supplies only one choice: OK.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param owner the owning component.
+	 * @param icon the modal icon.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param validator the validator function for the input. Input parameter is the selected choice; returns true if modal can continue, false if not.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	public static <C extends Container, T> T settingsModal(Container owner, Image icon, String title, C contentPane, Predicate<C> validator, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor)
+	{
+		return settingsModal(owner, icon, title, contentPane, validator, modalModifier, settingExtractor, choice("OK", KeyEvent.VK_O, true));
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections. 
+	 * Supplies only one choice: OK.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param owner the owning component.
+	 * @param icon the modal icon.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	public static <C extends Container, T> T settingsModal(Container owner, Image icon, String title, C contentPane, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor)
+	{
+		return settingsModal(owner, icon, title, contentPane, null, modalModifier, settingExtractor, choice("OK", KeyEvent.VK_O, true));
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections. 
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param owner the owning component.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param validator the validator function for the input. Input parameter is the selected choice; returns true if modal can continue, false if not.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @param choices the boolean choices on the modal (one must return <code>true</code> for a non-null response).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	@SafeVarargs
+	public static <C extends Container, T> T settingsModal(Container owner, String title, C contentPane, Predicate<C> validator, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	{
+		return settingsModal(owner, (Image)null, title, contentPane, validator, modalModifier, settingExtractor, choices);
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections. 
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param owner the owning component.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @param choices the boolean choices on the modal (one must return <code>true</code> for a non-null response).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	@SafeVarargs
+	public static <C extends Container, T> T settingsModal(Container owner, String title, C contentPane, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	{
+		return settingsModal(owner, (Image)null, title, contentPane, null, modalModifier, settingExtractor, choices);
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections. 
+	 * Supplies only one choice: OK.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param owner the owning component.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param validator the validator function for the input. Input parameter is the selected choice; returns true if modal can continue, false if not.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	public static <C extends Container, T> T settingsModal(Container owner, String title, C contentPane, Predicate<C> validator, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor)
+	{
+		return settingsModal(owner, (Image)null, title, contentPane, validator, modalModifier, settingExtractor, choice("OK", KeyEvent.VK_O, true));
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections. 
+	 * Supplies only one choice: OK.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param owner the owning component.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	public static <C extends Container, T> T settingsModal(Container owner, String title, C contentPane, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor)
+	{
+		return settingsModal(owner, (Image)null, title, contentPane, modalModifier, settingExtractor, choice("OK", KeyEvent.VK_O, true));
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections.
+	 * An optional validator can be executed if the user selects a choice that is set up to call it before the choice is confirmed.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param owner the owning component.
+	 * @param icons the modal icons.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param validator the validator function for the input. Input parameter is the selected choice; returns true if modal can continue, false if not.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @param choices the boolean choices on the modal (one must return <code>true</code> for a non-null response).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	@SafeVarargs
+	public static <C extends Container, T> T settingsModal(Container owner, List<Image> icons, String title, C contentPane, Predicate<C> validator, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	{
+		return settingsModal(owner, icons, title, contentPane, validator, null, settingExtractor, choices);
+	}
+	
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param icons the modal icons.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param validator the validator function for the input. Input parameter is the selected choice; returns true if modal can continue, false if not.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @param choices the boolean choices on the modal (one must return <code>true</code> for a non-null response).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	@SafeVarargs
+	public static <C extends Container, T> T settingsModal(List<Image> icons, String title, C contentPane, Predicate<C> validator, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	{
+		return settingsModal(null, icons, title, contentPane, validator, modalModifier, settingExtractor, choices);
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param icons the modal icons.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @param choices the boolean choices on the modal (one must return <code>true</code> for a non-null response).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	@SafeVarargs
+	public static <C extends Container, T> T settingsModal(List<Image> icons, String title, C contentPane, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	{
+		return settingsModal(null, icons, title, contentPane, null, modalModifier, settingExtractor, choices);
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections. 
+	 * Supplies only one choice: OK.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param icons the modal icons.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param validator the validator function for the input. Input parameter is the selected choice; returns true if modal can continue, false if not.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	public static <C extends Container, T> T settingsModal(List<Image> icons, String title, C contentPane, Predicate<C> validator, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor)
+	{
+		return settingsModal(null, icons, title, contentPane, validator, modalModifier, settingExtractor, choice("OK", KeyEvent.VK_O, true));
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections. 
+	 * Supplies only one choice: OK.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param icons the modal icons.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	public static <C extends Container, T> T settingsModal(List<Image> icons, String title, C contentPane, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor)
+	{
+		return settingsModal(null, icons, title, contentPane, null, modalModifier, settingExtractor, choice("OK", KeyEvent.VK_O, true));
+	}
+
 	/**
 	 * Creates a modal intended to display a complex pane that contains a set of fields
 	 * or values that a user can change, and gathers those values into an object if the user
@@ -91,7 +340,7 @@ public final class ModalFactory
 	@SafeVarargs
 	public static <C extends Container, T> T settingsModal(Container owner, List<Image> icons, String title, C contentPane, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
 	{
-		return settingsModal(owner, icons, title, contentPane, settingExtractor, choices);
+		return settingsModal(owner, icons, title, contentPane, null, null, settingExtractor, choices);
 	}
 	
 	/**
@@ -109,7 +358,7 @@ public final class ModalFactory
 	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
 	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
 	 */
-	public static <C extends Container, T> T settingsModal(Container owner, List<Image> icons, String title, C contentPane, Predicate<Boolean> validator, Function<C, T> settingExtractor)
+	public static <C extends Container, T> T settingsModal(Container owner, List<Image> icons, String title, C contentPane, Predicate<C> validator, Function<C, T> settingExtractor)
 	{
 		return settingsModal(owner, icons, title, contentPane, validator, settingExtractor, choice("OK", KeyEvent.VK_O, true));
 	}
@@ -144,18 +393,43 @@ public final class ModalFactory
 	 * @param title the modal title.
 	 * @param contentPane the content pane that also contains a way to extract values from it.
 	 * @param validator the validator function for the input. Input parameter is the selected choice; returns true if modal can continue, false if not.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
 	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
 	 * @param choices the boolean choices on the modal (one must return <code>true</code> for a non-null response).
 	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
 	 */
 	@SafeVarargs
-	public static <C extends Container, T> T settingsModal(Container owner, Image icon, String title, C contentPane, Predicate<Boolean> validator, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	public static <C extends Container, T> T settingsModal(Container owner, Image icon, String title, C contentPane, Predicate<C> validator, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
 	{
-		Boolean out = modal(owner, icon, title, ModalityType.APPLICATION_MODAL, contentPane, validator, choices).openThenDispose();
+		Modal<Boolean> modal = modal(owner, icon, title, ModalityType.APPLICATION_MODAL, contentPane, validator, choices);
+		if (modalModifier != null)
+			modalModifier.accept(modal);
+		Boolean out = modal.openThenDispose();
 		if (out == Boolean.TRUE)
 			return settingExtractor.apply(contentPane);
 		else
 			return null;
+	}
+	
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param owner the owning component.
+	 * @param icon the modal icon.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param validator the validator function for the input. Input parameter is the selected choice; returns true if modal can continue, false if not.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @param choices the boolean choices on the modal (one must return <code>true</code> for a non-null response).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	@SafeVarargs
+	public static <C extends Container, T> T settingsModal(Container owner, Image icon, String title, C contentPane, Predicate<C> validator, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	{
+		return settingsModal(owner, icon, title, contentPane, validator, null, settingExtractor, choices);
 	}
 	
 	/**
@@ -175,7 +449,7 @@ public final class ModalFactory
 	@SafeVarargs
 	public static <C extends Container, T> T settingsModal(Container owner, Image icon, String title, C contentPane, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
 	{
-		return settingsModal(owner, icon, title, contentPane, null, settingExtractor, choices);
+		return settingsModal(owner, icon, title, contentPane, null, null, settingExtractor, choices);
 	}
 	
 	/**
@@ -193,9 +467,9 @@ public final class ModalFactory
 	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
 	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
 	 */
-	public static <C extends Container, T> T settingsModal(Container owner, Image icon, String title, C contentPane, Predicate<Boolean> validator, Function<C, T> settingExtractor)
+	public static <C extends Container, T> T settingsModal(Container owner, Image icon, String title, C contentPane, Predicate<C> validator, Function<C, T> settingExtractor)
 	{
-		return settingsModal(owner, icon, title, contentPane, validator, settingExtractor, choice("OK", KeyEvent.VK_O, true));
+		return settingsModal(owner, icon, title, contentPane, validator, null, settingExtractor, choice("OK", KeyEvent.VK_O, true));
 	}
 
 	/**
@@ -214,7 +488,7 @@ public final class ModalFactory
 	 */
 	public static <C extends Container, T> T settingsModal(Container owner, Image icon, String title, C contentPane, Function<C, T> settingExtractor)
 	{
-		return settingsModal(owner, icon, title, contentPane, null, settingExtractor, choice("OK", KeyEvent.VK_O, true));
+		return settingsModal(owner, icon, title, contentPane, null, null, settingExtractor, choice("OK", KeyEvent.VK_O, true));
 	}
 
 	/**
@@ -232,9 +506,9 @@ public final class ModalFactory
 	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
 	 */
 	@SafeVarargs
-	public static <C extends Container, T> T settingsModal(Container owner, String title, C contentPane, Predicate<Boolean> validator, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	public static <C extends Container, T> T settingsModal(Container owner, String title, C contentPane, Predicate<C> validator, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
 	{
-		return settingsModal(owner, (Image)null, title, contentPane, validator, settingExtractor, choices);
+		return settingsModal(owner, (Image)null, title, contentPane, validator, null, settingExtractor, choices);
 	}
 
 	/**
@@ -253,7 +527,7 @@ public final class ModalFactory
 	@SafeVarargs
 	public static <C extends Container, T> T settingsModal(Container owner, String title, C contentPane, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
 	{
-		return settingsModal(owner, (Image)null, title, contentPane, null, settingExtractor, choices);
+		return settingsModal(owner, (Image)null, title, contentPane, null, null, settingExtractor, choices);
 	}
 
 	/**
@@ -270,7 +544,7 @@ public final class ModalFactory
 	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
 	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
 	 */
-	public static <C extends Container, T> T settingsModal(Container owner, String title, C contentPane, Predicate<Boolean> validator, Function<C, T> settingExtractor)
+	public static <C extends Container, T> T settingsModal(Container owner, String title, C contentPane, Predicate<C> validator, Function<C, T> settingExtractor)
 	{
 		return settingsModal(owner, (Image)null, title, contentPane, validator, settingExtractor, choice("OK", KeyEvent.VK_O, true));
 	}
@@ -308,7 +582,7 @@ public final class ModalFactory
 	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
 	 */
 	@SafeVarargs
-	public static <C extends Container, T> T settingsModal(List<Image> icons, String title, C contentPane, Predicate<Boolean> validator, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	public static <C extends Container, T> T settingsModal(List<Image> icons, String title, C contentPane, Predicate<C> validator, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
 	{
 		return settingsModal(null, icons, title, contentPane, validator, settingExtractor, choices);
 	}
@@ -346,7 +620,7 @@ public final class ModalFactory
 	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
 	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
 	 */
-	public static <C extends Container, T> T settingsModal(List<Image> icons, String title, C contentPane, Predicate<Boolean> validator, Function<C, T> settingExtractor)
+	public static <C extends Container, T> T settingsModal(List<Image> icons, String title, C contentPane, Predicate<C> validator, Function<C, T> settingExtractor)
 	{
 		return settingsModal(null, icons, title, contentPane, validator, settingExtractor, choice("OK", KeyEvent.VK_O, true));
 	}
@@ -384,11 +658,91 @@ public final class ModalFactory
 	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
 	 */
 	@SafeVarargs
-	public static <C extends Container, T> T settingsModal(Image icon, String title, C contentPane, Predicate<Boolean> validator, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	public static <C extends Container, T> T settingsModal(Image icon, String title, C contentPane, Predicate<C> validator, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
 	{
 		return settingsModal(null, icon, title, contentPane, validator, settingExtractor, choices);
 	}	
 	
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param icon the modal icon.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param validator the validator function for the input. Input parameter is the selected choice; returns true if modal can continue, false if not.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @param choices the boolean choices on the modal (one must return <code>true</code> for a non-null response).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	@SafeVarargs
+	public static <C extends Container, T> T settingsModal(Image icon, String title, C contentPane, Predicate<C> validator, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	{
+		return settingsModal(null, icon, title, contentPane, validator, modalModifier, settingExtractor, choices);
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param icon the modal icon.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @param choices the boolean choices on the modal (one must return <code>true</code> for a non-null response).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	@SafeVarargs
+	public static <C extends Container, T> T settingsModal(Image icon, String title, C contentPane, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	{
+		return settingsModal(null, icon, title, contentPane, null, modalModifier, settingExtractor, choices);
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections. 
+	 * Supplies only one choice: OK.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param icon the modal icon.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param validator the validator function for the input. Input parameter is the selected choice; returns true if modal can continue, false if not.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	public static <C extends Container, T> T settingsModal(Image icon, String title, C contentPane, Predicate<C> validator, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor)
+	{
+		return settingsModal(null, icon, title, contentPane, validator, modalModifier, settingExtractor, choice("OK", KeyEvent.VK_O, true));
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections. 
+	 * Supplies only one choice: OK.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param icon the modal icon.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	public static <C extends Container, T> T settingsModal(Image icon, String title, C contentPane, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor)
+	{
+		return settingsModal(null, icon, title, contentPane, null, modalModifier, settingExtractor, choice("OK", KeyEvent.VK_O, true));
+	}
+
 	/**
 	 * Creates a modal intended to display a complex pane that contains a set of fields
 	 * or values that a user can change, and gathers those values into an object if the user
@@ -405,7 +759,7 @@ public final class ModalFactory
 	@SafeVarargs
 	public static <C extends Container, T> T settingsModal(Image icon, String title, C contentPane, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
 	{
-		return settingsModal(null, icon, title, contentPane, null, settingExtractor, choices);
+		return settingsModal(null, icon, title, contentPane, null, null, settingExtractor, choices);
 	}	
 	
 	/**
@@ -422,9 +776,9 @@ public final class ModalFactory
 	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
 	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
 	 */
-	public static <C extends Container, T> T settingsModal(Image icon, String title, C contentPane, Predicate<Boolean> validator, Function<C, T> settingExtractor)
+	public static <C extends Container, T> T settingsModal(Image icon, String title, C contentPane, Predicate<C> validator, Function<C, T> settingExtractor)
 	{
-		return settingsModal(null, icon, title, contentPane, validator, settingExtractor, choice("OK", KeyEvent.VK_O, true));
+		return settingsModal(null, icon, title, contentPane, validator, null, settingExtractor, choice("OK", KeyEvent.VK_O, true));
 	}	
 
 	/**
@@ -442,7 +796,7 @@ public final class ModalFactory
 	 */
 	public static <C extends Container, T> T settingsModal(Image icon, String title, C contentPane, Function<C, T> settingExtractor)
 	{
-		return settingsModal(null, icon, title, contentPane, null, settingExtractor, choice("OK", KeyEvent.VK_O, true));
+		return settingsModal(null, icon, title, contentPane, null, null, settingExtractor, choice("OK", KeyEvent.VK_O, true));
 	}	
 
 	/**
@@ -459,9 +813,85 @@ public final class ModalFactory
 	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
 	 */
 	@SafeVarargs
-	public static <C extends Container, T> T settingsModal(String title, C contentPane, Predicate<Boolean> validator, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	public static <C extends Container, T> T settingsModal(String title, C contentPane, Predicate<C> validator, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
 	{
-		return settingsModal(null, (Image)null, title, contentPane, validator, settingExtractor, choices);
+		return settingsModal(null, (Image)null, title, contentPane, validator, null, settingExtractor, choices);
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections. 
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param validator the validator function for the input. Input parameter is the selected choice; returns true if modal can continue, false if not.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @param choices the boolean choices on the modal (one must return <code>true</code> for a non-null response).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	@SafeVarargs
+	public static <C extends Container, T> T settingsModal(String title, C contentPane, Predicate<C> validator, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	{
+		return settingsModal(null, (Image)null, title, contentPane, validator, modalModifier, settingExtractor, choices);
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections. 
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @param choices the boolean choices on the modal (one must return <code>true</code> for a non-null response).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	@SafeVarargs
+	public static <C extends Container, T> T settingsModal(String title, C contentPane, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
+	{
+		return settingsModal(null, (Image)null, title, contentPane, null, modalModifier, settingExtractor, choices);
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections. 
+	 * Supplies only one choice: OK.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param validator the validator function for the input. Input parameter is the selected choice; returns true if modal can continue, false if not.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	public static <C extends Container, T> T settingsModal(String title, C contentPane, Predicate<C> validator, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor)
+	{
+		return settingsModal(null, (Image)null, title, contentPane, validator, modalModifier, settingExtractor, choice("OK", KeyEvent.VK_O, true));
+	}
+
+	/**
+	 * Creates a modal intended to display a complex pane that contains a set of fields
+	 * or values that a user can change, and gathers those values into an object if the user
+	 * confirms those values or selections. 
+	 * Supplies only one choice: OK.
+	 * @param <C> the container pane type.
+	 * @param <T> the return type.
+	 * @param title the modal title.
+	 * @param contentPane the content pane that also contains a way to extract values from it.
+	 * @param modalModifier if not null, this function is called to modify the modal before it is shown.
+	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
+	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
+	 */
+	public static <C extends Container, T> T settingsModal(String title, C contentPane, Consumer<Modal<Boolean>> modalModifier, Function<C, T> settingExtractor)
+	{
+		return settingsModal(null, (Image)null, title, contentPane, null, modalModifier, settingExtractor, choice("OK", KeyEvent.VK_O, true));
 	}
 
 	/**
@@ -479,7 +909,7 @@ public final class ModalFactory
 	@SafeVarargs
 	public static <C extends Container, T> T settingsModal(String title, C contentPane, Function<C, T> settingExtractor, ModalChoice<Boolean> ... choices)
 	{
-		return settingsModal(null, (Image)null, title, contentPane, null, settingExtractor, choices);
+		return settingsModal(null, (Image)null, title, contentPane, null, null, settingExtractor, choices);
 	}
 
 	/**
@@ -495,9 +925,9 @@ public final class ModalFactory
 	 * @param settingExtractor the function to use to extract settings from the content pane (called if the modal returned <code>true</code>).
 	 * @return the fetched settings object, or null if the modal returned <code>false</code> or <code>null</code> on close.
 	 */
-	public static <C extends Container, T> T settingsModal(String title, C contentPane, Predicate<Boolean> validator, Function<C, T> settingExtractor)
+	public static <C extends Container, T> T settingsModal(String title, C contentPane, Predicate<C> validator, Function<C, T> settingExtractor)
 	{
-		return settingsModal(null, (Image)null, title, contentPane, validator, settingExtractor, choice("OK", KeyEvent.VK_O, true));
+		return settingsModal(null, (Image)null, title, contentPane, validator, null, settingExtractor, choice("OK", KeyEvent.VK_O, true));
 	}
 
 	/**
@@ -514,7 +944,7 @@ public final class ModalFactory
 	 */
 	public static <C extends Container, T> T settingsModal(String title, C contentPane, Function<C, T> settingExtractor)
 	{
-		return settingsModal(null, (Image)null, title, contentPane, null, settingExtractor, choice("OK", KeyEvent.VK_O, true));
+		return settingsModal(null, (Image)null, title, contentPane, null, null, settingExtractor, choice("OK", KeyEvent.VK_O, true));
 	}
 
 	
@@ -538,7 +968,7 @@ public final class ModalFactory
 	 * @return a new modal dialog.
 	 */
 	@SafeVarargs
-	public static <T> Modal<T> modal(Container owner, List<Image> icons, String title, ModalityType modality, Container contentPane, Predicate<T> validator, final ModalChoice<T> ... choices)
+	public static <C extends Container, T> Modal<T> modal(Container owner, List<Image> icons, String title, ModalityType modality, C contentPane, Predicate<C> validator, final ModalChoice<T> ... choices)
 	{
 		Modal<T> out = new Modal<>(owner);
 		out.setModalityType(modality);
@@ -583,7 +1013,7 @@ public final class ModalFactory
 	 * @return a new modal dialog.
 	 */
 	@SafeVarargs
-	public static <T> Modal<T> modal(Container owner, List<Image> icons, String title, Container contentPane, Predicate<T> validator, final ModalChoice<T> ... choices)
+	public static <C extends Container, T> Modal<T> modal(Container owner, List<Image> icons, String title, C contentPane, Predicate<C> validator, final ModalChoice<T> ... choices)
 	{
 		return modal(owner, icons, title, ModalityType.APPLICATION_MODAL, contentPane, validator, choices);
 	}
@@ -622,7 +1052,7 @@ public final class ModalFactory
 	 * @return a new modal dialog.
 	 */
 	@SafeVarargs
-	public static <T> Modal<T> modal(Container owner, Image icon, String title, ModalityType modality, Container contentPane, Predicate<T> validator, final ModalChoice<T> ... choices)
+	public static <C extends Container, T> Modal<T> modal(Container owner, Image icon, String title, ModalityType modality, C contentPane, Predicate<C> validator, final ModalChoice<T> ... choices)
 	{
 		Modal<T> out = new Modal<>(owner);
 		out.setModalityType(modality);
@@ -666,7 +1096,7 @@ public final class ModalFactory
 	 * @return a new modal dialog.
 	 */
 	@SafeVarargs
-	public static <T> Modal<T> modal(Container owner, Image icon, String title, Container contentPane, Predicate<T> validator, final ModalChoice<T> ... choices)
+	public static <C extends Container, T> Modal<T> modal(Container owner, Image icon, String title, C contentPane, Predicate<C> validator, final ModalChoice<T> ... choices)
 	{
 		return modal(owner, icon, title, ModalityType.APPLICATION_MODAL, contentPane, validator, choices);
 	}
@@ -705,7 +1135,7 @@ public final class ModalFactory
 	 * @return a new modal dialog.
 	 */
 	@SafeVarargs
-	public static <T> Modal<T> modal(Container owner, String title, ModalityType modality, Container contentPane, Predicate<T> validator, final ModalChoice<T> ... choices)
+	public static <C extends Container, T> Modal<T> modal(Container owner, String title, ModalityType modality, C contentPane, Predicate<C> validator, final ModalChoice<T> ... choices)
 	{
 		return modal(owner, (Image)null, title, modality, contentPane, validator, choices);
 	}
@@ -742,7 +1172,7 @@ public final class ModalFactory
 	 * @return a new modal dialog.
 	 */
 	@SafeVarargs
-	public static <T> Modal<T> modal(Container owner, String title, Container contentPane, Predicate<T> validator, final ModalChoice<T> ... choices)
+	public static <C extends Container, T> Modal<T> modal(Container owner, String title, C contentPane, Predicate<C> validator, final ModalChoice<T> ... choices)
 	{
 		return modal(owner, (Image)null, title, ModalityType.APPLICATION_MODAL, contentPane, validator, choices);
 	}
@@ -779,7 +1209,7 @@ public final class ModalFactory
 	 * @return a new modal dialog.
 	 */
 	@SafeVarargs
-	public static <T> Modal<T> modal(List<Image> icons, String title, ModalityType modality, Container contentPane, Predicate<T> validator, final ModalChoice<T> ... choices)
+	public static <C extends Container, T> Modal<T> modal(List<Image> icons, String title, ModalityType modality, C contentPane, Predicate<C> validator, final ModalChoice<T> ... choices)
 	{
 		return modal(null, icons, title, modality, contentPane, validator, choices);
 	}
@@ -816,7 +1246,7 @@ public final class ModalFactory
 	 * @return a new modal dialog.
 	 */
 	@SafeVarargs
-	public static <T> Modal<T> modal(List<Image> icons, String title, Container contentPane, Predicate<T> validator, final ModalChoice<T> ... choices)
+	public static <C extends Container, T> Modal<T> modal(List<Image> icons, String title, C contentPane, Predicate<C> validator, final ModalChoice<T> ... choices)
 	{
 		return modal(null, icons, title, ModalityType.APPLICATION_MODAL, contentPane, validator, choices);
 	}
@@ -853,7 +1283,7 @@ public final class ModalFactory
 	 * @return a new modal dialog.
 	 */
 	@SafeVarargs
-	public static <T> Modal<T> modal(Image icon, String title, ModalityType modality, Container contentPane, Predicate<T> validator, final ModalChoice<T> ... choices)
+	public static <C extends Container, T> Modal<T> modal(Image icon, String title, ModalityType modality, C contentPane, Predicate<C> validator, final ModalChoice<T> ... choices)
 	{
 		return modal(null, icon, title, modality, contentPane, validator, choices);
 	}
@@ -890,7 +1320,7 @@ public final class ModalFactory
 	 * @return a new modal dialog.
 	 */
 	@SafeVarargs
-	public static <T> Modal<T> modal(Image icon, String title, Container contentPane, Predicate<T> validator, final ModalChoice<T> ... choices)
+	public static <C extends Container, T> Modal<T> modal(Image icon, String title, C contentPane, Predicate<C> validator, final ModalChoice<T> ... choices)
 	{
 		return modal(null, icon, title, ModalityType.APPLICATION_MODAL, contentPane, validator, choices);
 	}
@@ -927,7 +1357,7 @@ public final class ModalFactory
 	 * @return a new modal dialog.
 	 */
 	@SafeVarargs
-	public static <T> Modal<T> modal(String title, ModalityType modality, Container contentPane, Predicate<T> validator, final ModalChoice<T> ... choices)
+	public static <C extends Container, T> Modal<T> modal(String title, ModalityType modality, C contentPane, Predicate<C> validator, final ModalChoice<T> ... choices)
 	{
 		return modal((Container)null, title, modality, contentPane, validator, choices);
 	}
@@ -962,7 +1392,7 @@ public final class ModalFactory
 	 * @return a new modal dialog.
 	 */
 	@SafeVarargs
-	public static <T> Modal<T> modal(String title, Container contentPane, Predicate<T> validator, final ModalChoice<T> ... choices)
+	public static <C extends Container, T> Modal<T> modal(String title, C contentPane, Predicate<C> validator, final ModalChoice<T> ... choices)
 	{
 		return modal((Container)null, title, ModalityType.APPLICATION_MODAL, contentPane, validator, choices);
 	}
@@ -984,7 +1414,7 @@ public final class ModalFactory
 	}
 
 	@SafeVarargs
-	private static <T> Modal<T> modal(final Modal<T> modal, final Container contentPane, final Predicate<T> validator, final ModalChoice<T> ... choices)
+	private static <C extends Container, T> Modal<T> modal(final Modal<T> modal, final C contentPane, final Predicate<C> validator, final ModalChoice<T> ... choices)
 	{
 		JButton[] buttons = new JButton[choices.length];
 		for (int i = 0; i < buttons.length; i++)
@@ -1000,7 +1430,7 @@ public final class ModalFactory
 					T value = choice.onClick.get();
 					if (validator != null && choice.validate)
 					{
-						if (validator.test(value))
+						if (validator.test(contentPane))
 						{
 							modal.setValue(value);
 							modal.setVisible(false);
@@ -1023,6 +1453,7 @@ public final class ModalFactory
 		
 		centerContent = new JPanel();
 		centerContent.setBorder(createEmptyBorder(4, 4, 4, 4));
+		centerContent.setLayout(new BorderLayout());
 		centerContent.add(BorderLayout.CENTER, contentPane);
 		
 		if (buttons.length > 0)

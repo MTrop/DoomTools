@@ -96,6 +96,8 @@ public class WADProjectGenerator extends ProjectGenerator
 		"PROJECT_IWAD", "Path to project IWAD (blank to skip)?", "", GUIHint.FILE, (path) -> {
 			return path.replace("\\", "/");
 		}, (path) -> {
+			if (path == null)
+				return null;
 			if (path.trim().length() == 0)
 				return null;
 			if (!new File(path).exists())

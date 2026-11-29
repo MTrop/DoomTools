@@ -8,7 +8,6 @@ package net.mtrop.doom.tools.gui.apps;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
-import java.awt.Component;
 import java.awt.Container;
 import java.awt.event.KeyEvent;
 import java.io.File;
@@ -46,6 +45,7 @@ import net.mtrop.doom.tools.exception.UtilityException;
 import net.mtrop.doom.tools.gui.DoomToolsApplicationInstance;
 import net.mtrop.doom.tools.gui.managers.settings.DoomMakeSettingsManager;
 import net.mtrop.doom.tools.struct.swing.SwingUtils;
+import net.mtrop.doom.tools.struct.swing.FormFactory.JFormField;
 import net.mtrop.doom.tools.struct.util.ArrayUtils;
 import net.mtrop.doom.tools.struct.util.ObjectUtils;
 
@@ -395,7 +395,7 @@ public class DoomMakeNewProjectApp extends DoomToolsApplicationInstance
 		
 		final DoomMakeSettingsManager settings = DoomMakeSettingsManager.get();
 		
-		Component field;
+		final JFormField<?> field;
 		switch (guiHint)
 		{
 			default:
@@ -427,9 +427,11 @@ public class DoomMakeNewProjectApp extends DoomToolsApplicationInstance
 			utils.getWindowIcons(),
 			title,
 			contentPane,
-			(value) -> {
+			(panel) -> {
 				String error;
-				value = replacer.getSanitizer().apply(value.trim());
+				String value = field.getValue() == null ? null : String.valueOf(field.getValue());
+				if (value != null)
+					value = replacer.getSanitizer().apply(value.trim());
 				if ((error = validator.apply(value)) != null)
 				{
 					SwingUtils.error(error);

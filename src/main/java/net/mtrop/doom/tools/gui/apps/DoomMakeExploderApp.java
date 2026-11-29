@@ -7,7 +7,6 @@ package net.mtrop.doom.tools.gui.apps;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Component;
 import java.awt.Container;
 import java.awt.event.KeyEvent;
 import java.io.File;
@@ -315,7 +314,7 @@ public class DoomMakeExploderApp extends DoomToolsApplicationInstance
 		
 		final DoomMakeSettingsManager settings = DoomMakeSettingsManager.get();
 		
-		Component field;
+		final JFormField<?> field;
 		switch (guiHint)
 		{
 			default:
@@ -347,8 +346,9 @@ public class DoomMakeExploderApp extends DoomToolsApplicationInstance
 			utils.getWindowIcons(),
 			title,
 			contentPane,
-			(value) -> {
+			(panel) -> {
 				String error;
+				String value = String.valueOf(field.getValue());
 				value = replacer.getSanitizer().apply(value.trim());
 				if ((error = validator.apply(value)) != null)
 				{
