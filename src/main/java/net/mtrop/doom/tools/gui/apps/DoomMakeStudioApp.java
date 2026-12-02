@@ -40,6 +40,7 @@ import javax.swing.border.BevelBorder;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 
 import net.mtrop.doom.Wad;
+import net.mtrop.doom.WadFile;
 import net.mtrop.doom.tools.DoomMakeMain;
 import net.mtrop.doom.tools.WadScriptMain;
 import net.mtrop.doom.tools.gui.DoomToolsApplicationInstance;
@@ -871,15 +872,22 @@ public class DoomMakeStudioApp extends DoomToolsApplicationInstance
 			return false;
 		
 		if (SwingUtils.yesTo(language.getText(recognized ? "doommake.open.system.recognized" : "doommake.open.system")))
-		{
-			try {
-				SwingUtils.open(file);
-				return true;
-			} catch (IOException e) {
-				SwingUtils.error(language.getText("doommake.open.system.ioerror"));
-			} catch (SecurityException e) {
-				SwingUtils.error(language.getText("doommake.open.system.security"));
-			}
+			return openInDefaultApplication(file);
+		else
+			return null;
+	}
+
+	// Returns true if handled.
+	// Returns null if unrecognized (non-text?) file.
+	private Boolean openInDefaultApplication(File file)
+	{
+		try {
+			SwingUtils.open(file);
+			return true;
+		} catch (IOException e) {
+			SwingUtils.error(language.getText("doommake.open.system.ioerror"));
+		} catch (SecurityException e) {
+			SwingUtils.error(language.getText("doommake.open.system.security"));
 		}
 		return null;
 	}
@@ -914,32 +922,37 @@ public class DoomMakeStudioApp extends DoomToolsApplicationInstance
 		}
 		else if (SwingUtils.yesTo(language.getText("doommake.open.slade")))
 		{
-			File editorExe = settings.getPathToSlade();
-			if (editorExe == null || !editorExe.exists())
-			{
-				SwingUtils.error(getApplicationContainer(), language.getText("doommake.open.slade.notfound", file.getAbsolutePath()));
-				return true;
-			}
-			
-			ProcessCallable callable = ProcessCallable.create(editorExe)
-				.setWorkingDirectory(editorExe.getParentFile());
-			callable.arg(file.getAbsolutePath());
-			
-			try {
-				callable.exec();
-				return true;
-			} catch (IOException e) {
-				SwingUtils.error(getApplicationContainer(), language.getText("doommake.open.slade.ioerror", file.getAbsolutePath()));
-				return true;
-			} catch (SecurityException e) {
-				SwingUtils.error(getApplicationContainer(), language.getText("doommake.open.slade.security", file.getAbsolutePath()));
-				return true;
-			}
+			return openInSlade(file);
 		}
 		return false;
 	}
 
-	private Boolean openInMapEditor(File file)
+	private boolean openInSlade(File file)
+	{
+		File editorExe = settings.getPathToSlade();
+		if (editorExe == null || !editorExe.exists())
+		{
+			SwingUtils.error(getApplicationContainer(), language.getText("doommake.open.slade.notfound", file.getAbsolutePath()));
+			return true;
+		}
+		
+		ProcessCallable callable = ProcessCallable.create(editorExe)
+			.setWorkingDirectory(editorExe.getParentFile());
+		callable.arg(file.getAbsolutePath());
+		
+		try {
+			callable.exec();
+			return true;
+		} catch (IOException e) {
+			SwingUtils.error(getApplicationContainer(), language.getText("doommake.open.slade.ioerror", file.getAbsolutePath()));
+			return true;
+		} catch (SecurityException e) {
+			SwingUtils.error(getApplicationContainer(), language.getText("doommake.open.slade.security", file.getAbsolutePath()));
+			return true;
+		}
+	}
+
+	private boolean openInMapEditor(File file)
 	{
 		File editorExe = settings.getPathToMapEditor();
 		if (editorExe == null || !editorExe.exists())
@@ -1550,6 +1563,38 @@ public class DoomMakeStudioApp extends DoomToolsApplicationInstance
 					utils.createItemFromLanguageKey("doommake.dirtree.popup.menu.item.texture.editor", (item) -> onOpenTextureEditorApp(file))
 				};
 			}
+			else if (FileUtils.getFileExtension(file).equalsIgnoreCase("wad")) // WAD file
+			{
+				try (WadFile wad = new WadFile(file))
+				{
+					if (MapUtils.getAllMapHeaders(wad).length > 0)
+					{
+						return new MenuNode[]{
+							separator(),
+							utils.createItemFromLanguageKey("doommake.dirtree.popup.menu.item.slade", (item) -> openInSlade(file)),
+							utils.createItemFromLanguageKey("doommake.dirtree.popup.menu.item.map.editor", (item) -> openInMapEditor(file))
+						};
+					}
+					else
+					{
+						return new MenuNode[]{
+							separator(),
+							utils.createItemFromLanguageKey("doommake.dirtree.popup.menu.item.slade", (item) -> openInSlade(file))
+						};
+					}
+				} 
+				catch (IOException e) 
+				{
+					// Do nothing
+				}
+			}
+			else if (DoomToolsEditorProvider.get().getStyleByFile(file) == null) // Unknown file
+			{
+				return new MenuNode[]{
+					separator(),
+					utils.createItemFromLanguageKey("doommake.dirtree.popup.menu.item.default", (item) -> openInDefaultApplication(file))
+				};
+			}
 			
 			return super.getFileActions(file);
 		}
@@ -1559,6 +1604,7 @@ public class DoomMakeStudioApp extends DoomToolsApplicationInstance
 		{
 			return new MenuNode[]{
 				separator(),
+				utils.createItemFromLanguageKey("doommake.dirtree.popup.menu.item.slade", (item) -> openInSlade(directory)),
 				utils.createItemFromLanguageKey("doommake.dirtree.popup.menu.item.offsetter", (item) -> onOpenOffsetterApp())
 			};
 		}

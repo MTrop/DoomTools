@@ -1,6 +1,11 @@
 DoomMake
 --------
 
+### Changed for 0.39.1
+
+* `Added` [GUI-Studio] Some better context menu choices for certain file types.
+
+
 ### Changed for 0.39.0
 
 * `Fixed` [GUI-Studio] Daemon threads get a chance to terminate gracefully on close.

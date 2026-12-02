@@ -30,6 +30,8 @@ public class EditorDirectoryTreePanel extends JPanel
 {
 	private static final long serialVersionUID = 6433958661826724298L;
 
+	private static final MenuNode[] NO_NODES = new MenuNode[0];
+
 	// =======================================================================
 
 	private DoomToolsIconManager icons;
@@ -165,7 +167,7 @@ public class EditorDirectoryTreePanel extends JPanel
 	 */
 	protected MenuNode[] getFileActions(File file)
 	{
-		return new MenuNode[]{};
+		return NO_NODES;
 	}
 	
 	/**
@@ -175,7 +177,7 @@ public class EditorDirectoryTreePanel extends JPanel
 	 */
 	protected MenuNode[] getDirectoryActions(File directory)
 	{
-		return new MenuNode[]{};
+		return NO_NODES;
 	}
 	
 	private void onResetTop()
