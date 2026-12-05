@@ -182,7 +182,7 @@ check function directoryHasChanged(dirpath, recurse) {
  * Returns error if an error happened.
  * Returns null if no change.
  */
-check function storeDirectoryChanged(dirpath, hash) {
+check function setBuiltHash(dirpath, hash) {
 	lock = initBuildLock();
 	(lock.dirHashes)->mapset(dirpath, hash);
 	file(getBuildLockFile())->writejson(lock, "\t");
@@ -219,6 +219,7 @@ function builtTargets() {
 	return initBuildState();
 }
 
+
 /****************************************************************************
  * Checks if all provided file paths exist, 
  * AND if all of the specified targets were NOT built.
@@ -226,22 +227,49 @@ function builtTargets() {
  * If both conditions are true, this returns true. This is used for checking
  * if a build target needs running.
  * 
- * filePaths: The list of files to verify file existence.
- * builtTargetList: The list of built target names to check for.
+ * filePaths: The file or list of files to verify file existence.
+ * builtTargetList: The target or list of built target names to check for.
  ****************************************************************************/
 function checkFileExistenceAndBuildStatuses(filePaths, builtTargetList) {
-	each (path : filePaths) {
+	
+	if (!empty(filePaths)) each (path : filePaths) {
 		if (!fileExists(path)) {
 			return false;
 		}
 	}
-	each (target : builtTargetList) {
+	
+	if (!empty(builtTargetList)) each (target : builtTargetList) {
 		if (wasBuilt(target)) {
 			return false;
 		}
 	}
+	
 	return true;
 }
+
+
+/****************************************************************************
+ * Gets a directory hash, if and ONLY if:
+ * - All provided outFile paths exist, 
+ * - All of the specified targets were NOT built.
+ *
+ * If both conditions are true, this returns a hash. This is used for checking
+ * if a build target needs running.
+ * 
+ * directory: The directory to hash. Scans recursively.
+ * filePaths: The file or list of files to verify file existence (optional).
+ * builtTargets: The target or list of built target names to check for (optional).
+ * recurse: If true, recurse directory, if false, do not (optional: default is true).
+ ****************************************************************************/
+function getBuiltHash(directory, outFiles, buildTargets, recurse) {
+	hash = null;
+	if (checkFileExistenceAndBuildStatuses(outFiles, buildTargets)) {
+		hash = directoryHasChanged(directory, recurse);
+	} else {
+		hash = getDirectoryHash(directory, recurse);
+	}
+	return hash;
+} 
 
 
 /* ------------------------------------------------------------------------ */

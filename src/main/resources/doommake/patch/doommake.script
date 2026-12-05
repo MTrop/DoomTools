@@ -16,21 +16,17 @@ check function doPatch() {
 	sourceDir = getSourceDirectory() + SRC_PATCH;
 	verifydirs(sourceDir);
 
-	if (checkFileExistenceAndBuildStatuses(outFile)) {
-		hash = directoryHasChanged(sourceDir);
-		if (hash === null) {
-			println("[Skipped] Patch directory (" + sourceDir + ") up to date.");
-			return;
-		}
-	} else {
-		hash = getDirectoryHash(sourceDir);
+	hash = getBuiltHash(sourceDir, outFile);
+	if (hash === null) {
+		println("[Skipped] Patch directory (" + sourceDir + ") up to date.");
+		return;
 	}
 
 	println("Copying patch...");
 
 	copyfile(inFile, outFile, true);
 	
-	storeDirectoryChanged(sourceDir, hash);
+	setBuiltHash(sourceDir, hash);
 	setBuilt("dehacked");
 }
 

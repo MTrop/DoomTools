@@ -8,14 +8,10 @@ check function doRelease() {
 	sourceDir = getSourceDirectory();
 	outFile = getBuildDirectory() + "/" + getProjectWAD();
 
-	if (checkFileExistenceAndBuildStatuses(outFile, ["textures"])) {
-		hash = directoryHasChanged(sourceDir, false); // src root only
-		if (hash === null) {
-			println("[Skipped] No pertinent project data built.");
-			return;
-		}
-	} else {
-		hash = directoryHasChanged(sourceDir, false);
+	hash = getBuiltHash(sourceDir, outFile, ["textures"], false); // src root only
+	if (hash === null) {
+		println("[Skipped] No pertinent project data built.");
+		return;
 	}
 	
 	wadmerge(file(MERGESCRIPT_RELEASE), [

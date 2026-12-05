@@ -16,14 +16,10 @@ check function doMaps() {
 	sourceDir = getSourceDirectory() + SRC_DIR_MAPS;
 	verifydirs(sourceDir);
 
-	if (checkFileExistenceAndBuildStatuses(outWad)) {
-		hash = directoryHasChanged(sourceDir);
-		if (hash === null) {
-			println("[Skipped] Maps directory (" + sourceDir + ") up to date.");
-			return;
-		}
-	} else {
-		hash = getDirectoryHash(sourceDir);
+	hash = getBuiltHash(sourceDir, outWad);
+	if (hash === null) {
+		println("[Skipped] Maps directory (" + sourceDir + ") up to date.");
+		return;
 	}
 
 	println("Building maps...");
@@ -34,7 +30,7 @@ check function doMaps() {
 		getMapsWad()
 	]);
 	
-	storeDirectoryChanged(sourceDir, hash);
+	setBuiltHash(sourceDir, hash);
 	setBuilt("maps");
 }
 

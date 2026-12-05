@@ -1,5 +1,5 @@
 
-	storeDirectoryChanged(sourceDir, hash);
+	setBuiltHash(sourceDir, hash);
 	setBuilt("release");
 }
 

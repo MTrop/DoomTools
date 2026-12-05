@@ -56,15 +56,20 @@ check function doAssets() {
 	verifydirs(sourceDir + "/music");
 	verifydirs(sourceDir + "/sounds");
 	verifydirs(sourceDir + "/sprites");
-		
-	if (checkFileExistenceAndBuildStatuses(outWad, ["convert-sound", "convert-graphics", "convert-sprites", "convert-palettes", "convert-colormaps", "convert-colormaps-secondary"])) {
-		hash = directoryHasChanged(sourceDir);
-		if (hash === null) {
-			println("[Skipped] Assets directory (" + sourceDir + ") up to date.");
-			return;
-		}
-	} else {
-		hash = getDirectoryHash(sourceDir);
+	
+	built = [
+		"convert-sound", 
+		"convert-graphics", 
+		"convert-sprites", 
+		"convert-palettes", 
+		"convert-colormaps", 
+		"convert-colormaps-secondary"
+	];
+	
+	hash = getBuiltHash(sourceDir, outWad, built);
+	if (hash === null) {
+		println("[Skipped] Assets directory (" + sourceDir + ") up to date.");
+		return;
 	}
 	
 	println("Building assets...");
@@ -76,7 +81,7 @@ check function doAssets() {
 	]);
 	cleanUpAssetWAD(outWad);
 	
-	storeDirectoryChanged(sourceDir, hash);
+	setBuiltHash(sourceDir, hash);
 	setBuilt("assets");
 }
 

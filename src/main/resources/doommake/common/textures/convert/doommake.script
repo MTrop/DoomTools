@@ -28,7 +28,7 @@ check function doConvertFlats() {
 
 	convertimg(sourceDir, targetDir, "flats");
 
-	storeDirectoryChanged(sourceDir, hash);
+	setBuiltHash(sourceDir, hash);
 	setBuilt("convert-flats");
 	println("Flats converted from `" + sourceDir + "` to `" + targetDir + "`.");
 }
@@ -59,7 +59,7 @@ check function doConvertPatches() {
 
 	convertimg(sourceDir, targetDir);
 
-	storeDirectoryChanged(sourceDir, hash);
+	setBuiltHash(sourceDir, hash);
 	setBuilt("convert-patches");
 	println("Patches converted from `" + sourceDir + "` to `" + targetDir + "`.");
 }
@@ -79,7 +79,7 @@ check function doConvertTextureDirectory(sourceDir, targetDir) {
 
 	convertimg(sourceDir, targetDir);
 
-	storeDirectoryChanged(sourceDir, hash);
+	setBuiltHash(sourceDir, hash);
 	println("Textures converted from `" + sourceDir + "` to `" + targetDir + "`.");
 	return true;
 }

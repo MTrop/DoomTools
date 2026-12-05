@@ -8,14 +8,12 @@ check function doRelease() {
 	sourceDir = getSourceDirectory();
 	outFile = getBuildDirectory() + "/" + getProjectWAD();
 	
-	if (checkFileExistenceAndBuildStatuses(outFile, ["dehacked", "maps", "assets", "maptextures"])) {
-		hash = directoryHasChanged(sourceDir, false); // src root only
-		if (hash === null) {
-			println("[Skipped] No pertinent project data built.");
-			return;
-		}
-	} else {
-		hash = directoryHasChanged(sourceDir, false);
+	built = ["dehacked", "maps", "assets", "maptextures"];
+	
+	hash = getBuiltHash(sourceDir, outFile, built, false); // src root only
+	if (hash === null) {
+		println("[Skipped] No pertinent project data built.");
+		return;
 	}
 	
 	wadmerge(file(MERGESCRIPT_RELEASE), [

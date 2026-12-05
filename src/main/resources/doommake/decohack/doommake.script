@@ -16,14 +16,10 @@ check function doPatch(budget) {
 	sourceDir = getSourceDirectory() + SRC_DECOHACK;
 	verifydirs(sourceDir);
 
-	if (checkFileExistenceAndBuildStatuses(outFile)) {
-		hash = directoryHasChanged(sourceDir);
-		if (hash === null) {
-			println("[Skipped] DECOHack directory (" + sourceDir + ") up to date.");
-			return;
-		}
-	} else {
-		hash = getDirectoryHash(sourceDir);
+	hash = getBuiltHash(sourceDir, outFile);
+	if (hash === null) {
+		println("[Skipped] DECOHack directory (" + sourceDir + ") up to date.");
+		return;
 	}
 
 	println("Compiling patch...");
@@ -35,7 +31,7 @@ check function doPatch(budget) {
 		file(outSourceFile)
 	);
 	
-	storeDirectoryChanged(sourceDir, hash);
+	setBuiltHash(sourceDir, hash);
 	setBuilt("dehacked");
 }
 

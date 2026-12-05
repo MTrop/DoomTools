@@ -15,7 +15,7 @@ check function doConvertPalettes() {
 	verifydirs(sourceDir);
 	verifydirs(targetDir);
 	
-	hash = directoryHasChanged(sourceDir);
+	hash = getBuiltHash(sourceDir);
 	if (hash === null) {
 		println("[Skipped] Palette conversion directory (" + sourceDir + ") up to date.");
 		return;
@@ -28,7 +28,7 @@ check function doConvertPalettes() {
 	
 	convertimg(sourceDir, targetDir, "palettes");
 
-	storeDirectoryChanged(sourceDir, hash);
+	setBuiltHash(sourceDir, hash);
 	setBuilt("convert-palettes");
 	println("Palettes converted from `" + sourceDir + "` to `" + targetDir + "`.");
 }
@@ -46,7 +46,7 @@ check function doConvertSounds() {
 	verifydirs(sourceDir);
 	verifydirs(targetDir);
 		
-	hash = directoryHasChanged(sourceDir);
+	hash = getBuiltHash(sourceDir, [], ["convert-palettes"]);
 	if (hash === null) {
 		println("[Skipped] Sound conversion directory (" + sourceDir + ") up to date.");
 		return;
@@ -59,7 +59,7 @@ check function doConvertSounds() {
 	
 	convertdmx(sourceDir, targetDir);
 
-	storeDirectoryChanged(sourceDir, hash);
+	setBuiltHash(sourceDir, hash);
 	setBuilt("convert-sound");
 	println("Sounds converted from `" + sourceDir + "` to `" + targetDir + "`.");
 }
@@ -76,8 +76,8 @@ check function doConvertGraphics() {
 	targetDir = getBuildDirectory() + SRC_DIR_CONVERT + "/graphics";
 	verifydirs(sourceDir);
 	verifydirs(targetDir);
-			
-	hash = directoryHasChanged(sourceDir);
+	
+	hash = getBuiltHash(sourceDir, [], ["convert-palettes"]);
 	if (hash === null) {
 		println("[Skipped] Graphic conversion directory (" + sourceDir + ") up to date.");
 		return;
@@ -90,7 +90,7 @@ check function doConvertGraphics() {
 	
 	convertimg(sourceDir, targetDir, "graphics");
 
-	storeDirectoryChanged(sourceDir, hash);
+	setBuiltHash(sourceDir, hash);
 	setBuilt("convert-graphics");
 	println("Graphics converted from `" + sourceDir + "` to `" + targetDir + "`.");
 }
@@ -108,7 +108,7 @@ check function doConvertSprites() {
 	verifydirs(sourceDir);
 	verifydirs(targetDir);
 			
-	hash = directoryHasChanged(sourceDir);
+	hash = getBuiltHash(sourceDir, [], ["convert-palettes"]);
 	if (hash === null) {
 		println("[Skipped] Sprite conversion directory (" + sourceDir + ") up to date.");
 		return;
@@ -121,7 +121,7 @@ check function doConvertSprites() {
 	
 	convertimg(sourceDir, targetDir, "graphics");
 
-	storeDirectoryChanged(sourceDir, hash);
+	setBuiltHash(sourceDir, hash);
 	setBuilt("convert-sprites");
 	println("Sprites converted from `" + sourceDir + "` to `" + targetDir + "`.");
 }
@@ -137,7 +137,7 @@ check function doConvertPrimaryColormaps() {
 	verifydirs(sourceDir);
 	verifydirs(targetDir);
 
-	hash = directoryHasChanged(sourceDir);
+	hash = getBuiltHash(sourceDir, [], ["convert-palettes"]);
 	if (hash === null) {
 		println("[Skipped] Primary colormap conversion directory (" + sourceDir + ") up to date.");
 		return;
@@ -150,7 +150,7 @@ check function doConvertPrimaryColormaps() {
 	
 	convertimg(sourceDir, targetDir, "colormaps");
 
-	storeDirectoryChanged(sourceDir, hash);
+	setBuiltHash(sourceDir, hash);
 	setBuilt("convert-colormaps");
 	println("Primary Colormaps converted from `" + sourceDir + "` to `" + targetDir + "`.");
 }
@@ -166,7 +166,7 @@ check function doConvertSecondaryColormaps() {
 	verifydirs(sourceDir);
 	verifydirs(targetDir);
 			
-	hash = directoryHasChanged(sourceDir);
+	hash = getBuiltHash(sourceDir, [], ["convert-palettes"]);
 	if (hash === null) {
 		println("[Skipped] Colormap conversion directory (" + sourceDir + ") up to date.");
 		return;
@@ -179,7 +179,7 @@ check function doConvertSecondaryColormaps() {
 	
 	convertimg(sourceDir, targetDir, "colormaps");
 
-	storeDirectoryChanged(sourceDir, hash);
+	setBuiltHash(sourceDir, hash);
 	setBuilt("convert-colormaps-secondary");
 	println("Colormaps converted from `" + sourceDir + "` to `" + targetDir + "`.");
 }
