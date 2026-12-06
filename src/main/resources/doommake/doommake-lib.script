@@ -8,9 +8,12 @@
 
 /* ------------------------------------------------------------------------ */
 
-/**
- * Return a property by its key, or def if empty.
- */
+/****************************************************************************
+ * Returns a property by its key, or def if empty.
+ * 
+ * key: the property key.
+ * def: the default value, if the value is empty (see empty(...)).
+ ****************************************************************************/
 function prop(key, def) {
 	out = properties(key);
 	return empty(out) ? def : out;
@@ -23,51 +26,51 @@ function prop(key, def) {
 #define DEFAULT_PROJECTNAME     "project"
 #define PROP_PROJECTENCODING    "doommake.project.encoding"
 
-/**
+/****************************************************************************
  * Returns the project name.
- */
+ ****************************************************************************/
 function getProjectName() {
 	return prop(PROP_PROJECTNAME, DEFAULT_PROJECTNAME);
 }
 
-/**
+/****************************************************************************
  * Returns the project encoding.
- */
+ ****************************************************************************/
 function getProjectEncoding() {
 	return prop(PROP_PROJECTENCODING, null);
 }
 
-/**
- * Return the project WAD file name.
- */
+/****************************************************************************
+ * Returns the project WAD file name.
+ ****************************************************************************/
 function getProjectWAD() {
 	return getProjectName() + ".wad"; 
 }
 
-/**
- * Return the project PK3 file name.
- */
+/****************************************************************************
+ * Returns the project PK3 file name.
+ ****************************************************************************/
 function getProjectPK3() {
 	return getProjectName() + ".pk3"; 
 }
 
-/**
- * Return the project PKE file name.
- */
+/****************************************************************************
+ * Returns the project PKE file name.
+ ****************************************************************************/
 function getProjectPKE() {
 	return getProjectName() + ".pke"; 
 }
 
-/**
- * Return the project TXT file name.
- */
+/****************************************************************************
+ * Returns the project TXT file name.
+ ****************************************************************************/
 function getProjectTXT() {
 	return getProjectName() + ".txt"; 
 }
 
-/**
- * Return the project Zip file name.
- */
+/****************************************************************************
+ * Returns the project Zip file name.
+ ****************************************************************************/
 function getProjectZip() {
 	return getProjectName() + ".zip"; 
 }
@@ -77,6 +80,9 @@ function getProjectZip() {
 
 #define PROP_LIBWAD         "doommake.lib"
 
+/****************************************************************************
+ * Returns the library WAD file name.
+ ****************************************************************************/
 function getLibWAD() {
 	return prop(PROP_LIBWAD, null); 
 }
@@ -93,31 +99,31 @@ function getLibWAD() {
 #define DEFAULT_SRCDIR      "src"
 #define PROP_IWADPATH       "doommake.iwad"
 
-/**
- * Return the build directory path.
- */
+/****************************************************************************
+ * Returns the build directory path.
+ ****************************************************************************/
 function getBuildDirectory() {
 	return prop(PROP_BUILDDIR, DEFAULT_BUILDDIR); 
 }
 
-/**
- * Return the distribution directory path.
- */
+/****************************************************************************
+ * Returns the distribution directory path.
+ ****************************************************************************/
 function getDistDirectory() {
 	return prop(PROP_DISTDIR, DEFAULT_DISTDIR); 
 }
 
-/**
- * Return the source directory path.
- */
+/****************************************************************************
+ * Returns the source directory path.
+ ****************************************************************************/
 function getSourceDirectory() {
 	return prop(PROP_SRCDIR, DEFAULT_SRCDIR); 
 }
 
-/**
- * Return the IWAD from properties, or fall back to the LIB IWAD if not
+/****************************************************************************
+ * Returns the IWAD from properties, or fall back to the LIB IWAD if not
  * specified.
- */
+ ****************************************************************************/
 function getIWAD() {
 	return prop(PROP_IWADPATH, null) ?? getLibWAD(); 
 }
@@ -129,23 +135,23 @@ function getIWAD() {
 #define PROP_LOCKFILE          "doommake.file.lock"
 #define DEFAULT_LOCKFILE       "lock.json"
 
-/**
- * Return the lock file from properties.
- */
+/****************************************************************************
+ * Returns the lock file from properties.
+ ****************************************************************************/
 function getLockFile() {
 	return prop(PROP_LOCKFILE, DEFAULT_LOCKFILE); 
 }
 
-/**
+/****************************************************************************
  * Returns the build lock JSON file path.
- */
+ ****************************************************************************/
 function getBuildLockFile() {
 	return getBuildDirectory() + "/" + getLockFile();
 }
 
-/**
+/****************************************************************************
  * Initialize the build lock.
- */
+ ****************************************************************************/
 check function initBuildLock() {
 	if (typeof(global::lock) === "null") {
 		lockfile = file(getBuildLockFile());
@@ -157,40 +163,35 @@ check function initBuildLock() {
 	return global::lock;
 }
 
-/**
+/****************************************************************************
  * Gets the directory hash string.
  * Returns a string of hexadecimal characters.
- */
+ *
+ * dirpath: the path to the directory.
+ * recurse: if true, recurse directory tree, if false, do not (default: true).
+ ****************************************************************************/
 check function getDirectoryHash(dirpath, recurse) {
 	return hashdir(dirpath, recurse ?? true)->bufstr();
 }
 
-/**
+/****************************************************************************
  * Checks if a directory changed since last build.
  * Returns error if an error happened.
  * Returns null if no change.
  * Returns a hash string if a change happened.
- */
+ *
+ * dirpath: the path to the directory.
+ * recurse: if true, recurse directory tree, if false, do not (default: true).
+ ****************************************************************************/
 check function directoryHasChanged(dirpath, recurse) {
 	lockhash = initBuildLock().dirHashes->mapget(dirpath);
 	dirhash = getDirectoryHash(dirpath, recurse);
 	return (lockhash === null || lockhash !== dirhash) ? dirhash : null;
 }
 
-/**
- * Sets if a directory changed since last build.
- * Returns error if an error happened.
- * Returns null if no change.
- */
-check function setBuiltHash(dirpath, hash) {
-	lock = initBuildLock();
-	(lock.dirHashes)->mapset(dirpath, hash);
-	file(getBuildLockFile())->writejson(lock, "\t");
-}
-
-/**
+/****************************************************************************
  * Initialize the build state.
- */
+ ****************************************************************************/
 function initBuildState() {
 	if (global::buildState === null) {
 		global::buildState = [];
@@ -198,23 +199,19 @@ function initBuildState() {
 	return global::buildState;
 }
 
-/**
- * Sets if a target was built.
- */
-function setBuilt(target) {
-	initBuildState()->setAdd(target);
-}
-
-/**
+/****************************************************************************
  * Checks if a target was built.
- */
+ *
+ * target: the name of the target.
+ ****************************************************************************/
 function wasBuilt(target) {
 	return initBuildState()->setContains(target);
 }
 
-/**
- * Returns all built targets.
- */
+/****************************************************************************
+ * Returns all built targets as a set.
+ * See setBuilt(...)
+ ****************************************************************************/
 function builtTargets() {
 	return initBuildState();
 }
@@ -249,12 +246,13 @@ function checkFileExistenceAndBuildStatuses(filePaths, builtTargetList) {
 
 
 /****************************************************************************
- * Gets a directory hash, if and ONLY if:
- * - All provided outFile paths exist, 
- * - All of the specified targets were NOT built.
+ * Gets a directory hash, if:
+ * - A provided outFile path does not exist. 
+ * - Any of the specified targets were built.
+ * - The directory hash differs from the lock file's directory hash.
  *
- * If both conditions are true, this returns a hash. This is used for checking
- * if a build target needs running.
+ * If any conditions are true, this returns a hash. This is commonly used for 
+ * checking if a build target needs running.
  * 
  * directory: The directory to hash. Scans recursively.
  * filePaths: The file or list of files to verify file existence (optional).
@@ -270,6 +268,31 @@ function getBuiltHash(directory, outFiles, buildTargets, recurse) {
 	}
 	return hash;
 } 
+
+
+/****************************************************************************
+ * Sets if a directory changed since last build.
+ * Returns error if an error happened.
+ * Returns null if no change.
+ *
+ * dirpath: the path to the directory.
+ * hash: the hash (usually received from getBuiltHash(...)).
+ ****************************************************************************/
+check function setBuiltHash(dirpath, hash) {
+	lock = initBuildLock();
+	(lock.dirHashes)->mapset(dirpath, hash);
+	file(getBuildLockFile())->writejson(lock, "\t");
+}
+
+
+/****************************************************************************
+ * Sets if a target was built.
+ *
+ * target: the name of the target built.
+ ****************************************************************************/
+function setBuilt(target) {
+	initBuildState()->setAdd(target);
+}
 
 
 /* ------------------------------------------------------------------------ */
@@ -290,51 +313,51 @@ function getBuiltHash(directory, outFiles, buildTargets, recurse) {
 #define PROP_PATCHFILE_SRC    "doommake.file.patch.src"
 #define DEFAULT_PATCHFILE_SRC "decohack.dh"
 
-/**
- * Return the output asset wad.
- */
+/****************************************************************************
+ * Returns the output asset wad.
+ ****************************************************************************/
 function getAssetsWAD() {
 	return prop(PROP_ASSETWAD, DEFAULT_ASSETWAD); 
 }
 
-/**
+/****************************************************************************
  * Returns the output map wad.
- */
+ ****************************************************************************/
 function getMapsWAD() {
 	return prop(PROP_MAPSWAD, DEFAULT_MAPSWAD); 
 }
 
-/**
- * Return the output textures WAD.
- */
+/****************************************************************************
+ * Returns the output textures WAD.
+ ****************************************************************************/
 function getTextureWAD() {
 	return prop(PROP_TEXWAD, DEFAULT_TEXWAD); 
 }
 
-/**
- * Return the output map textures WAD.
- */
+/****************************************************************************
+ * Returns the output map textures WAD.
+ ****************************************************************************/
 function getMapTextureWAD() {
 	return prop(PROP_MAPTEXWAD, DEFAULT_MAPTEXWAD);
 }
 
-/**
- * Return the output patch file name.
- */
+/****************************************************************************
+ * Returns the output patch file name.
+ ****************************************************************************/
 function getPatchFile() {
 	return prop(PROP_PATCHFILE, DEFAULT_PATCHFILE); 
 }
 
-/**
- * Return the output patch source file name.
- */
+/****************************************************************************
+ * Returns the output patch source file name.
+ ****************************************************************************/
 function getPatchSourceOutputFile() {
 	return prop(PROP_PATCHFILE_SRC, DEFAULT_PATCHFILE_SRC); 
 }
 
-/**
- * Return the output editor assets file name.
- */
+/****************************************************************************
+ * Returns the output editor assets file name.
+ ****************************************************************************/
 function getEditorWAD() {
 	return prop(PROP_EDITORWAD, DEFAULT_EDITORWAD); 
 }
@@ -378,10 +401,10 @@ function writeColormapIntoImage(colormapDataBuf, paletteImage, targetImage) {
 
 /****************************************************************************
  * Exports a palette to an image. 
+ * RETURNS: the image. 
  * 
  * wad: the open WAD to read from.
  * lumpname: the lump name of the palette data.
- * RETURNS: the image. 
  ****************************************************************************/
 check function exportPaletteToImage(wad, lumpname) {
 
@@ -408,11 +431,11 @@ check function exportPaletteToImage(wad, lumpname) {
 
 /****************************************************************************
  * Exports a colormap to an image. 
+ * RETURNS: the image. 
  * 
  * wad: the open WAD to read from.
  * lumpname: the lump name of the colormap data.
  * paletteImage: the image to use for palette lookups (uses only first row, Y = 0).
- * RETURNS: the image. 
  ****************************************************************************/
 check function exportColormapToImage(wad, lumpname, paletteImage) {
 	
@@ -440,6 +463,8 @@ check function exportColormapToImage(wad, lumpname, paletteImage) {
 /****************************************************************************
  * Fetches the source for the palette used for image conversion.
  * Attempts to find the default palette via the global asset folder.
+ * Returned path may refer to a Palette file or a WAD file containing the 
+ * palette.
  ****************************************************************************/
 check function getConvertPaletteSource() {
 
@@ -590,12 +615,14 @@ function mergeWads(outputWadFile, wadList) {
 		each (w : wadList) {
 			check (err) {
 				srcwad = wadfile(w);
-				println("Merging WAD `" + w + "`...");
+				println("Merging WAD `" + w + "` into `" + outputWadFile + "`...");
 				destWad->wadimport(srcwad, srcwad->wadentries());
 			}
 			close(srcwad);
-			if (err)
+			if (err) {			
+				close(destwad);
 				return err;
+			}
 		}
 	}
 	close(destwad);
@@ -711,6 +738,8 @@ function extractUsedMapTextures(baseIwadPath, mapWadPathList, textureWadPathList
 
 /****************************************************************************
  * Zips the resulting project.
+ * 
+ * fileList: the list of files to Zip together.
  ****************************************************************************/
 check function zipProject(fileList) {
 	outzip = getDistDirectory() + "/" + getProjectZip();
