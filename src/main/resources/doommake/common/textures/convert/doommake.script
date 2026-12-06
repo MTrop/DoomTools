@@ -15,7 +15,7 @@ check function doConvertFlats() {
 	verifydirs(sourceDir);
 	verifydirs(targetDir);
 			
-	hash = directoryHasChanged(sourceDir);
+	hash = getBuiltHash(sourceDir, [], ["palettes", "convert-palettes"]);
 	if (hash === null) {
 		println("[Skipped] Flat conversion directory (" + sourceDir + ") up to date.");
 		return;
@@ -46,7 +46,7 @@ check function doConvertPatches() {
 	verifydirs(sourceDir);
 	verifydirs(targetDir);
 			
-	hash = directoryHasChanged(sourceDir);
+	hash = getBuiltHash(sourceDir, [], ["palettes", "convert-palettes"]);
 	if (hash === null) {
 		println("[Skipped] Patch conversion directory (" + sourceDir + ") up to date.");
 		return;
@@ -66,7 +66,7 @@ check function doConvertPatches() {
 
 check function doConvertTextureDirectory(sourceDir, targetDir) {
 	
-	hash = directoryHasChanged(sourceDir);
+	hash = getBuiltHash(sourceDir, [], ["palettes", "convert-palettes"]);
 	if (hash === null) {
 		println("[Skipped] Texture conversion directory (" + sourceDir + ") up to date.");
 		return false;

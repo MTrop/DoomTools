@@ -1,9 +1,10 @@
 DoomMake
 --------
 
-### Changed for 0.39.1
+### Changed for 0.40.0
 
 * `Added` [GUI-Studio] Some better context menu choices for certain file types.
+* `Added` New projects will detect if a palette change happened and will rebuild convert-able graphics. (Enh. #209)
 
 
 ### Changed for 0.39.0

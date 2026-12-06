@@ -36,6 +36,7 @@ check function cleanUpAssetWAD(wadpath) {
 	close(wf);
 }
 
+
 /**
  * Calls the merge script for merging assets.
  * Creates assets WAD.
@@ -47,6 +48,7 @@ check function doAssets() {
 	outWad = getBuildDirectory() + "/" + getAssetsWAD();
 
 	sourceDir = getSourceDirectory() + SRC_DIR_ASSETS;
+	
 	verifydirs(sourceDir + "/_global");
 	verifydirs(sourceDir + "/acslib");
 	verifydirs(sourceDir + "/palettes");
@@ -85,4 +87,20 @@ check function doAssets() {
 	setBuilt("assets");
 }
 
+
+/**
+ * Checks if the palettes changed at all and emits a target built if so.
+ * This is for graphics converter functions.
+ */
+check function doPaletteDetect() {
+
+	initBuild();
+
+	palSourceDir = getSourceDirectory() + SRC_DIR_ASSETS + "/palettes";
+	hash = getBuiltHash(palSourceDir);
+	if (hash !== null) {
+		setBuiltHash(palSourceDir, hash);
+		setBuilt("palettes");
+	}
+}
 

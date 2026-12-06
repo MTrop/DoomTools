@@ -5,11 +5,12 @@
  * doommake assets
  ****************************************************************************/
 check entry assets(args) {
+	doConvertPalettes();
+	doAssets();
 	doConvertSounds();
 	doConvertGraphics();
 	doConvertSprites();
 	doConvertColormaps();
-	doAssets();
 }
 
 

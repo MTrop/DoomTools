@@ -71,11 +71,9 @@ public class WADProjectGenerator extends ProjectGenerator
 	private static final String MODULE_PATCH = "patch";
 	private static final String MODULE_MAPS = "maps";
 	private static final String MODULE_ASSETS = "assets";
-	private static final String MODULE_ASSETS_CONVERT = "assets-convert";
 	private static final String MODULE_TEXTURES = "textures";
 	private static final String MODULE_TEXTURES_VANILLA = "textures-vanilla";
 	private static final String MODULE_TEXTURES_BOOM = "textures-boom";
-	private static final String MODULE_TEXTURES_CONVERT = "textures-convert";
 	private static final String MODULE_TEXTUREWADS = "texturewads";
 	private static final String MODULE_RUN = "run";
 
@@ -334,9 +332,10 @@ public class WADProjectGenerator extends ProjectGenerator
 
 		// ................................................................
 
-		// A module that converts assets.
-		MODULES.put(MODULE_ASSETS_CONVERT, module(4)
+		// A module that builds non-texture assets together.
+		MODULES.put(MODULE_ASSETS, module(5)
 			.base(descriptor(
+				// Convert
 				dir("src/convert/palettes"),
 				dir("src/convert/colormaps"),
 				dir("src/convert/colormaps-secondary"),
@@ -346,37 +345,9 @@ public class WADProjectGenerator extends ProjectGenerator
 				fileAppend("doommake.script",
 					"doommake/common/assets/convert/doommake.script"),
 				fileAppend("README.md",
-					"doommake/common/assets/convert/README.md")
-			))
-			.releaseScript(descriptor(
-				fileContentAppend("doommake.script",
-					"\tdoConvertPalettes();"
-					,"\tdoConvertColormaps();"
-					,"\tdoConvertGraphics();"
-					,"\tdoConvertSprites();"
-					,"\tdoConvertSounds();"
-				)
-			))
-			.postRelease(descriptor(
-				fileAppend("doommake.script",
-					"doommake/common/assets/convert/doommake-target.script"
-				)
-			))
-			.todos(
-				"Add BMP, GIF, or PNG files to `src/convert/palettes`."
-				,"Add BMP, GIF, or PNG files to `src/convert/graphics`."
-				,"Add BMP, GIF, or PNG files to `src/convert/sprites`."
-				,"Add BMP, GIF, or PNG files to `src/convert/colormaps`."
-				,"Add BMP, GIF, or PNG files to `src/convert/colormaps-secondary`."
-				,"Add WAV or AIFF files to `src/convert/sounds`."
-			)
-		);
-
-		// ................................................................
-
-		// A module that builds non-texture assets together.
-		MODULES.put(MODULE_ASSETS, module(5)
-			.base(descriptor(
+					"doommake/common/assets/convert/README.md"),
+				
+				// Non-Convert
 				dir("src/assets/_global"),
 				dir("src/assets/acslib"),
 				dir("src/assets/palettes"),
@@ -399,7 +370,13 @@ public class WADProjectGenerator extends ProjectGenerator
 			))
 			.releaseScript(descriptor(
 				fileContentAppend("doommake.script",
-					"\tdoAssets();"
+					"\tdoConvertPalettes();"
+					,"\tdoPaletteDetect();"
+					,"\tdoConvertColormaps();"
+					,"\tdoConvertGraphics();"
+					,"\tdoConvertSprites();"
+					,"\tdoConvertSounds();"
+					,"\tdoAssets();"
 				)
 			))
 			.releaseScriptMerge(descriptor(
@@ -412,20 +389,30 @@ public class WADProjectGenerator extends ProjectGenerator
 			)
 			.postRelease(descriptor(
 				fileAppend("doommake.script",
+					"doommake/common/assets/convert/doommake-target.script"
+				),
+				fileAppend("doommake.script",
 					"doommake/common/assets/doommake-target.script"
 				)
 			))
 			.todos(
-				"Add assets to `src/assets` into the appropriate folders."
+				"Add BMP, GIF, or PNG files to `src/convert/palettes`."
+				,"Add BMP, GIF, or PNG files to `src/convert/graphics`."
+				,"Add BMP, GIF, or PNG files to `src/convert/sprites`."
+				,"Add BMP, GIF, or PNG files to `src/convert/colormaps`."
+				,"Add BMP, GIF, or PNG files to `src/convert/colormaps-secondary`."
+				,"Add WAV or AIFF files to `src/convert/sounds`."
+				,"Add assets to `src/assets` into the appropriate folders."
 			)
 		);
 
 		// ................................................................
 
-		// A module that converts texture data.
+		// A module that builds texture WADs.
 		// If this is used, do NOT use the "texturewads" module.
-		MODULES.put(MODULE_TEXTURES_CONVERT, module(9)
+		MODULES.put(MODULE_TEXTURES, module(10)
 			.base(descriptor(
+				// Convert
 				dir("src/convert/flats"),
 				dir("src/convert/patches"),
 				dir("src/convert/texture1"),
@@ -433,34 +420,9 @@ public class WADProjectGenerator extends ProjectGenerator
 				fileAppend("doommake.script", 
 					"doommake/common/textures/convert/doommake.script"),
 				fileAppend("README.md",
-					"doommake/common/textures/convert/README.md")
-			))
-			.releaseScript(descriptor(
-				fileContentAppend("doommake.script",
-					"\tdoConvertFlats();"
-					,"\tdoConvertPatches();"
-					,"\tdoConvertTextures();"
-				)
-			))
-			.postRelease(descriptor(
-				fileAppend("doommake.script",
-					"doommake/common/textures/convert/doommake-target.script"
-				)
-			))
-			.todos(
-				"Add BMP, GIF, or PNG files to `src/convert/flats`."
-				,"Add BMP, GIF, or PNG files to `src/convert/patches`."
-				,"Add BMP, GIF, or PNG files to `src/convert/texture1`."
-				,"Add BMP, GIF, or PNG files to `src/convert/texture2`."
-			)
-		);
-		
-		// ................................................................
+					"doommake/common/textures/convert/README.md"),
 
-		// A module that builds texture WADs.
-		// If this is used, do NOT use the "texturewads" module.
-		MODULES.put(MODULE_TEXTURES, module(10)
-			.base(descriptor(
+				// Non-Convert
 				dir("src/textures/flats"),
 				dir("src/textures/patches"),
 				dir("src/textures/texture1"),
@@ -482,16 +444,28 @@ public class WADProjectGenerator extends ProjectGenerator
 			))
 			.releaseScript(descriptor(
 				fileContentAppend("doommake.script",
+					"\tdoConvertFlats();"
+					,"\tdoConvertPatches();"
+					,"\tdoConvertTextures();"
+				),
+				fileContentAppend("doommake.script",
 					"\tdoTextures();"
 				)
 			))
 			.postRelease(descriptor(
 				fileAppend("doommake.script",
+					"doommake/common/textures/convert/doommake-target.script"
+				),
+				fileAppend("doommake.script",
 					"doommake/common/textures/doommake-target.script"
 				)
 			))
 			.todos(
-				"Add flats to `src/textures/flats`."
+				"Add BMP, GIF, or PNG files to `src/convert/flats`."
+				,"Add BMP, GIF, or PNG files to `src/convert/patches`."
+				,"Add BMP, GIF, or PNG files to `src/convert/texture1`."
+				,"Add BMP, GIF, or PNG files to `src/convert/texture2`."
+				,"Add flats to `src/textures/flats`."
 				,"Add patches to `src/textures/patches`."
 				,"Add patches to `src/textures/texture1` and `src/textures/texture2`."
 				,"Edit `src/textures/animflats.wad` for flats that need to be in a specific order."
@@ -650,17 +624,17 @@ public class WADProjectGenerator extends ProjectGenerator
 			
 		TEMPLATES.put(TEMPLATE_ASSETS, template(
 			TEMPLATE_ASSETS, CATEGORY_ASSETS, "Adds non-texture assets.",
-			MODULE_INIT, MODULE_ASSETS_CONVERT, MODULE_ASSETS
+			MODULE_INIT, MODULE_ASSETS
 		));
 		
 		TEMPLATES.put(TEMPLATE_TEXTURES, template(
 			TEMPLATE_TEXTURES, CATEGORY_TEXTURES, "Adds the ability to merge a texture WAD together as the project's texture pool.",
-			MODULE_INIT, MODULE_TEXTURES_CONVERT, MODULE_TEXTURES, MODULE_TEXTURES_VANILLA
+			MODULE_INIT, MODULE_TEXTURES, MODULE_TEXTURES_VANILLA
 		));
 
 		TEMPLATES.put(TEMPLATE_TEXTURES_BOOM, template(
 			TEMPLATE_TEXTURES_BOOM, CATEGORY_TEXTURES, "Adds the ability to merge a texture WAD together (with Boom additions) as the project's texture pool.",
-			MODULE_INIT, MODULE_TEXTURES_CONVERT, MODULE_TEXTURES, MODULE_TEXTURES_BOOM
+			MODULE_INIT, MODULE_TEXTURES, MODULE_TEXTURES_BOOM
 		));
 
 		TEMPLATES.put(TEMPLATE_TEXTUREWADS, template(
