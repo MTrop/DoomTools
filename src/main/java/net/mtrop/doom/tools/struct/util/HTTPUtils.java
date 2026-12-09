@@ -59,8 +59,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.zip.DeflaterInputStream;
 import java.util.zip.GZIPInputStream;
+import java.util.zip.InflaterInputStream;
 
 /**
  * HTTP Utilities.
@@ -2313,7 +2313,7 @@ public final class HTTPUtils
 		 */
 		public static InputStream wrapDeflateStream(InputStream inputStream) throws IOException
 		{
-			return new DeflaterInputStream(inputStream);
+			return new InflaterInputStream(inputStream);
 		}
 		
 		/**
