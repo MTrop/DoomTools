@@ -582,9 +582,9 @@ public class DEHWeapon extends DEHObject<DEHWeapon> implements DEHWeaponTarget<D
 			if (forceOutput || switchPriority != weapon.switchPriority)
 				writer.append("Switch Priority = ").append(String.valueOf(switchPriority)).append("\r\n");
 			if (forceOutput || initialOwned != weapon.initialOwned)
-				writer.append("Initial Owned = ").append(String.valueOf(initialOwned)).append("\r\n");
+				writer.append("Initial Owned = ").append(String.valueOf(initialOwned ? 1 : 0)).append("\r\n");
 			if (forceOutput || initialRaised != weapon.initialRaised)
-				writer.append("Initial Raised = ").append(String.valueOf(initialRaised)).append("\r\n");
+				writer.append("Initial Raised = ").append(String.valueOf(initialRaised ? 1 : 0)).append("\r\n");
 			if (forceOutput || !carouselIcon.equalsIgnoreCase(weapon.carouselIcon))
 				writer.append("Carousel icon = ").append(carouselIcon).append("\r\n");
 			if (forceOutput || allowSwitchWithOwnedWeapon != weapon.allowSwitchWithOwnedWeapon)

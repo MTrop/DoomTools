@@ -1,6 +1,11 @@
 DECOHack
 --------
 
+### Changed for 0.49.1
+
+* `Fixed` ID24 Boolean field outputs on Weapons were broken (Issue #210).
+
+
 ### Changed for 0.49.0
 
 * `Added` DECOHack can now output flag mnemonic strings for bitfields in Things, Weapons and States. (Enh. #206)
