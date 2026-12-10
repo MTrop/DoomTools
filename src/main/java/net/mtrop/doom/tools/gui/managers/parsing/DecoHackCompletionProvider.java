@@ -22,6 +22,7 @@ import org.fife.ui.autocomplete.BasicCompletion;
 import org.fife.ui.autocomplete.CompletionProvider;
 import org.fife.ui.autocomplete.TemplateCompletion;
 
+import net.mtrop.doom.tools.Environment;
 import net.mtrop.doom.tools.decohack.DecoHackPatchType;
 import net.mtrop.doom.tools.decohack.data.DEHActionPointer;
 import net.mtrop.doom.tools.decohack.data.DEHActionPointer.Usage.PointerParameter;
@@ -471,7 +472,7 @@ public class DecoHackCompletionProvider extends CommonCompletionProvider
 	{
 		final String ALIAS_CLAUSE = "alias " + aliasType;
 
-		try (BufferedReader reader = IOUtils.openTextStream(IOUtils.openResource(resourcePath), StandardCharsets.UTF_8))
+		try (BufferedReader reader = IOUtils.openTextStream(Environment.getResource(resourcePath), StandardCharsets.UTF_8))
 		{
 			String line;
 			while ((line = reader.readLine()) != null)
@@ -552,7 +553,7 @@ public class DecoHackCompletionProvider extends CommonCompletionProvider
 	{
 		final String DEFINE = "#define";
 		Map<String, String> defineMap = new HashMap<>();
-		try (BufferedReader reader = IOUtils.openTextStream(IOUtils.openResource(resourcePath), StandardCharsets.UTF_8))
+		try (BufferedReader reader = IOUtils.openTextStream(Environment.getResource(resourcePath), StandardCharsets.UTF_8))
 		{
 			String line;
 			while ((line = reader.readLine()) != null)

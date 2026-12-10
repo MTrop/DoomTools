@@ -2,7 +2,7 @@
  * DECOHack ID24 Weapon Slot Mnemonics
  *****************************************************************************/
 
-#include "classpath:decohack/constants/doom19/weapons.dh"
+#include "classpath:net/mtrop/doom/tools/decohack/constants/doom19/weapons.dh"
 
 // include once!
 #ifndef __DECOHACK_CONSTANTS_ID24_WEAPONS__

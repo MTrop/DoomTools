@@ -2,7 +2,7 @@
  * DECOHack Extended Thing Slot Mnemonics
  *****************************************************************************/
 
-#include "classpath:decohack/constants/mbf/things.dh"
+#include "classpath:net/mtrop/doom/tools/decohack/constants/mbf/things.dh"
 
 // include once!
 #ifndef __DECOHACK_CONSTANTS_EXTENDED_THINGS__

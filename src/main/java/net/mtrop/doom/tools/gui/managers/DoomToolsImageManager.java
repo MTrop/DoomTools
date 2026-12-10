@@ -10,6 +10,7 @@ import java.io.IOException;
 
 import javax.imageio.ImageIO;
 
+import net.mtrop.doom.tools.Environment;
 import net.mtrop.doom.tools.struct.Loader;
 import net.mtrop.doom.tools.struct.Loader.LoaderFuture;
 import net.mtrop.doom.tools.struct.LoggingFactory.Logger;
@@ -40,7 +41,7 @@ public final class DoomToolsImageManager
 	
 	private DoomToolsImageManager()
 	{
-		this.imageLoader = new Loader<>(Loader.createResourceLoader("gui/images/", (path, in) -> {
+		this.imageLoader = new Loader<>(Loader.createResourceLoader(Environment.getResourcePath("gui/images/"), (path, in) -> {
 			try {
 				BufferedImage out = ImageIO.read(in);
 				LOG.debugf("Loaded image: %s", path);

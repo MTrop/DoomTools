@@ -2,7 +2,7 @@
  * DECOHack MBF Thing Aliases
  *****************************************************************************/
 
-#include "classpath:decohack/constants/boom/things_aliases.dh"
+#include "classpath:net/mtrop/doom/tools/decohack/constants/boom/things_aliases.dh"
 
 // include once!
 #ifndef __DECOHACK_CONSTANTS_MBF_THINGS_ALIASES__

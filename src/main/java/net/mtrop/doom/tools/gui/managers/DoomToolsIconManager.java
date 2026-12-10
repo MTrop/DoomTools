@@ -10,6 +10,7 @@ import java.io.IOException;
 
 import javax.swing.ImageIcon;
 
+import net.mtrop.doom.tools.Environment;
 import net.mtrop.doom.tools.struct.Loader;
 import net.mtrop.doom.tools.struct.Loader.LoaderFuture;
 import net.mtrop.doom.tools.struct.LoggingFactory.Logger;
@@ -41,7 +42,7 @@ public final class DoomToolsIconManager
 	
 	private DoomToolsIconManager()
 	{
-		this.iconLoader = new Loader<>(Loader.createResourceLoader("gui/images/", (path, in) -> {
+		this.iconLoader = new Loader<>(Loader.createResourceLoader(Environment.getResourcePath("gui/images/"), (path, in) -> {
 			try {
 				ByteArrayOutputStream bos = new ByteArrayOutputStream();
 				IOUtils.relay(in, bos);

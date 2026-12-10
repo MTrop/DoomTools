@@ -15,6 +15,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+import net.mtrop.doom.tools.Environment;
 import net.mtrop.doom.tools.common.Common;
 import net.mtrop.doom.tools.struct.ReplacerReader;
 import net.mtrop.doom.tools.struct.util.FileUtils;
@@ -192,7 +193,7 @@ public final class ProjectModuleDescriptor
 							if (e.binary)
 							{
 								try (
-									InputStream fin = IOUtils.openResource(resourcePath); 
+									InputStream fin = Environment.getResource(resourcePath); 
 								){
 									IOUtils.relay(fin, fos);
 								}

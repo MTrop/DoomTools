@@ -85,7 +85,7 @@ public final class ThemeGenMain
 			{
 				theme = IntelliJTheme.createLaf(new IntelliJTheme(in));
 			}
-			String outPath = ("src/main/resources/gui/editor/themes/" + theme.getName() + ".xml").replace(" ", "-").toLowerCase();
+			String outPath = ("src/main/resources/net/mtrop/doom/tools/gui/editor/themes/" + theme.getName() + ".xml").replace(" ", "-").toLowerCase();
 			generateXMLTheme(theme, outPath);
 			
 			/*

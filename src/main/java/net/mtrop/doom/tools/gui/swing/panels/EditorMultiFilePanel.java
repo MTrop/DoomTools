@@ -1975,7 +1975,7 @@ public class EditorMultiFilePanel extends JPanel
 	
 	private Theme loadTheme(EditorThemeType themeType) 
 	{
-		try (InputStream in = IOUtils.openResource(themeType.getResourceName()))
+		try (InputStream in = themeType.openResource())
 		{
 			return Theme.load(in);
 		} 

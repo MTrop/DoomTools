@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 
+import net.mtrop.doom.tools.Environment;
 import net.mtrop.doom.tools.struct.ProcessCallable;
 import net.mtrop.doom.tools.struct.ReplacerReader;
 import net.mtrop.doom.tools.struct.util.IOUtils;
@@ -50,7 +51,7 @@ public final class Common
 			return VERSION_MAP.get(name);
 		
 		String out = null;
-		try (InputStream in = IOUtils.openResource("net/mtrop/doom/tools/" + name + ".version")) {
+		try (InputStream in = Environment.getResource("net/mtrop/doom/tools/" + name + ".version")) {
 			if (in != null)
 				VERSION_MAP.put(name, out = IOUtils.getTextualContents(in, "UTF-8").trim());
 		} catch (IOException e) {
@@ -69,7 +70,7 @@ public final class Common
 	public static String getNoUpdateString()
 	{
 		String out = null;
-		try (InputStream in = IOUtils.openResource("net/mtrop/doom/tools/noupdate.message")) {
+		try (InputStream in = Environment.getResource("net/mtrop/doom/tools/noupdate.message")) {
 			if (in != null)
 				out = IOUtils.getTextualContents(in, "UTF-8").trim();
 		} catch (IOException e) {
@@ -88,7 +89,7 @@ public final class Common
 	 */
 	public static Reader openResourceReader(String pathString)
 	{
-		InputStream in = IOUtils.openResource(pathString);
+		InputStream in = Environment.getResource(pathString);
 		return in != null ? new InputStreamReader(in) : null;
 	}
 

@@ -2,7 +2,7 @@
  * DECOHack ID24 State Mnemonics
  *****************************************************************************/
 
-#include "classpath:decohack/constants/extended/states.dh"
+#include "classpath:net/mtrop/doom/tools/decohack/constants/extended/states.dh"
 
 // include once!
 #ifndef __DECOHACK_CONSTANTS_ID24_STATES__

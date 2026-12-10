@@ -1,6 +1,12 @@
 DECOHack
 --------
 
+### Changed for 0.49.1
+
+* `Fixed` ID24 Boolean field outputs on Weapons were broken (Issue #210).
+* `Changed` Internal classpaths for includes. If you are trying to include `classpath:decohack/*`, try `classpath:net/mtrop/doom/tools/decohack/*` instead. 
+
+
 ### Changed for 0.49.0
 
 * `Added` DECOHack can now output flag mnemonic strings for bitfields in Things, Weapons and States. (Enh. #206)
@@ -483,7 +489,7 @@ DECOHack
 * `Fixed` Parsing a single state body with just the next frame clause did nothing. (Issue #10) (thanks, Aurelius!)
 * `Fixed` Certain non-blank DEH Extended states were not accessible.
 * `Added` Ability to clear single states or labels on things and weapons. (Issue #11)
-* `Changed` `S_FREE_START` in `classpath:decohack/constants/extended/states.dh` is now 1100.
+* `Changed` `S_FREE_START` in `classpath:net/mtrop/doom/tools/decohack/constants/extended/states.dh` is now 1100.
 
 
 ### Changed for 0.7.0

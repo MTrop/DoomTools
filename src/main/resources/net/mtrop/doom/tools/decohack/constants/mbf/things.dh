@@ -2,7 +2,7 @@
  * DECOHack MBF Thing Slot Mnemonics
  *****************************************************************************/
 
-#include "classpath:decohack/constants/boom/things.dh"
+#include "classpath:net/mtrop/doom/tools/decohack/constants/boom/things.dh"
 
 // include once!
 #ifndef __DECOHACK_CONSTANTS_MBF_THINGS__
