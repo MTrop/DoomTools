@@ -6,7 +6,9 @@
 package net.mtrop.doom.tools;
 
 import java.io.File;
+import java.io.InputStream;
 
+import net.mtrop.doom.tools.struct.util.IOUtils;
 import net.mtrop.doom.tools.struct.util.OSUtils;
 import net.mtrop.doom.tools.struct.util.ObjectUtils;
 import net.mtrop.doom.tools.struct.util.StringUtils;
@@ -17,6 +19,8 @@ import net.mtrop.doom.tools.struct.util.StringUtils;
  */
 public final class Environment 
 {
+	private static final String DOOMTOOLS_PACKAGE_PATH = Environment.class.getPackage().getName().replace(".", "/");
+	
 	private static final EnvironmentState ENV_STATE;
 	
 	static
@@ -52,6 +56,46 @@ public final class Environment
 	private static boolean isPortableEnvironmentPresent()
 	{
 		return (new File(getDoomToolsPath() + File.separator + "portable.txt")).exists();
+	}
+	
+	/**
+	 * Gets the DoomTools main resource path.
+	 * @return the path prefix string.
+	 */
+	public static String getResourceRootPath()
+	{
+		return DOOMTOOLS_PACKAGE_PATH;
+	}
+	
+	/**
+	 * Gets the DoomTools main resource path, with a relative path.
+	 * @param relativePath the relative path for a resource.
+	 * @return the full path string.
+	 */
+	public static String getResourcePath(String relativePath)
+	{
+		return getResourceRootPath() + "/" + relativePath;
+	}
+	
+	/**
+	 * Gets a DoomTools resource prefixed with the main package path.
+	 * @param path the relative path for a resource.
+	 * @return an open stream for reading the resource, or null if not found.
+	 */
+	public static InputStream getResource(String path)
+	{
+		return getResource(Thread.currentThread().getContextClassLoader(), path);
+	}
+	
+	/**
+	 * Gets a DoomTools resource prefixed with the main package path.
+	 * @param loader the class loader to use.
+	 * @param path the relative path for a resource.
+	 * @return an open stream for reading the resource, or null if not found.
+	 */
+	public static InputStream getResource(ClassLoader loader, String path)
+	{
+		return IOUtils.openResource(loader, getResourcePath(path));
 	}
 	
 	/**

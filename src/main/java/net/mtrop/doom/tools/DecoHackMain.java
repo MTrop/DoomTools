@@ -434,7 +434,7 @@ public final class DecoHackMain
 					return ERROR_MISSING_RESOURCE;
 				}
 				
-				InputStream resIn = IOUtils.openResource(options.dumpResource);
+				InputStream resIn = Environment.getResource(options.dumpResource);
 				if (resIn == null)
 				{
 					options.stderr.printf("ERROR: Bad resource path (%s not found).\n", options.dumpResource);
@@ -937,7 +937,7 @@ public final class DecoHackMain
 	{
 		String line;
 		int i = 0;
-		try (BufferedReader br = IOUtils.openTextStream(IOUtils.openResource("docs/changelogs/CHANGELOG-" + name + ".md")))
+		try (BufferedReader br = IOUtils.openTextStream(Environment.getResource("docs/changelogs/CHANGELOG-" + name + ".md")))
 		{
 			while ((line = br.readLine()) != null)
 			{
@@ -1012,7 +1012,7 @@ public final class DecoHackMain
 		out.println();
 		if (full)
 		{
-			try (BufferedReader br = new BufferedReader(new InputStreamReader(IOUtils.openResource("docs/DECOHack Help.txt")))) {
+			try (BufferedReader br = new BufferedReader(new InputStreamReader(Environment.getResource("docs/DECOHack Help.txt")))) {
 				String line;
 				while ((line = br.readLine()) != null)
 					out.println(line);

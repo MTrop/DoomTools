@@ -2,7 +2,7 @@
  * DECOHack ID24 Thing Slot Mnemonics
  *****************************************************************************/
 
-#include "classpath:decohack/constants/extended/things.dh"
+#include "classpath:net/mtrop/doom/tools/decohack/constants/extended/things.dh"
 
 // include once!
 #ifndef __DECOHACK_CONSTANTS_ID24_THINGS__

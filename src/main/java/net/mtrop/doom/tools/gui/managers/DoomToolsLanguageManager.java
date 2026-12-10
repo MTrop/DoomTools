@@ -22,6 +22,7 @@ import net.mtrop.doom.tools.struct.SingletonProvider;
 import net.mtrop.doom.tools.struct.swing.SwingUtils;
 import net.mtrop.doom.tools.struct.util.IOUtils;
 import net.mtrop.doom.tools.struct.util.OSUtils;
+import net.mtrop.doom.tools.Environment;
 import net.mtrop.doom.tools.struct.LoggingFactory.Logger;
 
 /**
@@ -96,7 +97,7 @@ public final class DoomToolsLanguageManager
 		Objects.requireNonNull(iso3language);
 		
 		String resourceName;
-		InputStream in = LOADER.getResourceAsStream(resourceName = 
+		InputStream in = Environment.getResource(LOADER, resourceName = 
 			resourcePath + 
 			iso3language + 
 			(operatingSystem != null ? "." + operatingSystem : "") + 

@@ -37,6 +37,7 @@ import net.mtrop.doom.texture.DoomTextureList;
 import net.mtrop.doom.texture.PatchNames;
 import net.mtrop.doom.texture.StrifeTextureList;
 import net.mtrop.doom.texture.TextureSet;
+import net.mtrop.doom.tools.Environment;
 import net.mtrop.doom.tools.WADTexMain;
 import net.mtrop.doom.tools.common.Utility;
 import net.mtrop.doom.tools.gui.DoomToolsApplicationInstance;
@@ -404,7 +405,7 @@ public class WadTexEditorApp extends DoomToolsApplicationInstance
 	private void onNewEditor()
 	{
 		StringWriter writer = new StringWriter();
-		try (Reader reader = new InputStreamReader(IOUtils.openResource("gui/apps/wadtex.txt"), StandardCharsets.UTF_8))
+		try (Reader reader = new InputStreamReader(Environment.getResource("gui/apps/wadtex.txt"), StandardCharsets.UTF_8))
 		{
 			IOUtils.relay(reader, writer);
 		} 

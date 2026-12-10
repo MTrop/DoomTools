@@ -2,7 +2,7 @@
  * DECOHack ID24 Thing Aliases
  *****************************************************************************/
 
-#include "classpath:decohack/constants/mbf/things_aliases.dh"
+#include "classpath:net/mtrop/doom/tools/decohack/constants/mbf/things_aliases.dh"
 
 // include once!
 #ifndef __DECOHACK_CONSTANTS_ID24_THINGS_ALIASES__

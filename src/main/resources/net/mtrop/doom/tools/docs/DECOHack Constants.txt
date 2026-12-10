@@ -8,7 +8,7 @@ and strings for readability, but only if you "#include" the following files
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/doom19.dh <doom19>
+---- classpath:net/mtrop/doom/tools/decohack/doom19.dh <doom19>
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -22,7 +22,7 @@ Everything in:
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/udoom19.dh <udoom19>
+---- classpath:net/mtrop/doom/tools/decohack/udoom19.dh <udoom19>
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -36,7 +36,7 @@ Everything in:
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/boom.dh <boom>
+---- classpath:net/mtrop/doom/tools/decohack/boom.dh <boom>
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -50,7 +50,7 @@ Everything in:
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/mbf.dh <mbf>
+---- classpath:net/mtrop/doom/tools/decohack/mbf.dh <mbf>
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -64,7 +64,7 @@ Everything in:
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/extended.dh <extended>
+---- classpath:net/mtrop/doom/tools/decohack/extended.dh <extended>
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -78,7 +78,7 @@ Everything in:
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/mbf21.dh <mbf21>
+---- classpath:net/mtrop/doom/tools/decohack/mbf21.dh <mbf21>
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -92,7 +92,7 @@ Everything in:
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/dsdhacked.dh <dsdhacked>
+---- classpath:net/mtrop/doom/tools/decohack/dsdhacked.dh <dsdhacked>
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -109,7 +109,7 @@ STATES_MAX                0x7ffffffe
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/id24.dh <id24>
+---- classpath:net/mtrop/doom/tools/decohack/id24.dh <id24>
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -127,7 +127,7 @@ WEAPONS_MAX               0x7ffffffe
 AMMO_MAX                  0x7ffffffe
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/friendly_things.dh <friendly>
+---- classpath:net/mtrop/doom/tools/decohack/constants/friendly_things.dh <friendly>
 ------------------------------------------------------------------------------
 
 MTF_PLAYER                1
@@ -446,7 +446,7 @@ MTF_CALAMITY_BLADE                     -1879048133
 MTF_INCINERATOR                        -1879048132
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/doom19.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/doom19.dh
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -458,7 +458,7 @@ Everything in:
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/udoom19.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/udoom19.dh
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -470,7 +470,7 @@ Everything in:
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/boom.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/boom.dh
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -482,7 +482,7 @@ Everything in:
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/mbf.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/mbf.dh
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -494,7 +494,7 @@ Everything in:
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/extended.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/extended.dh
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -506,7 +506,7 @@ Everything in:
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/mbf21.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/mbf21.dh
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -518,7 +518,7 @@ Everything in:
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/id24/ammo.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/id24/ammo.dh
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -529,7 +529,7 @@ AM_FUEL         -1879048192
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/doom19/ammo.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/doom19/ammo.dh
 ------------------------------------------------------------------------------
 
 AM_CLIP         0
@@ -541,7 +541,7 @@ AM_NOAMMO       5
 AM_FREE_START   6
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/id24/weapons.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/id24/weapons.dh
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -552,7 +552,7 @@ WP_CALAMITYBLADE -1879048191
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/doom19/weapons.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/doom19/weapons.dh
 ------------------------------------------------------------------------------
 
 WP_FIST         0
@@ -569,7 +569,7 @@ WP_FREE_START   9
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/id24/weapons_aliases.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/id24/weapons_aliases.dh
 ------------------------------------------------------------------------------
 
 Everything in:
@@ -580,7 +580,7 @@ CalamityBlade -1879048191
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/doom19/weapons_aliases.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/doom19/weapons_aliases.dh
 ------------------------------------------------------------------------------
 
 Fist           0
@@ -595,7 +595,7 @@ SuperShotgun   8
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/doom19/states.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/doom19/states.dh
 ------------------------------------------------------------------------------
 
 S_NULL          0
@@ -1568,19 +1568,19 @@ S_TECH2LAMP4    966
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/boom/states.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/boom/states.dh
 ------------------------------------------------------------------------------
 
-...classpath:decohack/constants/doom19/things.dh, plus:
+...classpath:net/mtrop/doom/tools/decohack/constants/doom19/things.dh, plus:
 
 S_TNT1          967
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/mbf/states.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/mbf/states.dh
 ------------------------------------------------------------------------------
 
-...classpath:decohack/constants/boom/things.dh, plus:
+...classpath:net/mtrop/doom/tools/decohack/constants/boom/things.dh, plus:
 
 S_GRENADE       968
 S_DETONATE      969
@@ -1693,10 +1693,10 @@ S_MUSHROOM      1075
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/extended/states.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/extended/states.dh
 ------------------------------------------------------------------------------
 
-...classpath:decohack/constants/mbf/states.dh, plus:
+...classpath:net/mtrop/doom/tools/decohack/constants/mbf/states.dh, plus:
 
 S_BAR3          1076
 
@@ -1719,10 +1719,10 @@ S_FREE_END      3999
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/doom19/things.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/doom19/things.dh
 ------------------------------------------------------------------------------
 
-...classpath:decohack/constants/boom/things.dh, plus:
+...classpath:net/mtrop/doom/tools/decohack/constants/boom/things.dh, plus:
 
 MT_NULL         0
 MT_PLAYER       1
@@ -1865,7 +1865,7 @@ MT_MISC86       137
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/doom19/things_aliases.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/doom19/things_aliases.dh
 ------------------------------------------------------------------------------
 
 DoomPlayer            1
@@ -2008,17 +2008,17 @@ BrainStem             137
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/boom/things.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/boom/things.dh
 ------------------------------------------------------------------------------
 
-...classpath:decohack/constants/doom19/things.dh, plus:
+...classpath:net/mtrop/doom/tools/decohack/constants/doom19/things.dh, plus:
 
 MT_PUSH         138
 MT_PULL         139
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/boom/things_aliases.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/boom/things_aliases.dh
 ------------------------------------------------------------------------------
 
 PointPusher 138
@@ -2026,10 +2026,10 @@ PointPuller 139
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/mbf/things.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/mbf/things.dh
 ------------------------------------------------------------------------------
 
-...classpath:decohack/constants/boom/things.dh, plus:
+...classpath:net/mtrop/doom/tools/decohack/constants/boom/things.dh, plus:
 
 MT_DOGS         140
 MT_PLASMA1      141
@@ -2039,7 +2039,7 @@ MT_BIBLE        144
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/mbf/things_aliases.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/mbf/things_aliases.dh
 ------------------------------------------------------------------------------
 
 MBFHelperDog    140
@@ -2050,7 +2050,7 @@ UnholyBible     144
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/id24/things_aliases.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/id24/things_aliases.dh
 ------------------------------------------------------------------------------
 
 Ghoul                          -1879048192
@@ -2117,10 +2117,10 @@ Incinerator                    -1879048132
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/extended/things.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/extended/things.dh
 ------------------------------------------------------------------------------
 
-...classpath:decohack/constants/mbf/things.dh, plus:
+...classpath:net/mtrop/doom/tools/decohack/constants/mbf/things.dh, plus:
 
 MT_MUSICSOURCE  145
 MT_GIBDTH       146
@@ -2232,7 +2232,7 @@ MT_EXTRA99      250
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/doom19/strings.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/doom19/strings.dh
 ------------------------------------------------------------------------------
 
 STR_E1TEXT             132
@@ -2771,7 +2771,7 @@ STR_SPR_TLP2           1076
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/udoom19/strings.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/udoom19/strings.dh
 ------------------------------------------------------------------------------
 
 STR_E1TEXT             132
@@ -3321,7 +3321,7 @@ STR_SPR_TLP2           1091
 
 
 ------------------------------------------------------------------------------
----- classpath:decohack/constants/boom/strings.dh
+---- classpath:net/mtrop/doom/tools/decohack/constants/boom/strings.dh
 ------------------------------------------------------------------------------
 
 STR_E1TEXT             E1TEXT

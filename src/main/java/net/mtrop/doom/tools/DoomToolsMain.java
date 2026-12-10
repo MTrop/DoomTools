@@ -330,7 +330,7 @@ public final class DoomToolsMain
 			if (OSUtils.isWindows())
 			{
 				File outputFilePath = new File(path + "/doomtools-gui.exe");
-				try (InputStream in = IOUtils.openResource("shell/exe/doomtools-gui.exe"); FileOutputStream fos = new FileOutputStream(outputFilePath))
+				try (InputStream in = Environment.getResource("shell/exe/doomtools-gui.exe"); FileOutputStream fos = new FileOutputStream(outputFilePath))
 				{
 					IOUtils.relay(in, fos);
 					options.stdout.println("Created `" + outputFilePath.getPath() + "`.");

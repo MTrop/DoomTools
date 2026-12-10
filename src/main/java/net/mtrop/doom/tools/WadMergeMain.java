@@ -382,7 +382,7 @@ public final class WadMergeMain
 	{
 		String line;
 		int i = 0;
-		try (BufferedReader br = IOUtils.openTextStream(IOUtils.openResource("docs/changelogs/CHANGELOG-" + name + ".md")))
+		try (BufferedReader br = IOUtils.openTextStream(Environment.getResource("docs/changelogs/CHANGELOG-" + name + ".md")))
 		{
 			while ((line = br.readLine()) != null)
 			{

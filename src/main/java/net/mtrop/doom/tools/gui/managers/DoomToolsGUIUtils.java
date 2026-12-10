@@ -1412,7 +1412,7 @@ public final class DoomToolsGUIUtils
 			{
 				InputStream in = null;
 				try {
-					if ((in = IOUtils.openResource(path)) == null)
+					if ((in = Environment.getResource(path)) == null)
 						return "[NOT FOUND: Resource " + path + "]";
 					else
 						return IOUtils.getTextualContents(in, StandardCharsets.UTF_8);

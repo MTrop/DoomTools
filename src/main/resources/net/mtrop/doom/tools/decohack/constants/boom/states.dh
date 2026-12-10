@@ -2,7 +2,7 @@
  * DECOHack Boom State Mnemonics
  *****************************************************************************/
 
-#include "classpath:decohack/constants/doom19/states.dh"
+#include "classpath:net/mtrop/doom/tools/decohack/constants/doom19/states.dh"
 
 // include once!
 #ifndef __DECOHACK_CONSTANTS_BOOM_STATES__

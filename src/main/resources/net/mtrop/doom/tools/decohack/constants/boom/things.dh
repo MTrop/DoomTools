@@ -2,7 +2,7 @@
  * DECOHack Boom Thing Slot Mnemonics
  *****************************************************************************/
 
-#include "classpath:decohack/constants/doom19/things.dh"
+#include "classpath:net/mtrop/doom/tools/decohack/constants/doom19/things.dh"
 
 // include once!
 #ifndef __DECOHACK_CONSTANTS_BOOM_THINGS__

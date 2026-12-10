@@ -65,10 +65,10 @@ public final class MakeICNSMain
 		ByteArrayOutputStream iconsOut = new ByteArrayOutputStream();
 
 		final List<Map.Entry<File, byte[]>> images = Arrays.asList(
-			ObjectUtils.keyValue(new File("src/main/resources/gui/images/doomtools-logo-16.png"),  TYPE_16),
-			ObjectUtils.keyValue(new File("src/main/resources/gui/images/doomtools-logo-32.png"),  TYPE_32),
-			ObjectUtils.keyValue(new File("src/main/resources/gui/images/doomtools-logo-48.png"),  TYPE_48),
-			ObjectUtils.keyValue(new File("src/main/resources/gui/images/doomtools-logo-128.png"), TYPE_128)
+			ObjectUtils.keyValue(new File("src/main/resources/net/mtrop/doom/tools/gui/images/doomtools-logo-16.png"),  TYPE_16),
+			ObjectUtils.keyValue(new File("src/main/resources/net/mtrop/doom/tools/gui/images/doomtools-logo-32.png"),  TYPE_32),
+			ObjectUtils.keyValue(new File("src/main/resources/net/mtrop/doom/tools/gui/images/doomtools-logo-48.png"),  TYPE_48),
+			ObjectUtils.keyValue(new File("src/main/resources/net/mtrop/doom/tools/gui/images/doomtools-logo-128.png"), TYPE_128)
 		);
 		
 		for (Map.Entry<File, byte[]> entry : images)

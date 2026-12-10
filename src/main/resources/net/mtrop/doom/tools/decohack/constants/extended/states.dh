@@ -2,7 +2,7 @@
  * DECOHack Extended State Mnemonics
  *****************************************************************************/
 
-#include "classpath:decohack/constants/mbf/states.dh"
+#include "classpath:net/mtrop/doom/tools/decohack/constants/mbf/states.dh"
 
 // include once!
 #ifndef __DECOHACK_CONSTANTS_EXTENDED_STATES__

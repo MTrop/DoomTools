@@ -2,7 +2,7 @@
  * DECOHack MBF State Mnemonics
  *****************************************************************************/
 
-#include "classpath:decohack/constants/boom/states.dh"
+#include "classpath:net/mtrop/doom/tools/decohack/constants/boom/states.dh"
 
 // include once!
 #ifndef __DECOHACK_CONSTANTS_MBF_STATES__

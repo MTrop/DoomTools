@@ -2,7 +2,7 @@
  * DECOHack Doom 1.9 Thing Aliases
  *****************************************************************************/
 
-#include "classpath:decohack/constants/doom19/things_aliases.dh"
+#include "classpath:net/mtrop/doom/tools/decohack/constants/doom19/things_aliases.dh"
 
 // include once!
 #ifndef __DECOHACK_CONSTANTS_BOOM_THINGS_ALIASES__

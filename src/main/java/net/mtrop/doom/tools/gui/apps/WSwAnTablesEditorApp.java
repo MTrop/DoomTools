@@ -33,6 +33,7 @@ import net.mtrop.doom.WadFile;
 import net.mtrop.doom.exception.WadException;
 import net.mtrop.doom.texture.Animated;
 import net.mtrop.doom.texture.Switches;
+import net.mtrop.doom.tools.Environment;
 import net.mtrop.doom.tools.WSwAnTablesMain;
 import net.mtrop.doom.tools.common.Utility;
 import net.mtrop.doom.tools.gui.DoomToolsApplicationInstance;
@@ -393,7 +394,7 @@ public class WSwAnTablesEditorApp extends DoomToolsApplicationInstance
 	private void onNewEditor()
 	{
 		StringWriter writer = new StringWriter();
-		try (Reader reader = new InputStreamReader(IOUtils.openResource("gui/apps/defswani.txt"), StandardCharsets.UTF_8))
+		try (Reader reader = new InputStreamReader(Environment.getResource("gui/apps/defswani.txt"), StandardCharsets.UTF_8))
 		{
 			IOUtils.relay(reader, writer);
 		} 

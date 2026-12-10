@@ -25,6 +25,7 @@ import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
+import net.mtrop.doom.tools.Environment;
 import net.mtrop.doom.tools.common.Common;
 import net.mtrop.doom.tools.decohack.contexts.AbstractPatchContext;
 import net.mtrop.doom.tools.decohack.contexts.AbstractPatchContext.FlagType;
@@ -7753,16 +7754,16 @@ public final class DecoHackParser extends Lexer.Parser
 				{
 					private static final long serialVersionUID = -7828739256854493701L;
 					{
-						put("<doom19>", "classpath:decohack/doom19.dh");
-						put("<udoom19>", "classpath:decohack/udoom19.dh");
-						put("<doomunity>", "classpath:decohack/doomunity.dh");
-						put("<boom>", "classpath:decohack/boom.dh");
-						put("<mbf>", "classpath:decohack/mbf.dh");
-						put("<extended>", "classpath:decohack/extended.dh");
-						put("<mbf21>", "classpath:decohack/mbf21.dh");
-						put("<dsdhacked>", "classpath:decohack/dsdhacked.dh");
-						put("<id24>", "classpath:decohack/id24.dh");
-						put("<friendly>", "classpath:decohack/constants/friendly_things.dh");
+						put("<doom19>", "classpath:" + Environment.getResourcePath("decohack/doom19.dh"));
+						put("<udoom19>", "classpath:" + Environment.getResourcePath("decohack/udoom19.dh"));
+						put("<doomunity>", "classpath:" + Environment.getResourcePath("decohack/doomunity.dh"));
+						put("<boom>", "classpath:" + Environment.getResourcePath("decohack/boom.dh"));
+						put("<mbf>", "classpath:" + Environment.getResourcePath("decohack/mbf.dh"));
+						put("<extended>", "classpath:" + Environment.getResourcePath("decohack/extended.dh"));
+						put("<mbf21>", "classpath:" + Environment.getResourcePath("decohack/mbf21.dh"));
+						put("<dsdhacked>", "classpath:" + Environment.getResourcePath("decohack/dsdhacked.dh"));
+						put("<id24>", "classpath:" + Environment.getResourcePath("decohack/id24.dh"));
+						put("<friendly>", "classpath:" + Environment.getResourcePath("decohack/constants/friendly_things.dh"));
 					}
 				};
 				

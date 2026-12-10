@@ -5,15 +5,15 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 
+import net.mtrop.doom.tools.Environment;
 import net.mtrop.doom.tools.decohack.data.enums.DEHThingDoom19Flag;
 import net.mtrop.doom.tools.struct.Lexer;
-import net.mtrop.doom.tools.struct.util.IOUtils;
 
 public final class ExtractID24Tables 
 {
 	public static void main(String[] args) 
 	{
-		try (BufferedReader br = new BufferedReader(new InputStreamReader(IOUtils.openResource("decohack/id24junk.txt"))))
+		try (BufferedReader br = new BufferedReader(new InputStreamReader(Environment.getResource("decohack/id24junk.txt"))))
 		{
 			Parser p = new Parser(br);
 			if (!p.go())
