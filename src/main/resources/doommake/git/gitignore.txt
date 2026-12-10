@@ -36,6 +36,14 @@ doommake.properties
 /build
 /dist
 
+# Mountain
+.mountain_backups/
+.mountain-cache/
+*.nodes_tmp.wad
+*.wad.tmp
+*.pk3.tmp
+*.mtn
+
 # Doom Builder and Others
 *.dbs
 *.o
