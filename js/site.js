@@ -62,7 +62,7 @@ function github_api_start(data)
 	let repourl = data.repository_url
 		.replace('{owner}', REPO_OWNER)
 		.replace('{repo}', REPO_NAME);
-	$INC(repourl + "/releases?callback=display_release");
+	$INC(repourl + "/releases/latest?callback=display_release");
 }
 
 // ================================================================================
@@ -77,7 +77,7 @@ BodyElement.onload = function()
 
 function display_release(response)
 {
-	display_release_data(response.data[0], $DJ.id('releases'), $DJ.id('release-version'), $DJ('.site-release-links'));
+	display_release_data(response.data, $DJ.id('releases'), $DJ.id('release-version'), $DJ('.site-release-links'));
 }
 
 function display_release_data(release, release_section_element, release_version_element, release_links_element)
