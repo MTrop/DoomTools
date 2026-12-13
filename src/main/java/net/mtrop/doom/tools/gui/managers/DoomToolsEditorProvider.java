@@ -64,9 +64,8 @@ public final class DoomToolsEditorProvider
 	private static final SingletonProvider<DoomToolsEditorProvider> INSTANCE = new SingletonProvider<>(() -> new DoomToolsEditorProvider());
 
 	// For specific files.
-	private static final Map<String, String> FILENAME_TO_STYLE_MAP = new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER) 
+	private static final Map<String, String> FILENAME_TO_STYLE_MAP = Collections.unmodifiableMap(new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER)
 	{
-		private static final long serialVersionUID = -2713345708437194651L;
 		{
 			put("defswani.txt",         SYNTAX_STYLE_DEFSWANI);
 			put("defswani.dat",         SYNTAX_STYLE_DEFSWANI);
@@ -79,11 +78,10 @@ public final class DoomToolsEditorProvider
 			put("texture1.txt",         SYNTAX_STYLE_DEUTEX);
 			put("texture2.txt",         SYNTAX_STYLE_DEUTEX);
 		}
-	};
+	});
 	
-	private static final Map<String, String> EXTENSION_TO_STYLE_MAP = new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER) 
+	private static final Map<String, String> EXTENSION_TO_STYLE_MAP = Collections.unmodifiableMap(new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER) 
 	{
-		private static final long serialVersionUID = -1713345708437194651L;
 		{
 			put("asc",        SYNTAX_STYLE_ACTIONSCRIPT);
 			put("as2",        SYNTAX_STYLE_ACTIONSCRIPT);
@@ -118,6 +116,7 @@ public final class DoomToolsEditorProvider
 			put("lsp",        SYNTAX_STYLE_LISP);
 			put("lua",        SYNTAX_STYLE_LUA);
 			put("md",         SYNTAX_STYLE_MARKDOWN);
+			put("mtn",        SYNTAX_STYLE_JSON); // Mountain project config
 			put("mxml",       SYNTAX_STYLE_MXML);
 			put("nfo",        SYNTAX_STYLE_NONE);
 			put("nsis",       SYNTAX_STYLE_NSIS);
@@ -154,11 +153,10 @@ public final class DoomToolsEditorProvider
 			put("wscript",    SYNTAX_STYLE_WADSCRIPT);
 			put("wsx",        SYNTAX_STYLE_WADSCRIPT);
 		}
-	};
+	});
 
 	private static final Map<String, String> NAME_TO_STYLE_MAP = Collections.unmodifiableMap(new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER) 
 	{
-		private static final long serialVersionUID = -2069191041359249343L;
 		{
 			put("Plain Text",          SYNTAX_STYLE_NONE);
 			put("DECOHack",            SYNTAX_STYLE_DECOHACK);
@@ -173,7 +171,6 @@ public final class DoomToolsEditorProvider
 	
 	private static final Map<String, String> OTHER_NAME_TO_STYLE_MAP = Collections.unmodifiableMap(new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER) 
 	{
-		private static final long serialVersionUID = -2069191041359249342L;
 		{
 			put("ActionScript",       SYNTAX_STYLE_ACTIONSCRIPT);
 			put("Assembler (x86)",    SYNTAX_STYLE_ASSEMBLER_X86);
@@ -231,7 +228,6 @@ public final class DoomToolsEditorProvider
 	
 	private static final Set<Charset> COMMON_CHARSETS = Collections.unmodifiableSet(new TreeSet<Charset>() 
 	{
-		private static final long serialVersionUID = -4915381545931926947L;
 		{
 			if (OSUtils.isWindows())
 				add(Charset.forName("Windows-1252"));
@@ -254,7 +250,6 @@ public final class DoomToolsEditorProvider
 	
 	private static final Map<String, Supplier<CompletionProvider>> COMPLETION_PROVIDERS = Collections.unmodifiableMap(new TreeMap<String, Supplier<CompletionProvider>>() 
 	{
-		private static final long serialVersionUID = 1638202185490860804L;
 		{
 			put(SYNTAX_STYLE_DECOHACK,   () -> new DecoHackCompletionProvider());
 			put(SYNTAX_STYLE_DOOMMAKE,   () -> new DoomMakeCompletionProvider());
