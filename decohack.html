@@ -143,7 +143,7 @@ thing MTF_IMP </span><span class="str">"Worse Imp"</span><span class="pln">
 		</div>
     <!-- ^^^ HEADER ^^^ -->
         <pre id="readme" class="text-documentation">
-DECOHack v0.49.0 by Matt Tropiano (using DoomStruct v2.22.2)
+DECOHack v0.49.1 by Matt Tropiano (using DoomStruct v2.23.0)
 Addtional feature support by Xaser Acheron.
 With special thanks to Simon &quot;fraggle&quot; Howard (DEH9000)
 and Dennis &quot;exl&quot; Meuwissen (WhackEd).
@@ -2360,21 +2360,21 @@ be included more than once - use this with caution!
 You can include some internal resource files by prefixing the file path with
 &quot;classpath:&quot; and it will attempt to read that file from the Java classpath.
  
-    #include &quot;classpath:decohack&#x2F;constants&#x2F;doom19.dh&quot;
+    #include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;doom19.dh&quot;
  
 
 There are a few #include paths that are aliased in DECOHack for convenience:
  
-    &lt;doom19&gt;    &quot;classpath:decohack&#x2F;doom19.dh&quot;
-    &lt;udoom19&gt;   &quot;classpath:decohack&#x2F;udoom19.dh&quot;
-    &lt;doomunity&gt; &quot;classpath:decohack&#x2F;doomunity.dh&quot;
-    &lt;boom&gt;      &quot;classpath:decohack&#x2F;boom.dh&quot;
-    &lt;mbf&gt;       &quot;classpath:decohack&#x2F;mbf.dh&quot;
-    &lt;extended&gt;  &quot;classpath:decohack&#x2F;extended.dh&quot;
-    &lt;mbf21&gt;     &quot;classpath:decohack&#x2F;mbf21.dh&quot;
-    &lt;dsdhacked&gt; &quot;classpath:decohack&#x2F;dsdhacked.dh&quot;
-    &lt;id24&gt;      &quot;classpath:decohack&#x2F;id24.dh&quot;
-    &lt;friendly&gt;  &quot;classpath:decohack&#x2F;constants&#x2F;friendly_things.dh&quot;
+    &lt;doom19&gt;    &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;doom19.dh&quot;
+    &lt;udoom19&gt;   &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;udoom19.dh&quot;
+    &lt;doomunity&gt; &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;doomunity.dh&quot;
+    &lt;boom&gt;      &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;boom.dh&quot;
+    &lt;mbf&gt;       &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;mbf.dh&quot;
+    &lt;extended&gt;  &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;extended.dh&quot;
+    &lt;mbf21&gt;     &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;mbf21.dh&quot;
+    &lt;dsdhacked&gt; &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;dsdhacked.dh&quot;
+    &lt;id24&gt;      &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;id24.dh&quot;
+    &lt;friendly&gt;  &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;friendly_things.dh&quot;
 
 For example:
 
@@ -2382,7 +2382,7 @@ For example:
 
 ...is exactly the same as:
 
-    #include &quot;classpath:decohack&#x2F;mbf21.dh&quot;
+    #include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;mbf21.dh&quot;
 
 
 ------------------
@@ -2480,42 +2480,42 @@ block.
 &#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;
 
 #include &lt;doom19&gt;
-#include &quot;classpath:decohack&#x2F;doom19.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;doom19.dh&quot;
 
     Adds ammo, state, weapon slot, thing slot, and string mnemonics for 
     Doom 1.9 EXEs, plus the &quot;using doom19&quot; line. Also adds ZDoom thing and
     weapon aliases.
 
 #include &lt;udoom19&gt;
-#include &quot;classpath:decohack&#x2F;udoom19.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;udoom19.dh&quot;
 
     Adds ammo, state, weapon slot, thing slot, and string mnemonics for 
     Ultimate Doom 1.9 EXEs, plus the &quot;using udoom19&quot; line. Also adds ZDoom 
     thing and weapon aliases.
 
 #include &lt;doomunity&gt;
-#include &quot;classpath:decohack&#x2F;doomunity.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;doomunity.dh&quot;
 
     Adds ammo, state, weapon slot, thing slot, and string mnemonics for 
     Ultimate Doom 1.9 EXEs, plus the &quot;using doomunity&quot; line. Also adds ZDoom 
     thing and weapon aliases, and does not limit string lengths.
 
 #include &lt;boom&gt;
-#include &quot;classpath:decohack&#x2F;boom.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;boom.dh&quot;
 
     Adds ammo, state, weapon slot, thing slot, and string mnemonics for 
     Boom-compatible ports, plus the &quot;using boom&quot; line. Also adds ZDoom 
     thing and weapon aliases.
 
 #include &lt;mbf&gt;
-#include &quot;classpath:decohack&#x2F;mbf.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;mbf.dh&quot;
 
     Adds ammo, state, weapon slot, thing slot, and string mnemonics for 
     MBF-compatible ports, plus the &quot;using mbf&quot; line. Also adds ZDoom thing 
     and weapon aliases.
 
 #include &lt;extended&gt;
-#include &quot;classpath:decohack&#x2F;extended.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;extended.dh&quot;
 
     Adds ammo, state, weapon slot, thing slot, and string mnemonics for 
     Extended-DEH-compatible ports, plus the &quot;using extended&quot; line, AND 
@@ -2524,7 +2524,7 @@ block.
     Also adds ZDoom thing and weapon aliases.
 
 #include &lt;mbf21&gt;
-#include &quot;classpath:decohack&#x2F;mbf21.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;mbf21.dh&quot;
 
     Adds ammo, state, weapon slot, thing slot, and string mnemonics for 
     MBF21-compliant ports (which includes Extended-DEH), plus the 
@@ -2534,7 +2534,7 @@ block.
     weapon aliases.
 
 #include &lt;dsdhacked&gt;
-#include &quot;classpath:decohack&#x2F;dsdhacked.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;dsdhacked.dh&quot;
 
     Adds ammo, state, weapon slot, thing slot, and string mnemonics for 
     DSDHACKED-compliant ports (which includes MBF21), plus the 
@@ -2544,7 +2544,7 @@ block.
     automatically. Also adds ZDoom thing and weapon aliases.
 
 #include &lt;id24&gt;
-#include &quot;classpath:decohack&#x2F;id24.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;id24.dh&quot;
 
     Adds ammo, state, weapon slot, thing slot, and string mnemonics for 
     ID24-compliant ports (which includes DSDHACKED), plus the 
@@ -2558,104 +2558,104 @@ block.
 ..............................................................................
 
 #include &lt;friendly&gt;
-#include &quot;classpath:decohack&#x2F;constants&#x2F;friendly_things.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;friendly_things.dh&quot;
 
     &quot;Friendly&quot; names for Doom things, all the way up through ID24.
 
 ..............................................................................
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;doom19.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;doom19.dh&quot;
 
     All ammo, state, weapon slot, thing slot, and string mnemonics for Doom 
     1.9 EXEs.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;doom19&#x2F;ammo.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;doom19&#x2F;ammo.dh&quot;
 
     All ammo slot mnemonics for Doom 1.9 EXEs.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;doom19&#x2F;states.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;doom19&#x2F;states.dh&quot;
 
     All state mnemonics for Doom 1.9 EXEs.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;doom19&#x2F;things.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;doom19&#x2F;things.dh&quot;
 
     All thing slot mnemonics for Doom 1.9 EXEs.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;doom19&#x2F;things_aliases.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;doom19&#x2F;things_aliases.dh&quot;
 
     All thing aliases for Doom 1.9 EXEs.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;doom19&#x2F;weapons.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;doom19&#x2F;weapons.dh&quot;
 
     All weapon slot mnemonics for Doom 1.9 EXEs.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;doom19&#x2F;weapons_aliases.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;doom19&#x2F;weapons_aliases.dh&quot;
 
     All weapon aliases for Doom 1.9 EXEs.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;doom19&#x2F;strings.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;doom19&#x2F;strings.dh&quot;
 
     All string mnemonics for Doom 1.9 EXEs.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;udoom19.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;udoom19.dh&quot;
 
     All ammo, state, weapon slot, thing slot, and string mnemonics for 
     Ultimate Doom 1.9 EXEs (Doom 1.9 ammo, thing, weapon, and states are 
     reused).
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;udoom19&#x2F;strings.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;udoom19&#x2F;strings.dh&quot;
 
     All string mnemonics for Ultimate Doom 1.9 EXEs.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;boom.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;boom.dh&quot;
 
     All ammo, state, weapon slot, thing slot, and string mnemonics for 
     Boom-compatible ports.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;boom&#x2F;states.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;boom&#x2F;states.dh&quot;
 
     All state mnemonics for Boom-compatible EXEs.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;boom&#x2F;strings.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;boom&#x2F;strings.dh&quot;
 
     All string mnemonics for Boom-compatible EXEs (meant to be a common
     define for both Doom indices and Boom string keys).
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;boom&#x2F;things.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;boom&#x2F;things.dh&quot;
 
     All thing mnemonics for Boom-compatible EXEs.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;boom&#x2F;things_aliases.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;boom&#x2F;things_aliases.dh&quot;
 
     All thing aliases for Boom-compatible EXEs.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;mbf.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;mbf.dh&quot;
 
     All ammo, state, weapon slot, thing slot, and string mnemonics for 
     MBF-compatible ports.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;mbf&#x2F;states.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;mbf&#x2F;states.dh&quot;
 
     All state mnemonics for MBF-compatible EXEs.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;mbf&#x2F;things.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;mbf&#x2F;things.dh&quot;
 
     All thing mnemonics for MBF-compatible EXEs.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;mbf&#x2F;things_aliases.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;mbf&#x2F;things_aliases.dh&quot;
 
     All thing aliases for MBF-compatible EXEs.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;extended.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;extended.dh&quot;
 
     All ammo, state, weapon slot, thing slot, and string mnemonics for 
     Extended-DEH-compatible ports.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;extended&#x2F;states.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;extended&#x2F;states.dh&quot;
 
     All state mnemonics for Extended-DEH-compatible EXEs.
 
-#include &quot;classpath:decohack&#x2F;constants&#x2F;extended&#x2F;things.dh&quot;
+#include &quot;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;extended&#x2F;things.dh&quot;
 
     All thing mnemonics for Extended-DEH-compatible EXEs.
 
@@ -2665,6 +2665,12 @@ block.
 			<h3 id="changelog" class="main-title-name w3-center">CHANGELOG</h3>
 		</div>
 		<pre class="text-changelog">
+### Changed for 0.49.1
+
+* &#x60;Fixed&#x60; ID24 Boolean field outputs on Weapons were broken (Issue #210).
+* &#x60;Changed&#x60; Internal classpaths for includes. If you are trying to include &#x60;classpath:decohack&#x2F;*&#x60;, try &#x60;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;*&#x60; instead. 
+
+
 ### Changed for 0.49.0
 
 * &#x60;Added&#x60; DECOHack can now output flag mnemonic strings for bitfields in Things, Weapons and States. (Enh. #206)
@@ -3147,7 +3153,7 @@ block.
 * &#x60;Fixed&#x60; Parsing a single state body with just the next frame clause did nothing. (Issue #10) (thanks, Aurelius!)
 * &#x60;Fixed&#x60; Certain non-blank DEH Extended states were not accessible.
 * &#x60;Added&#x60; Ability to clear single states or labels on things and weapons. (Issue #11)
-* &#x60;Changed&#x60; &#x60;S_FREE_START&#x60; in &#x60;classpath:decohack&#x2F;constants&#x2F;extended&#x2F;states.dh&#x60; is now 1100.
+* &#x60;Changed&#x60; &#x60;S_FREE_START&#x60; in &#x60;classpath:net&#x2F;mtrop&#x2F;doom&#x2F;tools&#x2F;decohack&#x2F;constants&#x2F;extended&#x2F;states.dh&#x60; is now 1100.
 
 
 ### Changed for 0.7.0
