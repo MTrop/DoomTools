@@ -3,7 +3,7 @@ Copyright (c) 2019-2026 Matt Tropiano
 
 ### Required Libraries
 
-[Doom Struct](https://github.com/MTrop/DoomStruct) 2.19.5+  
+[Doom Struct](https://github.com/MTrop/DoomStruct) 2.23.0+  
 [Black Rook JSON](https://blackrooksoftware.github.io/JSON/) 1.4.1+  
 [RookScript](https://blackrooksoftware.github.io/RookScript/) 1.16.1+  
 [RookScript-Desktop](https://blackrooksoftware.github.io/RookScript/) 1.10.2.1+
