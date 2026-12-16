@@ -17,7 +17,7 @@
 	<property name="dist.dir" value="dist" />
 
 	<!-- Project Libs -->
-	<property name="doom.lib.version" value="2.22.2" />
+	<property name="doom.lib.version" value="2.23.0" />
 	<property name="doom.jar" value="doomstruct-${doom.lib.version}.jar" />
 
 	<property name="json.lib.version" value="1.4.1" />

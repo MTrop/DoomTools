@@ -424,7 +424,7 @@ public final class WADExploder
 					Palette[] playpal;
 					
 					try {
-						playpal = wad.getDataAs(entry, Palette.class, Palette.LENGTH);
+						playpal = wad.getDataAsArray(entry, Palette.class);
 						out = new File(outPaletteDir.getPath() + "/" + entryName + ".png");
 						ImageIO.write(convertPaletteToImage(playpal), "PNG", out);
 					} catch (IOException e) {
@@ -450,7 +450,7 @@ public final class WADExploder
 					Colormap[] colormap;
 					
 					try {
-						colormap = wad.getDataAs(entry, Colormap.class, Colormap.LENGTH);
+						colormap = wad.getDataAsArray(entry, Colormap.class);
 						out = new File(outColormapDir.getPath() + "/" + entryName + ".png");
 						ImageIO.write(convertColormapToImage(colormap, primary), "PNG", out);
 					} catch (IOException e) {
@@ -480,7 +480,7 @@ public final class WADExploder
 					Colormap[] colormap;
 					
 					try {
-						colormap = wad.getDataAs(colormapEntry, Colormap.class, Colormap.LENGTH);
+						colormap = wad.getDataAsArray(colormapEntry, Colormap.class);
 						out = new File(outColormap2Dir.getPath() + "/" + colormapEntry.getName() + ".png");
 						ImageIO.write(convertColormapToImage(colormap, primary), "PNG", out);
 					} catch (IOException e) {
