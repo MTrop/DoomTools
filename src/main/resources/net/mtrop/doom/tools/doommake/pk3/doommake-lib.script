@@ -1,0 +1,309 @@
+/****************************************************************************
+ * DoomMake Script and Defines Library
+ * There is little reason to change this file.
+ ****************************************************************************/
+
+// WAD Files Pattern
+#define REGEX_WADFILES      `.*\.([wW][aA][dD])`
+
+/* ------------------------------------------------------------------------ */
+
+/**
+ * Return a property by its key, or def if null.
+ */
+function prop(key, def) {
+	out = properties(key);
+	return empty(out) ? def : out;
+}
+
+/* ------------------------------------------------------------------------ */
+// Project-specific.
+
+#define PROP_PROJECTNAME     "doommake.project.name"
+#define DEFAULT_PROJECTNAME  "project"
+#define PROP_PROJECTENCODING "doommake.project.encoding"
+
+/**
+ * Returns the project name.
+ */
+function getProjectName() {
+	return prop(PROP_PROJECTNAME, DEFAULT_PROJECTNAME);
+}
+
+/**
+ * Returns the project encoding.
+ */
+function getProjectEncoding() {
+	return prop(PROP_PROJECTENCODING, null);
+}
+
+/**
+ * Return the project PK3 file name.
+ */
+function getProjectPK3() {
+	return getProjectName() + "-demo.ipk3";
+}
+
+/**
+ * Return the project TXT file name.
+ */
+function getProjectTXT() {
+	return getProjectName() + ".txt"; 
+}
+
+
+/* ------------------------------------------------------------------------ */
+// Local-specific.
+
+#define PROP_BUILDDIR       "doommake.dir.build"
+#define DEFAULT_BUILDDIR    "build"
+#define PROP_DISTDIR        "doommake.dir.dist"
+#define DEFAULT_DISTDIR     "dist"
+#define PROP_SRCDIR         "doommake.dir.src"
+#define DEFAULT_SRCDIR      "src"
+#define PROP_BINDIR         "doommake.dir.bin"
+#define DEFAULT_BINDIR      "bin"
+
+/**
+ * Return the build directory path.
+ */
+function getBuildDirectory() {
+	return prop(PROP_BUILDDIR, DEFAULT_BUILDDIR); 
+}
+
+/**
+ * Return the distribution directory path.
+ */
+function getDistDirectory() {
+	return prop(PROP_DISTDIR, DEFAULT_DISTDIR); 
+}
+
+/**
+ * Return the source directory path.
+ */
+function getSourceDirectory() {
+	return prop(PROP_SRCDIR, DEFAULT_SRCDIR); 
+}
+
+/* ------------------------------------------------------------------------ */
+// Build lock.
+
+#define PROP_LOCKFILE          "doommake.file.lock"
+#define DEFAULT_LOCKFILE       "lock.json"
+
+/****************************************************************************
+ * Returns the lock file from properties.
+ ****************************************************************************/
+function getLockFile() {
+	return prop(PROP_LOCKFILE, DEFAULT_LOCKFILE); 
+}
+
+/****************************************************************************
+ * Returns the build lock JSON file path.
+ ****************************************************************************/
+function getBuildLockFile() {
+	return getBuildDirectory() + "/" + getLockFile();
+}
+
+/****************************************************************************
+ * Initialize the build lock.
+ ****************************************************************************/
+check function initBuildLock() {
+	if (typeof(global::lock) === "null") {
+		lockfile = file(getBuildLockFile());
+		global::lock = fileExists(lockfile) ? readjson(lockfile) : {};
+		if (typeof(global::lock.dirHashes) !== "map") {
+			global::lock.dirHashes = {};
+		}
+	}
+	return global::lock;
+}
+
+/****************************************************************************
+ * Gets the directory hash string.
+ * Returns a string of hexadecimal characters.
+ *
+ * dirpath: the path to the directory.
+ * recurse: if true, recurse directory tree, if false, do not (default: true).
+ ****************************************************************************/
+check function getDirectoryHash(dirpath, recurse) {
+	return hashdir(dirpath, recurse ?? true)->bufstr();
+}
+
+/****************************************************************************
+ * Checks if a directory changed since last build.
+ * Returns error if an error happened.
+ * Returns null if no change.
+ * Returns a hash string if a change happened.
+ *
+ * dirpath: the path to the directory.
+ * recurse: if true, recurse directory tree, if false, do not (default: true).
+ ****************************************************************************/
+check function directoryHasChanged(dirpath, recurse) {
+	lockhash = initBuildLock().dirHashes->mapget(dirpath);
+	dirhash = getDirectoryHash(dirpath, recurse);
+	return (lockhash === null || lockhash !== dirhash) ? dirhash : null;
+}
+
+/****************************************************************************
+ * Initialize the build state.
+ ****************************************************************************/
+function initBuildState() {
+	if (global::buildState === null) {
+		global::buildState = [];
+	}
+	return global::buildState;
+}
+
+/****************************************************************************
+ * Checks if a target was built.
+ *
+ * target: the name of the target.
+ ****************************************************************************/
+function wasBuilt(target) {
+	return initBuildState()->setContains(target);
+}
+
+/****************************************************************************
+ * Returns all built targets as a set.
+ * See setBuilt(...)
+ ****************************************************************************/
+function builtTargets() {
+	return initBuildState();
+}
+
+
+/****************************************************************************
+ * Checks if all provided file paths exist, 
+ * AND if all of the specified targets were NOT built.
+ *
+ * If both conditions are true, this returns true. This is used for checking
+ * if a build target needs running.
+ * 
+ * filePaths: The file or list of files to verify file existence.
+ * builtTargetList: The target or list of built target names to check for.
+ ****************************************************************************/
+function checkFileExistenceAndBuildStatuses(filePaths, builtTargetList) {
+	
+	if (!empty(filePaths)) each (path : filePaths) {
+		if (!fileExists(path)) {
+			return false;
+		}
+	}
+	
+	if (!empty(builtTargetList)) each (target : builtTargetList) {
+		if (wasBuilt(target)) {
+			return false;
+		}
+	}
+	
+	return true;
+}
+
+
+/****************************************************************************
+ * Gets a directory hash, if:
+ * - A provided outFile path does not exist. 
+ * - Any of the specified targets were built.
+ * - The directory hash differs from the lock file's directory hash.
+ *
+ * If any conditions are true, this returns a hash. This is commonly used for 
+ * checking if a build target needs running.
+ * 
+ * directory: The directory to hash. Scans recursively.
+ * filePaths: The file or list of files to verify file existence (optional).
+ * builtTargets: The target or list of built target names to check for (optional).
+ * recurse: If true, recurse directory, if false, do not (optional: default is true).
+ ****************************************************************************/
+function getBuiltHash(directory, outFiles, buildTargets, recurse) {
+	hash = null;
+	if (checkFileExistenceAndBuildStatuses(outFiles, buildTargets)) {
+		hash = directoryHasChanged(directory, recurse);
+	} else {
+		hash = getDirectoryHash(directory, recurse);
+	}
+	return hash;
+} 
+
+
+/****************************************************************************
+ * Sets if a directory changed since last build.
+ * Returns error if an error happened.
+ * Returns null if no change.
+ *
+ * dirpath: the path to the directory.
+ * hash: the hash (usually received from getBuiltHash(...)).
+ ****************************************************************************/
+check function setBuiltHash(dirpath, hash) {
+	lock = initBuildLock();
+	(lock.dirHashes)->mapset(dirpath, hash);
+	file(getBuildLockFile())->writejson(lock, "\t");
+}
+
+
+/****************************************************************************
+ * Sets if a target was built.
+ *
+ * target: the name of the target built.
+ ****************************************************************************/
+function setBuilt(target) {
+	initBuildState()->setAdd(target);
+}
+
+
+/* ------------------------------------------------------------------------ */
+// Build-specific.
+
+#define PROP_ASSETPK3         "doommake.file.assets"
+#define DEFAULT_ASSETPK3      "assets.pk3"
+#define PROP_MAPSPK3          "doommake.file.maps"
+#define DEFAULT_MAPSPK3       "maps.pk3"
+#define PROP_MAPTEXPK3        "doommake.file.maptex"
+#define DEFAULT_MAPTEXPK3     "maptex.pk3"
+#define PROP_TEXPK3           "doommake.file.textures"
+#define DEFAULT_TEXPK3        "textures.pk3"
+#define PROP_EDITORPK3        "doommake.file.editor"
+#define DEFAULT_EDITORPK3     "editor-assets.pk3"
+
+/****************************************************************************
+ * Returns the output asset wad.
+ ****************************************************************************/
+function getAssetsPK3() {
+	return prop(PROP_ASSETPK3, DEFAULT_ASSETPK3); 
+}
+
+/****************************************************************************
+ * Returns the output map wad.
+ ****************************************************************************/
+function getMapsPK3() {
+	return prop(PROP_MAPSPK3, DEFAULT_MAPSPK3); 
+}
+
+/****************************************************************************
+ * Returns the output textures PK3.
+ ****************************************************************************/
+function getTexturePK3() {
+	return prop(PROP_TEXPK3, DEFAULT_TEXPK3); 
+}
+
+/****************************************************************************
+ * Returns the output map textures PK3.
+ ****************************************************************************/
+function getMapTexturePK3() {
+	return prop(PROP_MAPTEXPK3, DEFAULT_MAPTEXPK3);
+}
+
+/****************************************************************************
+ * Returns the output editor assets file name.
+ ****************************************************************************/
+function getEditorPK3() {
+	return prop(PROP_EDITORPK3, DEFAULT_EDITORPK3); 
+}
+
+
+/****************************************************************************
+ * Initialize build.
+ ****************************************************************************/
+function initBuild() {
+	verifydirs(getBuildDirectory());
+}

@@ -1,0 +1,222 @@
+/****************************************************************************
+ * DoomMake Build Script
+ *
+ * DoomMake employs a language called RookScript.
+ * Documentation is included for this in the DoomTools docs folder.
+ * All WadScript and DoomMake extensions are available here. 
+ ****************************************************************************/
+
+#include "scripts/doommake-lib.script"
+#include "scripts/doommake-init.script"
+
+/* ------------------------------------------------------------------------ */
+
+/**
+ * Cleans the build directory and distro directory found in the properties.
+ */
+function doClean() {
+	initBuild();
+	println("Cleaning build and dist...");
+	out = cleandir(getBuildDirectory()) && cleandir(getDistDirectory());	
+	println("Done.");
+	return out; 
+}
+
+
+/* ------------------------------------------------------------------------ */
+
+/**
+ * Initializes the build directory.
+ */
+function initDist() {
+	return verifydirs(getDistDirectory());
+}
+
+/**
+ * Copies the WAD info to the build directory as its TXT file.
+ * Throws error if unsuccessful.
+ */
+function copyProjectTXT(destfile) {
+	srcfile = file(getSourceDirectory() + SRC_WADINFO);
+	println("Copying " + srcfile + " to " + destfile + "...");
+	return copyfile(srcfile, destfile, true);
+}
+
+/**
+ * Builds every component for the project release.
+ */
+check function doAll() {
+	initBuild();
+}
+
+/**
+ * Checks if the demo build changed.
+ */
+function didDemoChange() {
+
+	srcbase = getSourceDirectory() + "/base";
+	srcdemo = getSourceDirectory() + "/demo";
+
+	verifydirs(srcbase);
+	verifydirs(srcdemo);
+
+	basehash = directoryHasChanged(srcbase);
+	demohash = directoryHasChanged(srcdemo);
+	if (basehash === null && demohash === null) {
+		return false;
+	}
+	if (basehash !== null) {
+		storeDirectoryChanged(srcbase, basehash);
+	}
+	if (demohash !== null) {
+		storeDirectoryChanged(srcdemo, demohash);
+	}
+	return true;
+}
+
+/**
+ * Checks if the full build changed.
+ */
+function didFullChange() {
+
+	srcbase = getSourceDirectory() + "/base";
+	srcfull = getSourceDirectory() + "/full";
+
+	verifydirs(srcbase);
+	verifydirs(srcfull);
+
+	basehash = directoryHasChanged(srcbase);
+	fullhash = directoryHasChanged(srcfull);
+	if (basehash === null && fullhash === null) {
+		return false;
+	}
+	if (basehash !== null) {
+		storeDirectoryChanged(srcbase, basehash);
+	}
+	if (fullhash !== null) {
+		storeDirectoryChanged(srcfull, fullhash);
+	}
+	return true;
+}
+
+/**
+ * Merges the contents of the Base and Demo source directories.
+ */
+check function doDemo() {
+
+	if (!didDemoChange()) {
+		println("[Skipped] Base and Demo directories did not change. Skipping demo PK3 build.");
+		return;
+	}
+
+	println("Building demo PK3...");
+
+	outfile = getBuildDirectory() + "/" + getProjectDemoIPK3();
+	srcbase = getSourceDirectory() + "/base";
+	srcdemo = getSourceDirectory() + "/demo";	
+	zipdir(outfile, srcbase, null, false, null, true);
+	zipdir(outfile, srcdemo, null, true, null, true); // append
+	setBuilt("demo");
+}
+
+/**
+ * Merges the contents of the Base and Full source directories.
+ */
+check function doFull() {
+
+	if (!didFullChange()) {
+		println("[Skipped] Base and Full directories did not change. Skipping full PK3 build.");
+		return;
+	}
+
+	println("Building full PK3...");
+
+	outfile = getBuildDirectory() + "/" + getProjectFullIPK3();
+	srcbase = getSourceDirectory() + "/base";
+	srcfull = getSourceDirectory() + "/full";
+	zipdir(outfile, srcbase, null, false, null, true);
+	zipdir(outfile, srcfull, null, true, null, true); // append
+	setBuilt("full");
+}
+
+/**
+ * Assembles the Windows distributable.
+ * Assumes the windows binaries are in correct condition - just copies them into the target directories.
+ */
+check function doWindowsDist() {
+	
+	outDistDemoZipFile = getDistDirectory() + "/" + getProjectName() + "-win-demo.zip";
+	outDistFullZipFile = getDistDirectory() + "/" + getProjectName() + "-win.zip";
+
+	println("Assembling Windows distributables...");
+
+	initDist();
+
+	outDemoBuildDir = getBuildDirectory() + "/demo/windows";
+	outFullBuildDir = getBuildDirectory() + "/full/windows";
+	projectDemoFile = getBuildDirectory() + "/" + getProjectDemoIPK3();
+	projectFullFile = getBuildDirectory() + "/" + getProjectFullIPK3();
+
+	verifydirs(outDemoBuildDir);
+	verifydirs(outFullBuildDir);
+
+	println("Assembling Windows demo version package...");
+	copydir(getBinariesDirectory() + "/" + getWindowsBinariesDirectory(), outDemoBuild, true);
+	copyfile(projectDemoFile, outDemoBuildDir + "/" + getProjectDemoIPK3());
+
+	println("Assembling Windows full version package...");
+	copydir(getBinariesDirectory() + "/" + getWindowsBinariesDirectory(), outFullBuild, true);
+	copyfile(projectFullFile, outFullBuildDir + "/" + getProjectFullIPK3());
+
+	println("Zipping demo project to " + outDistDemoZipFile + "...");
+	zipdir(outDistDemoZipFile, outDemoBuildDir);
+	println("Zipping full project to " + outDistFullZipFile + "...");
+	zipdir(outDistFullZipFile, outFullBuildDir);
+
+	println("Done!");
+}
+
+/**
+ * Assembles the distributable.
+ */
+check function doDist() {
+	doWindowsDist();
+}
+
+
+/****************************************************************************
+ * TARGET: init
+ ****************************************************************************
+ * Initializes this project.
+ * doommake init
+ ****************************************************************************/
+check entry init(args) {
+	doInit(args);
+}
+
+
+/****************************************************************************
+ * TARGET: clean
+ ****************************************************************************
+ * Cleans the build directory.
+ * doommake clean
+ ****************************************************************************/
+check entry clean(args) {
+	doClean();
+}
+
+
+/****************************************************************************
+ * TARGET: make
+ ****************************************************************************
+ * Default make target.
+ * Creates a release and packages up the distribution.
+ * doommake
+ ****************************************************************************/
+check entry make(args) {
+	doInit();
+	doAll();
+	doDemo();
+	doFull();
+	doDist();
+}
