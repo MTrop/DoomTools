@@ -5,8 +5,8 @@ Copyright (c) 2019-2026 Matt Tropiano
 
 [Doom Struct](https://github.com/MTrop/DoomStruct) 2.23.0+  
 [Black Rook JSON](https://blackrooksoftware.github.io/JSON/) 1.4.1+  
-[RookScript](https://blackrooksoftware.github.io/RookScript/) 1.16.1+  
-[RookScript-Desktop](https://blackrooksoftware.github.io/RookScript/) 1.10.2.1+
+[RookScript](https://blackrooksoftware.github.io/RookScript/) 1.20.1+  
+[RookScript-Desktop](https://blackrooksoftware.github.io/RookScript/) 1.20.1+
 
 [FlatLaF](https://www.formdev.com/flatlaf/) 3.7+  
 [RSyntaxTextArea](http://bobbylight.github.io/RSyntaxTextArea/) 3.6.0+  
