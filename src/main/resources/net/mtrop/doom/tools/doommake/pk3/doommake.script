@@ -48,8 +48,15 @@ function doEditorAssets() {
 		return;
 	}
 	
+	components = [];
+	
+	if (fileexists(assetPK3))
+		components->listAdd(assetPK3);
+	if (fileexists(texturePK3))
+		components->listAdd(texturePK3);
+
 	println("Creating `" + editorPK3 + "`...");
-	zipzips(editorPK3, [assetPK3, texturePK3]);
+	zipzips(projectPK3, components);	
 	println("Done!");
 
 	setBuilt("editor");

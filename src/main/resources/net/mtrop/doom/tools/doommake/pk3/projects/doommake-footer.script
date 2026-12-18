@@ -17,8 +17,17 @@ check function doRelease() {
 	mapsPK3 = getBuildDirectory() + "/" + getMapsPK3();
 	texturePK3 = getBuildDirectory() + "/" + getTexturePK3();
 
+	components = [];
+	
+	if (fileexists(assetPK3))
+		components->listAdd(assetPK3);
+	if (fileexists(mapsPK3))
+		components->listAdd(mapsPK3);
+	if (fileexists(texturePK3))
+		components->listAdd(texturePK3);
+
 	println("Creating `" + projectPK3 + "`...");
-	zipzips(projectPK3, [assetPK3, mapsPK3, texturePK3]);	
+	zipzips(projectPK3, components);	
 	println("Done!");
 	
 	setBuilt("release");

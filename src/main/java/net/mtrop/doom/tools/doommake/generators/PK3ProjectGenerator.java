@@ -128,11 +128,6 @@ public class PK3ProjectGenerator extends ProjectGenerator
 		"PROJECT_EXE_SWITCH_FILE", "EXE file switch (blank to use \"-file\")?", ""
 	);
 
-	/** EXE DEH switch replacer. */
-	private static final ProjectTokenReplacer REPLACER_PROJECT_RUN_SWITCH_DEH = ProjectTokenReplacer.create(
-		"PROJECT_EXE_SWITCH_DEH", "EXE DEH file switch (blank to use \"-deh\")?", ""
-	);
-
 
 	static
 	{
@@ -194,8 +189,7 @@ public class PK3ProjectGenerator extends ProjectGenerator
 				)
 			))
 			.replacers(
-				REPLACER_PROJECT_NAME, 
-				REPLACER_PROJECT_IWAD
+				REPLACER_PROJECT_NAME
 			)
 			.todos(
 				"Modify `README.md` and describe your project."
@@ -344,14 +338,11 @@ public class PK3ProjectGenerator extends ProjectGenerator
 				)
 			))
 			.replacers(
+				REPLACER_PROJECT_IWAD,
 				REPLACER_PROJECT_RUN_EXE_PATH, 
 				REPLACER_PROJECT_RUN_EXE_WORKDIR, 
 				REPLACER_PROJECT_RUN_SWITCH_IWAD, 
-				REPLACER_PROJECT_RUN_SWITCH_FILE, 
-				REPLACER_PROJECT_RUN_SWITCH_DEH
-			)
-			.todos(
-				"Open `doommake.script`, search for `entry run`, and double-check the files added for the run script."
+				REPLACER_PROJECT_RUN_SWITCH_FILE
 			)
 		);
 

@@ -59,6 +59,18 @@ function getProjectZip() {
 }
 
 /* ------------------------------------------------------------------------ */
+// Library file (trimmed IWAD for CI).
+
+#define PROP_LIBWAD         "doommake.lib"
+
+/****************************************************************************
+ * Returns the library WAD file name.
+ ****************************************************************************/
+function getLibWAD() {
+	return prop(PROP_LIBWAD, null); 
+}
+
+/* ------------------------------------------------------------------------ */
 // Local-specific.
 
 #define PROP_BUILDDIR       "doommake.dir.build"
@@ -67,8 +79,7 @@ function getProjectZip() {
 #define DEFAULT_DISTDIR     "dist"
 #define PROP_SRCDIR         "doommake.dir.src"
 #define DEFAULT_SRCDIR      "src"
-#define PROP_BINDIR         "doommake.dir.bin"
-#define DEFAULT_BINDIR      "bin"
+#define PROP_IWADPATH       "doommake.iwad"
 
 /****************************************************************************
  * Return the build directory path.
@@ -90,6 +101,15 @@ function getDistDirectory() {
 function getSourceDirectory() {
 	return prop(PROP_SRCDIR, DEFAULT_SRCDIR); 
 }
+
+/****************************************************************************
+ * Returns the IWAD from properties, or fall back to the LIB IWAD if not
+ * specified.
+ ****************************************************************************/
+function getIWAD() {
+	return prop(PROP_IWADPATH, null) ?? getLibWAD(); 
+}
+
 
 /* ------------------------------------------------------------------------ */
 // Build lock.
