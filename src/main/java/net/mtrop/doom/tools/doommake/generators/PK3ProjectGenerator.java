@@ -9,7 +9,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.SortedMap;
@@ -32,7 +31,6 @@ import static net.mtrop.doom.tools.doommake.ProjectModule.module;
 import static net.mtrop.doom.tools.doommake.ProjectModuleDescriptor.descriptor;
 import static net.mtrop.doom.tools.doommake.ProjectModuleDescriptor.dir;
 import static net.mtrop.doom.tools.doommake.ProjectModuleDescriptor.file;
-import static net.mtrop.doom.tools.doommake.ProjectModuleDescriptor.fileData;
 import static net.mtrop.doom.tools.doommake.ProjectModuleDescriptor.fileAppend;
 import static net.mtrop.doom.tools.doommake.ProjectModuleDescriptor.fileContentAppend;
 
@@ -94,17 +92,6 @@ public class PK3ProjectGenerator extends ProjectGenerator
 		}
 	);
 
-	/** DECOHack base type replacer. */
-	public static final ProjectTokenReplacer REPLACER_PROJECT_DECOHACK = ProjectTokenReplacer.create(
-		"DECOHACK_BASE", "DECOHack Patch type (doom19, udoom19, doomunity, boom, mbf, extended, mbf21, dsdhacked, id24)\n(blank for \"doom19\")?", "doom19", (type) -> {
-			if (type.trim().length() == 0)
-				return null;
-			if (!set("doom19", "udoom19", "doomunity", "boom", "mbf", "extended", "mbf21", "dsdhacked", "id24").contains(type))
-				return "Bad type name.";
-			return null;
-		}
-	);
-
 	/** EXE path replacer. */
 	private static final ProjectTokenReplacer REPLACER_PROJECT_RUN_EXE_PATH = ProjectTokenReplacer.create(
 		"PROJECT_EXE_PATH", "EXE path for testing (blank to skip)?", "", GUIHint.FILE, (path) -> {
@@ -158,9 +145,9 @@ public class PK3ProjectGenerator extends ProjectGenerator
 		MODULES.put(MODULE_GIT, module(200)
 			.base(descriptor(
 				file(".gitignore", 
-					"doommake/git/gitignore.txt"),
+					"doommake/pk3/git/gitignore.txt"),
 				file(".gitattributes", 
-					"doommake/git/gitattributes.txt")
+					"doommake/pk3/git/gitattributes.txt")
 			))
 			.todos("Open `.gitignore` and verify what you want ignored in the project.")
 		);
@@ -171,7 +158,7 @@ public class PK3ProjectGenerator extends ProjectGenerator
 		MODULES.put(MODULE_MERCURIAL, module(200)
 			.base(descriptor(
 				file(".hgignore", 
-					"doommake/hg/hgignore.txt")
+					"doommake/pk3/hg/hgignore.txt")
 			))
 			.todos("Open `.hgignore` and verify what you want ignored in the project.")
 		);
@@ -183,27 +170,27 @@ public class PK3ProjectGenerator extends ProjectGenerator
 				dir("build"),
 				dir("dist"),
 				file("src/wadinfo.txt", 
-					"doommake/common/wadinfo.txt"),
+					"doommake/pk3/common/wadinfo.txt"),
 				file("src/credits.txt", 
-					"doommake/common/credits.txt"),
+					"doommake/pk3/common/credits.txt"),
 				file("doommake.script",
-					"doommake/doommake.script"),
+					"doommake/pk3/doommake.script"),
 				file("scripts/doommake-init.script",
-					"doommake/doommake-init.script"),
+					"doommake/pk3/doommake-init.script"),
 				file("scripts/doommake-lib.script",
-					"doommake/doommake-lib.script"),
+					"doommake/pk3/doommake-lib.script"),
 				file("doommake.properties",
-					"doommake/doommake.properties"),
+					"doommake/pk3/doommake.properties"),
 				file("PROPS.txt",
-					"doommake/props.txt"),
+					"doommake/pk3/props.txt"),
 				file("doommake.project.properties",
-					"doommake/doommake.project.properties"),
+					"doommake/pk3/doommake.project.properties"),
 				file("README.md",
-					"doommake/README.md")
+					"doommake/pk3/README.md")
 			))
 			.postRelease(descriptor(
 				fileAppend("doommake.script",
-					"doommake/doommake-target.script"
+					"doommake/pk3/doommake-target.script"
 				)
 			))
 			.replacers(
@@ -220,18 +207,8 @@ public class PK3ProjectGenerator extends ProjectGenerator
 		// ................................................................
 
 		MODULES.put(MODULE_BASE, module(100)
-			.base(descriptor())
-			.releaseScript(descriptor(
-				fileContentAppend("doommake.script",
-					"\t// Add other resource constructors here."
-				)
-			))
-			.releaseWadMergeLines(
-				"# Add resource merging here."
-			)
 			.todos(
-				"Add resources to merge to the WadMerge script."
-				,"Add targets to the doommake.script script."
+				"Add targets to the doommake.script script, if any."
 			)
 		);
 
@@ -240,74 +217,37 @@ public class PK3ProjectGenerator extends ProjectGenerator
 		// A module that builds non-texture assets together.
 		MODULES.put(MODULE_ASSETS, module(5)
 			.base(descriptor(
-				// Convert
-				dir("src/convert/palettes"),
-				dir("src/convert/colormaps"),
-				dir("src/convert/colormaps-secondary"),
-				dir("src/convert/graphics"),
-				dir("src/convert/sounds"),
-				dir("src/convert/sprites"),
-				fileAppend("doommake.script",
-					"doommake/common/assets/convert/doommake.script"),
-				fileAppend("README.md",
-					"doommake/common/assets/convert/README.md"),
-				
-				// Non-Convert
-				dir("src/assets/_global"),
-				dir("src/assets/acslib"),
-				dir("src/assets/palettes"),
-				dir("src/assets/colormaps"),
-				dir("src/assets/colormaps-secondary"),
-				dir("src/assets/graphics"),
-				dir("src/assets/music"),
-				dir("src/assets/sounds"),
-				dir("src/assets/sprites"),
-				file("scripts/merge-assets.txt",
-					"doommake/common/assets/wadmerge.txt"),
+				dir("src/acs"),
+				dir("src/colormaps"),
+				dir("src/filter"),
+				dir("src/graphics"),
+				dir("src/music"),
+				dir("src/sounds"),
+				dir("src/sprites"),
+				dir("src/voices"),
+				dir("src/voxels"),
+				dir("src/zscript"),
 				fileAppend("doommake.properties", 
-					"doommake/common/assets/doommake.properties"),
+					"doommake/pk3/common/assets/doommake.properties"),
 				fileAppend("PROPS.txt",
-					"doommake/common/assets/props.txt"),
+					"doommake/pk3/common/assets/props.txt"),
 				fileAppend("doommake.script",
-					"doommake/common/assets/doommake.script"),
+					"doommake/pk3/common/assets/doommake.script"),
 				fileAppend("README.md",
-					"doommake/common/assets/README.md")
+					"doommake/pk3/common/assets/README.md")
 			))
 			.releaseScript(descriptor(
 				fileContentAppend("doommake.script",
-					"\tdoConvertPalettes();"
-					,"\tdoPaletteDetect();"
-					,"\tdoConvertColormaps();"
-					,"\tdoConvertGraphics();"
-					,"\tdoConvertSprites();"
-					,"\tdoConvertSounds();"
-					,"\tdoAssets();"
+					"\tdoAssets();"
 				)
 			))
-			.releaseScriptMerge(descriptor(
-				fileContentAppend("doommake.script",
-					"\t\t,getAssetsWAD()"
-				)
-			))
-			.releaseWadMergeLines(
-				"mergewad   out $0/$"
-			)
 			.postRelease(descriptor(
 				fileAppend("doommake.script",
-					"doommake/common/assets/convert/doommake-target.script"
-				),
-				fileAppend("doommake.script",
-					"doommake/common/assets/doommake-target.script"
+					"doommake/pk3/common/assets/doommake-target.script"
 				)
 			))
 			.todos(
-				"Add BMP, GIF, or PNG files to `src/convert/palettes`."
-				,"Add BMP, GIF, or PNG files to `src/convert/graphics`."
-				,"Add BMP, GIF, or PNG files to `src/convert/sprites`."
-				,"Add BMP, GIF, or PNG files to `src/convert/colormaps`."
-				,"Add BMP, GIF, or PNG files to `src/convert/colormaps-secondary`."
-				,"Add WAV or AIFF files to `src/convert/sounds`."
-				,"Add assets to `src/assets` into the appropriate folders."
+				"Add assets to `src` into the appropriate folders."
 			)
 		);
 
@@ -317,65 +257,39 @@ public class PK3ProjectGenerator extends ProjectGenerator
 		// If this is used, do NOT use the "texturewads" module.
 		MODULES.put(MODULE_TEXTURES, module(10)
 			.base(descriptor(
-				// Convert
-				dir("src/convert/flats"),
-				dir("src/convert/patches"),
-				dir("src/convert/texture1"),
-				dir("src/convert/texture2"),
-				fileAppend("doommake.script", 
-					"doommake/common/textures/convert/doommake.script"),
-				fileAppend("README.md",
-					"doommake/common/textures/convert/README.md"),
-
-				// Non-Convert
-				dir("src/textures/flats"),
-				dir("src/textures/patches"),
-				dir("src/textures/texture1"),
-				dir("src/textures/texture2"),
-				file("src/textures/texture1.txt", 
-					"doommake/common/textures/texture1.txt"),
-				file("src/textures/texture2.txt", 
-					"doommake/common/textures/texture2.txt"),
-				fileData("src/textures/animflats.wad", 
-					"doommake/common/textures/animflats.wad"),
+				dir("src/flats"),
+				dir("src/patches"),
+				dir("src/textures"),
+				dir("src/hires"),
+				file("src/textures.txt", 
+					"doommake/pk3/common/textures/textures.txt"),
+				file("src/animdefs.txt", 
+					"doommake/pk3/common/textures/animdefs.txt"),
 				fileAppend("doommake.properties", 
-					"doommake/common/textures/doommake.properties"),
+					"doommake/pk3/common/textures/doommake.properties"),
 				fileAppend("PROPS.txt",
-					"doommake/common/textures/props.txt"),
+					"doommake/pk3/common/textures/props.txt"),
 				fileAppend("doommake.script", 
-					"doommake/common/textures/doommake.script"),
+					"doommake/pk3/common/textures/doommake.script"),
 				fileAppend("README.md",
-					"doommake/common/textures/README.md")
+					"doommake/pk3/common/textures/README.md")
 			))
 			.releaseScript(descriptor(
-				fileContentAppend("doommake.script",
-					"\tdoConvertFlats();"
-					,"\tdoConvertPatches();"
-					,"\tdoConvertTextures();"
-				),
 				fileContentAppend("doommake.script",
 					"\tdoTextures();"
 				)
 			))
 			.postRelease(descriptor(
 				fileAppend("doommake.script",
-					"doommake/common/textures/convert/doommake-target.script"
-				),
-				fileAppend("doommake.script",
-					"doommake/common/textures/doommake-target.script"
+					"doommake/pk3/common/textures/doommake-target.script"
 				)
 			))
 			.todos(
-				"Add BMP, GIF, or PNG files to `src/convert/flats`."
-				,"Add BMP, GIF, or PNG files to `src/convert/patches`."
-				,"Add BMP, GIF, or PNG files to `src/convert/texture1`."
-				,"Add BMP, GIF, or PNG files to `src/convert/texture2`."
-				,"Add flats to `src/textures/flats`."
-				,"Add patches to `src/textures/patches`."
-				,"Add patches to `src/textures/texture1` and `src/textures/texture2`."
-				,"Edit `src/textures/animflats.wad` for flats that need to be in a specific order."
-				,"Edit `src/textures/texture1.txt` or `src/textures/texture2.txt`."
-				,"...OR delete those files and type `doommake rebuildtextures` to build them from IWAD."
+				"Add flats to `src/flats`."
+				,"Add patches to `src/patches`."
+				,"Add textures to `src/textures`."
+				,"Add texture entries to `src/textures.txt`."
+				,"Add animated texture entries to `src/animdefs.txt`."
 			)
 		);
 		
@@ -385,36 +299,23 @@ public class PK3ProjectGenerator extends ProjectGenerator
 		MODULES.put(MODULE_MAPS, module(18)
 			.base(descriptor(
 				dir("src/maps"),
-				file("scripts/merge-maps.txt",
-					"doommake/common/maps/wadmerge.txt"),
 				fileAppend("doommake.properties",
-					"doommake/common/maps/doommake.properties"),
+					"doommake/pk3/common/maps/doommake.properties"),
 				fileAppend("PROPS.txt",
-					"doommake/common/maps/props.txt"),
+					"doommake/pk3/common/maps/props.txt"),
 				fileAppend("doommake.script", 
-					"doommake/common/maps/doommake.script"),
+					"doommake/pk3/common/maps/doommake.script"),
 				fileAppend("README.md",
-					"doommake/common/maps/README.md")
+					"doommake/pk3/common/maps/README.md")
 			))
 			.releaseScript(descriptor(
 				fileContentAppend("doommake.script",
 					"\tdoMaps();"
-					,"\tdoMapTextures();"
 				)
 			))
-			.releaseScriptMerge(descriptor(
-				fileContentAppend("doommake.script",
-					"\t\t,getMapsWad()"
-					,"\t\t,getMapTexWad()"
-				)
-			))
-			.releaseWadMergeLines(
-				"mergewad   out $0/$"
-				,"mergewad   out $0/$"
-			)
 			.postRelease(descriptor(
 				fileAppend("doommake.script",
-					"doommake/common/maps/doommake-target.script"
+					"doommake/pk3/common/maps/doommake-target.script"
 				)
 			))
 			.todos(
@@ -429,17 +330,17 @@ public class PK3ProjectGenerator extends ProjectGenerator
 		MODULES.put(MODULE_RUN, module(20)
 			.base(descriptor(
 				fileAppend("doommake.properties",
-					"doommake/run/doommake.properties"),
+					"doommake/pk3/run/doommake.properties"),
 				fileAppend("PROPS.txt",
-					"doommake/run/props.txt"),
+					"doommake/pk3/run/props.txt"),
 				fileAppend("doommake.script",
-					"doommake/run/doommake.script"),
+					"doommake/pk3/run/doommake.script"),
 				fileAppend("README.md",
-					"doommake/run/README.md")
+					"doommake/pk3/run/README.md")
 			))
 			.postRelease(descriptor(
 				fileAppend("doommake.script",
-					"doommake/run/doommake-target.script"
+					"doommake/pk3/run/doommake-target.script"
 				)
 			))
 			.replacers(
@@ -558,7 +459,7 @@ public class PK3ProjectGenerator extends ProjectGenerator
 		// Add release script header.
 		descriptor(
 			fileAppend("doommake.script",
-				"doommake/projects/doommake-header.script")
+				"doommake/pk3/projects/doommake-header.script")
 		).createIn(targetDirectory, replacerMap);
 
 		// Project Modules.
@@ -569,64 +470,16 @@ public class PK3ProjectGenerator extends ProjectGenerator
 				found.createIn(targetDirectory, replacerMap);
 		}
 
-		// WadMerge Properties Start
-		descriptor(
-			fileAppend("doommake.script",
-				"doommake/projects/doommake-middle.script")
-		).createIn(targetDirectory, replacerMap);
-		
-		// Add merge script.
-		descriptor(
-			file("scripts/merge-release.txt",
-				"doommake/projects/wadmerge-header.txt")
-		).createIn(targetDirectory, replacerMap);
-
-		// Project Modules.
-		int x = 3;
-		for (ProjectModule module : selected)
-		{
-			ProjectModuleDescriptor found;
-			if ((found = module.getReleaseScriptMerge()) != null)
-			{
-				found.createIn(targetDirectory, replacerMap);
-				
-				List<String> lines;
-				if ((lines = module.getReleaseWadMergeLines()) != null)
-				{
-					for (String line : lines)
-					{
-						descriptor(
-							fileContentAppend("scripts/merge-release.txt", line + (x++))
-						).createIn(targetDirectory, replacerMap);
-					}
-				}
-			}
-		}
-
-		// WadMerge Properties End
-		descriptor(
-			fileContentAppend("doommake.script", 
-				"\t]);"
-			)
-		).createIn(targetDirectory, replacerMap);
-		
 		// Add release script footer.
 		descriptor(
 			fileAppend("doommake.script",
-				"doommake/projects/doommake-footer.script")
-		).createIn(targetDirectory, replacerMap);
-		
-		// Add merge script ending.
-		descriptor(
-			fileContentAppend("scripts/merge-release.txt",
-				"\nfinish out $0/$2",
-				"end")
+				"doommake/pk3/projects/doommake-footer.script")
 		).createIn(targetDirectory, replacerMap);
 		
 		// Finish README
 		descriptor(
 			fileAppend("README.md",
-				"doommake/projects/README.md")
+				"doommake/pk3/projects/README.md")
 		).createIn(targetDirectory, replacerMap);
 		
 		// ===============================================================
@@ -641,7 +494,7 @@ public class PK3ProjectGenerator extends ProjectGenerator
 		// Add release targets.
 		descriptor(
 			fileAppend("doommake.script",
-				"doommake/projects/doommake-target.script")
+				"doommake/pk3/projects/doommake-target.script")
 		).createIn(targetDirectory, replacerMap);
 		
 	}

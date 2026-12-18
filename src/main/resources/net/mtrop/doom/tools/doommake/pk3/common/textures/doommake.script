@@ -1,0 +1,60 @@
+/****************************************************************************
+ * Builds the textures PK3 file in the build directory.
+ ****************************************************************************/
+function doTextures() {
+	initBuild();
+
+	sourceDir = getSourceDirectory();
+	outFile = getBuildDirectory() + "/" + getTexturePK3();
+
+	zipsets = [
+	{
+		dir: sourceDir + "/",
+		recurse: false,
+		regex: `[Aa][Nn][Ii][Mm][Dd][Ee][Ff][Ss]\..*`
+	},
+	{
+		dir: sourceDir + "/",
+		recurse: false,
+		regex: `[Tt][Ee][Xx][Tt][Uu][Rr][Ee][Ss]\..*`
+	}
+	];
+
+	dirPaths = [
+		"/flats",
+		"/patches",
+		"/hires",
+		"/textures"
+	];
+	
+	buildthis = false;
+	
+	each (path : dirPaths) {
+		verifydirs(path);
+		zipsets->listAdd({
+			dir: sourceDir + path,
+			prefix: path
+		});
+	}
+	
+	each (zset : zipsets) {
+		hash = getBuiltHash(zset.dir, outFile, [], zset.recurse);
+		if (hash !== null) {
+			buildthis = true;
+			setBuiltHash(zset.dir, hash); 
+		} else {
+			println("[Info] Texture folder `" + zset.dir + "` is up-to-date.");
+		}
+	}
+
+	if (buildthis) {
+		println("Creating `" + outFile + "`...");
+		zipset(outFile, zipsets);
+		println("Done!");
+		setBuilt("textures");
+	} else {
+		println("[Skipped] Textures folders are up-to-date.");
+	}
+}
+
+

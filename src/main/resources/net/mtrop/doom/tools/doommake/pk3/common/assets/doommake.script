@@ -1,0 +1,60 @@
+/****************************************************************************
+ * Builds the assets PK3 file in the build directory.
+ ****************************************************************************/
+function doAssets() {
+	initBuild();
+
+	sourceDir = getSourceDirectory();
+	outFile = getBuildDirectory() + "/" + getAssetsPK3();
+
+	zipsets = [{
+		dir: sourceDir + "/",
+		recurse: false,
+		regex: `([Aa][Nn][Ii][Mm][Dd][Ee][Ff][Ss]\..*)|([Tt][Ee][Xx][Tt][Uu][Rr][Ee][Ss]\..*)`,
+		exclude: true
+	}];
+
+	dirPaths = [
+		"/acs",
+		"/colormaps",
+		"/filter",
+		"/graphics",
+		"/music",
+		"/sounds",
+		"/sprites",
+		"/voices",
+		"/voxels",
+		"/zscript"
+	];
+	
+	buildthis = false;
+	
+	each (path : dirPaths) {
+		verifydirs(path);
+		zipsets->listAdd({
+			dir: sourceDir + path,
+			prefix: path
+		});
+	}
+	
+	each (zset : zipsets) {
+		hash = getBuiltHash(zset.dir, outFile, [], zset.recurse);
+		if (hash !== null) {
+			buildthis = true;
+			setBuiltHash(zset.dir, hash); 
+		} else {
+			println("[Info] Asset folder `" + zset.dir + "` is up-to-date.");
+		}
+	}
+
+	if (buildthis) {
+		println("Creating `" + outFile + "`...");
+		zipset(outFile, zipsets);
+		println("Done!");
+		setBuilt("assets");
+	} else {
+		println("[Skipped] Assets folders are up-to-date.");
+	}
+}
+
+

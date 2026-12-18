@@ -62,12 +62,8 @@ To both initialize and build this project and its distributable archive:
 	doommake
 
 
-To build all components:
+To build a resource PK3 suitable for editing your project in the build folder, type:
 
-	doommake all
+	doommake editor
 
-
-To build the full release:
-
-	doommake release
 

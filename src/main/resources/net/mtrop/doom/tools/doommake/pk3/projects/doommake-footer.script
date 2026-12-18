@@ -1,0 +1,58 @@
+}
+
+
+/****************************************************************************
+ * Assembles the release.
+ ****************************************************************************/
+check function doRelease() {
+	
+	projectPK3 = getBuildDirectory() + "/" + getProjectPK3();
+	
+	if (checkFileExistenceAndBuildStatuses(projectPK3, ["maps", "assets", "textures"])) {
+		println("[Skipped] Assets, textures, and maps were not built. Skipping project PK3 rebuild.");
+		return;
+	}
+	
+	assetPK3 = getBuildDirectory() + "/" + getAssetsPK3();
+	mapsPK3 = getBuildDirectory() + "/" + getMapsPK3();
+	texturePK3 = getBuildDirectory() + "/" + getTexturePK3();
+
+	println("Creating `" + projectPK3 + "`...");
+	zipzips(projectPK3, [assetPK3, mapsPK3, texturePK3]);	
+	println("Done!");
+	
+	setBuilt("release");
+}
+
+
+/****************************************************************************
+ * Assembles the distributable.
+ ****************************************************************************/
+check function doDist() {
+
+	sourceDir = getSourceDirectory();
+	projectFile = getBuildDirectory() + "/" + getProjectPK3();
+	outTextFile = getBuildDirectory() + "/" + getProjectTXT();
+	outDistZipFile = getDistDirectory() + "/" + getProjectZip();
+	outDistTextFile = getDistDirectory() + "/" + getProjectTXT();
+	
+	if (checkFileExistenceAndBuildStatuses([outTextFile, outDistZipFile, outDistTextFile], ["maps", "assets", "textures", "release"])) {
+		println("[Skipped] No release rebuilt - no distributable needs building.");
+		return;
+	}
+
+	println("Assembling distributable...");
+	// Assemble project archive.
+	initDist();
+	copyProjectTXT(outTextFile);
+	copyProjectTXT(outDistTextFile);
+	println("Zipping project to " + outDistZipFile + "...");
+	zipfiles(outDistZipFile, [
+		projectFile, 
+		outTextFile
+	]);
+
+	println("Done!");
+}
+
+

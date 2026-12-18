@@ -29,6 +29,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
+import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
@@ -49,6 +50,7 @@ import net.mtrop.doom.tools.struct.ReplacerReader;
 import net.mtrop.doom.tools.struct.util.FileUtils;
 import net.mtrop.doom.tools.struct.util.IOUtils;
 import net.mtrop.doom.tools.struct.util.ObjectUtils;
+import net.mtrop.doom.tools.struct.util.StringUtils;
 import net.mtrop.doom.tools.common.Common;
 
 import static com.blackrook.rookscript.lang.ScriptFunctionUsage.type;
@@ -406,6 +408,7 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 					type(Type.NULL, "If [zipfile] is null."),
 					type(Type.STRING, "The path to the created file, if [zipfile] is a STRING."),
 					type(Type.OBJECTREF, "File", "The path to the created file, if [zipfile] is an OBJECTREF:File."),
+					type(Type.ERROR, "BadZip", "If the target file cannot be opened."),
 					type(Type.ERROR, "BadFile", "If a source file cannot be opened."),
 					type(Type.ERROR, "IOError", "If a read or write error occurs."),
 					type(Type.ERROR, "Security", "If the OS is preventing the read or write.")
@@ -504,7 +507,7 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 		}
 	},
 	
-	ZIPDIR(6)
+	ZIPDIR(8)
 	{
 		@Override
 		protected Usage usage()
@@ -519,6 +522,7 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 					type(Type.OBJECTREF, "File", "Path to source directory (base path).")
 				)
 				.parameter("directory", 
+					type(Type.STRING, "Path to source directory."),
 					type(Type.OBJECTREF, "File", "Path to source directory.")
 				)
 				.parameter("prefix",
@@ -531,16 +535,25 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 				)
 				.parameter("regex",
 					type(Type.NULL, "Include everything."),
-					type(Type.STRING, "The pattern to match each file path against for inclusion. If matched, include.")
+					type(Type.STRING, "The pattern to match each file name against for inclusion. If matched, include.")
 				)
 				.parameter("compressed",
 					type(Type.NULL, "Default: True."),
 					type(Type.BOOLEAN, "True to compress, false to not compress.")
 				)
+				.parameter("recurse",
+					type(Type.NULL, "Default: True."),
+					type(Type.BOOLEAN, "True to recurse through directory listings, false to not recurse.")
+				)
+				.parameter("exclude",
+					type(Type.NULL, "Default: False."),
+					type(Type.BOOLEAN, "True to treat the Regex expression as an exclusion set, false to include.")
+				)
 				.returns(
 					type(Type.NULL, "If [zipfile] is null."),
 					type(Type.STRING, "The path to the created file, if [zipfile] is a STRING."),
 					type(Type.OBJECTREF, "File", "The path to the created file, if [zipfile] is an OBJECTREF:File."),
+					type(Type.ERROR, "BadZip", "If the target file cannot be opened."),
 					type(Type.ERROR, "BadFile", "If a source file cannot be opened."),
 					type(Type.ERROR, "IOError", "If a read or write error occurs."),
 					type(Type.ERROR, "Security", "If the OS is preventing the read or write.")
@@ -555,6 +568,10 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 			ScriptValue files = CACHEVALUE2.get();
 			try 
 			{
+				scriptInstance.popStackValue(temp);
+				boolean exclude = temp.isNull() ? false : temp.asBoolean();
+				scriptInstance.popStackValue(temp);
+				boolean recurse = temp.isNull() ? true : temp.asBoolean();
 				scriptInstance.popStackValue(temp);
 				boolean compressed = temp.isNull() ? true : temp.asBoolean();
 				scriptInstance.popStackValue(temp);
@@ -583,7 +600,7 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 				{
 					try {
 						final Pattern p = PatternUtils.get(regex);
-						filter = ((f) -> p.matcher(f.getPath()).matches());
+						filter = exclude ? ((f) -> !p.matcher(f.getPath()).matches()) : ((f) -> p.matcher(f.getPath()).matches());
 					} catch (PatternSyntaxException e) {
 						returnValue.setError("BadPattern", e.getMessage(), e.getLocalizedMessage());
 						return true;
@@ -598,7 +615,7 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 						if (returnValue.isError())
 							return true;
 
-						zipDir(zos, dir, dir, prefix, compressed, filter, returnValue);
+						zipDir(zos, dir, dir, prefix, compressed, recurse, filter, returnValue);
 					} 
 					catch (IOException e) 
 					{
@@ -613,7 +630,7 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 						if (returnValue.isError())
 							return true;
 
-						zipDir(zos, dir, dir, prefix, compressed, filter, returnValue);
+						zipDir(zos, dir, dir, prefix, compressed, recurse, filter, returnValue);
 					} 
 					catch (FileNotFoundException e) 
 					{
@@ -638,6 +655,245 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 			{
 				temp.setNull();
 				files.setNull();
+			}
+		}
+	},
+	
+	ZIPSET(3)
+	{
+		@Override
+		protected Usage usage()
+		{
+			return ScriptFunctionUsage.create()
+				.instructions(
+					"Compresses a series of files into an archive from either files or directories, each with different attributes. " +
+					"Always recurses directories. If the destination file exists, it is overwritten, unless [append] is true."
+				)
+				.parameter("zipfile",
+					type(Type.STRING, "Path to source directory (base path)."),
+					type(Type.OBJECTREF, "File", "Path to source directory (base path).")
+				)
+				.parameter("filesets", 
+					type(Type.LIST, "[MAP:{file:STRING|OBJECTREF:File, prefix:STRING, compressed:BOOLEAN}, ... ]", 
+						"The list of file fileset information. Compressed flags if you want to compress the data (default is true), prefix adds an optional prefix."
+					),
+					type(Type.LIST, "[MAP:{dir:STRING|OBJECTREF:File, prefix:STRING, recurse:BOOLEAN, compressed:BOOLEAN, regex:STRING, exclude:BOOLEAN}, ... ]", 
+						"The list of directory fileset information. Prefix adds an optional prefix, recurse flags if you want to recurse directories (default is true), compressed flags if you want to compress the data (default is true), regex filters what to collect (by file name), exclude for excluding the Regex set (default is false)."
+					)
+				)
+				.parameter("append",
+					type(Type.NULL, "Default: False."),
+					type(Type.BOOLEAN, "True to append to an existing Zip file, false to overwrite.")
+				)
+				.returns(
+					type(Type.NULL, "If [zipfile] is null."),
+					type(Type.STRING, "The path to the created file, if [zipfile] is a STRING."),
+					type(Type.OBJECTREF, "File", "The path to the created file, if [zipfile] is an OBJECTREF:File."),
+					type(Type.ERROR, "NoFile", "If no source file or directory was provided."),
+					type(Type.ERROR, "BadZip", "If the target file cannot be opened."),
+					type(Type.ERROR, "BadFile", "If a source file cannot be opened."),
+					type(Type.ERROR, "BadPattern", "If a bad RegEx pattern was provided."),
+					type(Type.ERROR, "IOError", "If a read or write error occurs."),
+					type(Type.ERROR, "Security", "If the OS is preventing the read or write.")
+				)
+			;
+		}
+
+		@Override
+		public boolean execute(ScriptInstance scriptInstance, ScriptValue returnValue)
+		{
+			ScriptValue temp = CACHEVALUE1.get();
+			try 
+			{
+				scriptInstance.popStackValue(temp);
+				boolean append = temp.asBoolean();
+				ZipSetEntry[] entries = popZipSet(scriptInstance, temp);
+				File zipFile = popFile(scriptInstance, temp);
+				boolean wasString = temp.isString();
+
+				if (zipFile == null)
+				{
+					returnValue.setNull();
+					return true;
+				}
+				else if (zipFile.isDirectory())
+				{
+					returnValue.setError("BadZip", "Target file is a directory.");
+					return true;
+				}
+				
+				// attempt append
+				if (append && zipFile.exists())
+				{
+					try (ZipOutputStream zos = reopenZipFile(zipFile, returnValue))
+					{
+						if (returnValue.isError())
+							return true;
+
+						zipSet(zos, entries, returnValue);
+					} 
+					catch (IOException e) 
+					{
+						returnValue.setError("IOError", "Could not close zip stream.");
+					}
+				}
+				// not append
+				else
+				{
+					try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(zipFile)))
+					{
+						if (returnValue.isError())
+							return true;
+
+						zipSet(zos, entries, returnValue);
+					} 
+					catch (FileNotFoundException e) 
+					{
+						returnValue.setError("BadZip", "Target file could not be opened.");
+					} 
+					catch (IOException e) 
+					{
+						returnValue.setError("IOError", "Could not close zip stream.");
+					}
+				}
+				
+				if (!returnValue.isError())
+				{
+					if (wasString)
+						returnValue.set(zipFile.getPath());
+					else
+						returnValue.set(zipFile);
+				}
+				return true;
+			}
+			finally
+			{
+				temp.setNull();
+			}
+		}
+	},
+	
+	ZIPZIPS(3)
+	{
+		@Override
+		protected Usage usage()
+		{
+			return ScriptFunctionUsage.create()
+				.instructions(
+					"Compresses a series of files into an archive from either files or directories, each with different attributes. " +
+					"Always recurses directories. If the destination file exists, it is overwritten, unless [append] is true."
+				)
+				.parameter("zipfile",
+					type(Type.STRING, "Path to source directory (base path)."),
+					type(Type.OBJECTREF, "File", "Path to source directory (base path).")
+				)
+				.parameter("sourcezipfiles", 
+					type(Type.LIST, "[STRING, ... ]", "The list of source zip files."),
+					type(Type.LIST, "[OBJECTREF:File, ... ]", "The list of source zip files.")
+				)
+				.parameter("compressed",
+					type(Type.NULL, "Default: True."),
+					type(Type.BOOLEAN, "True to compress, false to not compress.")
+				)
+				.returns(
+					type(Type.NULL, "If [zipfile] is null."),
+					type(Type.STRING, "The path to the created file, if [zipfile] is a STRING."),
+					type(Type.OBJECTREF, "File", "The path to the created file, if [zipfile] is an OBJECTREF:File."),
+					type(Type.ERROR, "NoFile", "If no source file or directory was provided."),
+					type(Type.ERROR, "BadFile", "If a source file cannot be opened."),
+					type(Type.ERROR, "IOError", "If a read or write error occurs."),
+					type(Type.ERROR, "Security", "If the OS is preventing the read or write.")
+				)
+			;
+		}
+
+		@Override
+		@SuppressWarnings("unchecked")
+		public boolean execute(ScriptInstance scriptInstance, ScriptValue returnValue)
+		{
+			ScriptValue temp = CACHEVALUE1.get();
+			try 
+			{
+				scriptInstance.popStackValue(temp);
+				boolean compressed = temp.isNull() ? true : temp.asBoolean();
+				File[] sources = popFileList(scriptInstance, temp);
+				File zipFile = popFile(scriptInstance, temp);
+				boolean wasString = temp.isString();
+
+				if (zipFile == null)
+				{
+					returnValue.setNull();
+					return true;
+				}
+				else if (zipFile.isDirectory())
+				{
+					returnValue.setError("BadZip", "Target file is a directory.");
+					return true;
+				}
+				
+				try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(zipFile)))
+				{
+					if (compressed)
+					{
+						zos.setLevel(Deflater.DEFAULT_COMPRESSION);
+						zos.setMethod(ZipEntry.DEFLATED);
+					}
+					else
+					{
+						zos.setLevel(0);
+						zos.setMethod(ZipEntry.STORED);
+					}
+						
+					if (returnValue.isError())
+						return true;
+
+					for (int i = 0; i < sources.length; i++)
+					{
+						File src = sources[i];
+						
+						try (ZipFile szf = new ZipFile(src))
+						{
+							for (ZipEntry ze : ObjectUtils.enumerationToIterable((Enumeration<ZipEntry>)szf.entries()))
+							{
+								try (InputStream zis = szf.getInputStream(ze))
+								{
+									zos.putNextEntry(new ZipEntry(ze.getName()));
+									IOUtils.relay(zis, zos);
+									zos.closeEntry();
+								}
+							}
+						}
+						catch (FileNotFoundException e) 
+						{
+							returnValue.setError("BadFile", "File could not be opened: " + src.getPath());
+						} 
+						catch (IOException e) 
+						{
+							returnValue.setError("IOError", "Could not read/write zip stream: " + e.getMessage(), "Could not read/write zip stream: " + e.getLocalizedMessage());
+						}
+					}
+				} 
+				catch (FileNotFoundException e) 
+				{
+					returnValue.setError("BadZip", "Target file could not be opened.");
+				} 
+				catch (IOException e) 
+				{
+					returnValue.setError("IOError", "Could not close zip stream.");
+				}
+				
+				if (!returnValue.isError())
+				{
+					if (wasString)
+						returnValue.set(zipFile.getPath());
+					else
+						returnValue.set(zipFile);
+				}
+				return true;
+			}
+			finally
+			{
+				temp.setNull();
 			}
 		}
 	},
@@ -1200,6 +1456,82 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 	}
 
 	/**
+	 * Pops a variable off the stack and, using a temp variable, extracts a File/String list.
+	 * @param scriptInstance the script instance.
+	 * @param temp the temporary script value.
+	 * @return a File object.
+	 */
+	private static File[] popFileList(ScriptInstance scriptInstance, ScriptValue temp) 
+	{
+		scriptInstance.popStackValue(temp);
+		if (!temp.isList())
+			return new File[]{getFile(temp)};
+		else
+		{
+			int i = 0;
+			File[] outList = new File[temp.length()];
+			for (IteratorPair pair : temp)
+				outList[i++] = getFile(pair.getValue());
+			return outList;
+		}
+	}
+
+	/**
+	 * Pops a variable off the stack and, using a temp variable, extracts a ZipSet list.
+	 * @param scriptInstance the script instance.
+	 * @param temp the temporary script value.
+	 * @return a File object.
+	 */
+	private static ZipSetEntry[] popZipSet(ScriptInstance scriptInstance, ScriptValue temp) 
+	{
+		scriptInstance.popStackValue(temp);
+		
+		if (!temp.isList())
+			return new ZipSetEntry[]{getZipSet(temp)};
+		else
+		{
+			int i = 0;
+			ZipSetEntry[] outList = new ZipSetEntry[temp.length()];
+			for (IteratorPair pair : temp)
+				outList[i++] = getZipSet(pair.getValue());
+			return outList;
+		}
+			
+	}
+
+	private static ZipSetEntry getZipSet(ScriptValue zipset)
+	{
+		ScriptValue entry = CACHEVALUE2.get();
+		try {
+			ZipSetEntry out = new ZipSetEntry();
+			
+			if (zipset.mapGet("file", entry))
+				out.fileOrDir = getFile(entry);
+			else if (zipset.mapGet("dir", entry))
+				out.fileOrDir = getFile(entry);
+			
+			if (zipset.mapGet("recurse", entry))
+				out.recurse = entry.asBoolean();
+
+			if (zipset.mapGet("regex", entry))
+				out.regex = PatternUtils.get(entry.asString());
+
+			if (zipset.mapGet("exclude", entry))
+				out.exclude = entry.asBoolean();
+
+			if (zipset.mapGet("prefix", entry))
+				out.prefix = entry.asString();
+
+			if (zipset.mapGet("compressed", entry))
+				out.compressed = entry.asBoolean();
+
+			return out;
+		} finally {
+			entry.setNull();
+		}
+	}
+	
+	/**
 	 * Pops a variable off the stack and, using a temp variable, extracts a URL.
 	 * @param scriptInstance the script instance.
 	 * @param temp the temporary script value.
@@ -1442,7 +1774,7 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 		return zout;
 	}
 	
-	private static void zipDir(ZipOutputStream zos, File base, File srcDir, String prefix, boolean compressed, FileFilter filter, ScriptValue returnValue)
+	private static void zipDir(ZipOutputStream zos, File base, File srcDir, String prefix, boolean compressed, boolean recurse, FileFilter filter, ScriptValue returnValue)
 	{
 		if (!srcDir.exists())
 		{
@@ -1457,16 +1789,28 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 			return;
 		}
 		
+		if (prefix == null)
+			prefix = "";
+		
 		for (File f : dirFiles)
 		{
-			String treeName = prefix + "/" + f.getPath().substring(base.getPath().length() + 1);
-			if (treeName.startsWith("/"))
-				treeName = treeName.substring(1);
-			
 			if (f.isDirectory())
-				zipDir(zos, base, f, prefix, compressed, filter, returnValue);
+			{
+				if (recurse)
+					zipDir(zos, base, f, prefix, compressed, recurse, filter, returnValue);
+				// else do nothing.
+			}
 			else if (filter.accept(f))
-				zipFile(zos, f, treeName, compressed, returnValue);
+			{
+				if (!ObjectUtils.isEmpty(prefix))
+					prefix = StringUtils.addEndingSequence(prefix, "/");
+				
+				String entryName = prefix + f.getPath().substring(base.getPath().length() + 1);
+				if (entryName.startsWith("/"))
+					entryName = entryName.substring(1);
+
+				zipFile(zos, f, entryName, compressed, returnValue);
+			}
 			
 			if (returnValue.isError())
 				break;
@@ -1478,6 +1822,17 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 		ZipEntry entry = new ZipEntry(entryName);
 		try (FileInputStream fis = new FileInputStream(srcFile))
 		{
+			if (compressed)
+			{
+				zos.setLevel(Deflater.DEFAULT_COMPRESSION);
+				zos.setMethod(ZipEntry.DEFLATED);
+			}
+			else
+			{
+				zos.setLevel(0);
+				zos.setMethod(ZipEntry.STORED);
+			}
+				
 			zos.putNextEntry(entry);
 			IOUtils.relay(fis, zos);
 			zos.closeEntry();
@@ -1493,6 +1848,33 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 		catch (SecurityException e) 
 		{
 			returnValue.setError("Security", e.getMessage(), e.getLocalizedMessage());
+		}
+	}
+
+	private static void zipSet(ZipOutputStream zos, ZipSetEntry[] entries, ScriptValue returnValue) 
+	{
+		for (int i = 0; i < entries.length; i++)
+		{
+			ZipSetEntry entry = entries[i];
+			if (entry.fileOrDir == null)
+			{
+				returnValue.setError("NoFile", "No file or directory was provided in entry " + i);
+			}
+			else if (entry.fileOrDir.isDirectory())
+			{
+				FileFilter filter = (f) -> true;
+				if (entry.regex != null)
+					filter = entry.exclude ? ((f) -> !entry.regex.matcher(f.getName()).matches()) : ((f) -> entry.regex.matcher(f.getName()).matches());
+				
+				zipDir(zos, entry.fileOrDir, entry.fileOrDir, entry.prefix, entry.compressed, entry.recurse, filter, returnValue);
+			}
+			else
+			{
+				zipFile(zos, entry.fileOrDir, entry.fileOrDir.getName(), entry.compressed, returnValue);
+			}
+			
+			if (returnValue.isError())
+				break;
 		}
 	}
 
@@ -1552,6 +1934,16 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 		}
 	}
 
+	private static class ZipSetEntry
+	{
+		public boolean compressed = true;
+		public boolean recurse = true;
+		public File fileOrDir = null;
+		public boolean exclude = false;
+		public Pattern regex = null;
+		public String prefix = "";
+	}
+	
 	// Threadlocal "stack" values.
 	private static final ThreadLocal<ScriptValue> CACHEVALUE1 = ThreadLocal.withInitial(()->ScriptValue.create(null));
 	private static final ThreadLocal<ScriptValue> CACHEVALUE2 = ThreadLocal.withInitial(()->ScriptValue.create(null));

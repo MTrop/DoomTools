@@ -1,0 +1,27 @@
+/****************************************************************************
+ * Initializes the build directory.
+ ****************************************************************************/
+function initDist() {
+	return verifydirs(getDistDirectory());
+}
+
+
+/****************************************************************************
+ * Copies the WAD info to the build directory as its TXT file.
+ * Throws error if unsuccessful.
+ ****************************************************************************/
+
+#define SRC_WADINFO "/wadinfo.txt" 
+
+function copyProjectTXT(destfile) {
+	srcfile = file(getSourceDirectory() + SRC_WADINFO);
+	println("Copying " + srcfile + " to " + destfile + "...");
+	return copyfile(srcfile, destfile, true);
+}
+
+
+/****************************************************************************
+ * Builds every component for the project release.
+ ****************************************************************************/
+check function doAll() {
+	initBuild();

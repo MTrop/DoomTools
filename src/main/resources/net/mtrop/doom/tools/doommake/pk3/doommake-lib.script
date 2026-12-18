@@ -8,9 +8,9 @@
 
 /* ------------------------------------------------------------------------ */
 
-/**
+/****************************************************************************
  * Return a property by its key, or def if null.
- */
+ ****************************************************************************/
 function prop(key, def) {
 	out = properties(key);
 	return empty(out) ? def : out;
@@ -23,34 +23,40 @@ function prop(key, def) {
 #define DEFAULT_PROJECTNAME  "project"
 #define PROP_PROJECTENCODING "doommake.project.encoding"
 
-/**
+/****************************************************************************
  * Returns the project name.
- */
+ ****************************************************************************/
 function getProjectName() {
 	return prop(PROP_PROJECTNAME, DEFAULT_PROJECTNAME);
 }
 
-/**
+/****************************************************************************
  * Returns the project encoding.
- */
+ ****************************************************************************/
 function getProjectEncoding() {
 	return prop(PROP_PROJECTENCODING, null);
 }
 
-/**
+/****************************************************************************
  * Return the project PK3 file name.
- */
+ ****************************************************************************/
 function getProjectPK3() {
-	return getProjectName() + "-demo.ipk3";
+	return getProjectName() + ".pk3";
 }
 
-/**
+/****************************************************************************
  * Return the project TXT file name.
- */
+ ****************************************************************************/
 function getProjectTXT() {
 	return getProjectName() + ".txt"; 
 }
 
+/****************************************************************************
+ * Returns the project Zip file name.
+ ****************************************************************************/
+function getProjectZip() {
+	return getProjectName() + ".zip"; 
+}
 
 /* ------------------------------------------------------------------------ */
 // Local-specific.
@@ -64,23 +70,23 @@ function getProjectTXT() {
 #define PROP_BINDIR         "doommake.dir.bin"
 #define DEFAULT_BINDIR      "bin"
 
-/**
+/****************************************************************************
  * Return the build directory path.
- */
+ ****************************************************************************/
 function getBuildDirectory() {
 	return prop(PROP_BUILDDIR, DEFAULT_BUILDDIR); 
 }
 
-/**
+/****************************************************************************
  * Return the distribution directory path.
- */
+ ****************************************************************************/
 function getDistDirectory() {
 	return prop(PROP_DISTDIR, DEFAULT_DISTDIR); 
 }
 
-/**
+/****************************************************************************
  * Return the source directory path.
- */
+ ****************************************************************************/
 function getSourceDirectory() {
 	return prop(PROP_SRCDIR, DEFAULT_SRCDIR); 
 }
@@ -211,7 +217,7 @@ function checkFileExistenceAndBuildStatuses(filePaths, builtTargetList) {
  * checking if a build target needs running.
  * 
  * directory: The directory to hash. Scans recursively.
- * filePaths: The file or list of files to verify file existence (optional).
+ * outFiles: The file or list of files to verify file existence (optional).
  * builtTargets: The target or list of built target names to check for (optional).
  * recurse: If true, recurse directory, if false, do not (optional: default is true).
  ****************************************************************************/
