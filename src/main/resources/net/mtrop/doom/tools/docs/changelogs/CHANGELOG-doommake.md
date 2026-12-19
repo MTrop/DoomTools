@@ -7,6 +7,7 @@ DoomMake
 * `Added` Host function `ZIPSET()`.
 * `Added` Host function `ZIPZIPS()`.
 * `Added` A PK3 project builder.
+* `Added` Mountain utility git/hgignore entries for new projects.
 * `Changed` For `ZIPDIR()` and `ZIPSET()`: Regex will operate on file name, not path.
 * `Changed` Host function `ZIPDIR()`: added recursing as optional.
 
