@@ -1295,7 +1295,7 @@ public class EditorMultiFilePanel extends JPanel
 			if (SwingUtils.yesTo(this, language.getText("texteditor.filechanged", currentEditor.contentSourceFile.getAbsolutePath())))
 				currentEditor.reloadFile();
 			else
-				currentEditor.onChange();
+				currentEditor.onContentChange();
 		}
 	}
 
@@ -2114,19 +2114,19 @@ public class EditorMultiFilePanel extends JPanel
 				@Override
 				public void removeUpdate(DocumentEvent e) 
 				{
-					onChange();
+					onContentChange();
 				}
 				
 				@Override
 				public void insertUpdate(DocumentEvent e) 
 				{
-					onChange();
+					onContentChange();
 				}
 				
 				@Override
 				public void changedUpdate(DocumentEvent e) 
 				{
-					onChange();
+					onContentChange();
 				}
 			});
 			applyAutoComplete(styleName);
@@ -2321,7 +2321,7 @@ public class EditorMultiFilePanel extends JPanel
 			updateActions();
 		}
 		
-		private void onChange()
+		private void onContentChange()
 		{
 			contentLastModified = System.currentTimeMillis();
 			updateIcon();
