@@ -51,7 +51,7 @@ public final class Common
 			return VERSION_MAP.get(name);
 		
 		String out = null;
-		try (InputStream in = Environment.getResource("net/mtrop/doom/tools/" + name + ".version")) {
+		try (InputStream in = Environment.getResource(name + ".version")) {
 			if (in != null)
 				VERSION_MAP.put(name, out = IOUtils.getTextualContents(in, "UTF-8").trim());
 		} catch (IOException e) {
@@ -70,7 +70,7 @@ public final class Common
 	public static String getNoUpdateString()
 	{
 		String out = null;
-		try (InputStream in = Environment.getResource("net/mtrop/doom/tools/noupdate.message")) {
+		try (InputStream in = Environment.getResource("noupdate.message")) {
 			if (in != null)
 				out = IOUtils.getTextualContents(in, "UTF-8").trim();
 		} catch (IOException e) {

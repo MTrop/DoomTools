@@ -1,0 +1,5 @@
+## Map PK3
+## Sets the name of the output maps PK3. Created in build directory.
+## Leave blank for default.
+doommake.file.maps=
+

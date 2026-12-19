@@ -17,7 +17,7 @@
 	<property name="dist.dir" value="dist" />
 
 	<!-- Project Libs -->
-	<property name="doom.lib.version" value="2.22.2" />
+	<property name="doom.lib.version" value="2.23.0" />
 	<property name="doom.jar" value="doomstruct-${doom.lib.version}.jar" />
 
 	<property name="json.lib.version" value="1.4.1" />
@@ -99,6 +99,9 @@
 	
 	<import file="build-import.xml" />
 	<import file="build-dependencies.xml" />
+
+	<property name="shell.dir" value="${resource.dir}/net/mtrop/doom/tools/shell" />
+
 	<import file="build-shell.xml" />	
 	
 	<!-- Versions -->
@@ -117,6 +120,7 @@
 
 	
 	<!-- Filenames -->
+	<property name="resource.docs.dir" value="${resource.dir}/net/mtrop/doom/tools/docs" />
 	<property name="build.versions.dir" value="${build.dir}/versions" />
 	<property name="build.installer.dir" value="${build.dir}/installer" />
 	<property name="build.other.dir" value="${build.dir}/other" />	
@@ -337,7 +341,7 @@
 		</exec>
 		<exec executable="make" dir="${natives.windows.dir}" failonerror="true">
 		</exec>
-		<copy overwrite="false" todir="${resource.dir}/shell/exe">
+		<copy overwrite="false" todir="${resource.dir}/net/mtrop/doom/tools/shell/exe">
 			<fileset dir="${natives.windows.dir}/dist" />
 		</copy>
 	</target>
@@ -389,7 +393,7 @@
 		<shell-cmd  name="doomtools-shell" todir="${build.dir}/shell/cmd"  src="${shell.dir}/cmd/doomtools-shell.cmd" />
 		<!-- WIN32 Natives -->
 		<copy todir="${build.dir}/shell/cmd">
-			<fileset dir="${resource.dir}/shell/exe" />
+			<fileset dir="${resource.dir}/net/mtrop/doom/tools/shell/exe" />
 		</copy>
 	</target>
 
@@ -397,7 +401,7 @@
 		<zip destfile="${dist.dir}/${jar.dist.filename}" compress="true">
 			<zipfileset file="${jar.dir}/${jar.filename}" />
 			<zipfileset refid="fileset.documents" prefix="docs" />
-			<zipfileset dir="${resource.dir}/docs" prefix="docs" />
+			<zipfileset dir="${resource.docs.dir}" prefix="docs" />
 		</zip>
 	</target>	
 
@@ -407,7 +411,7 @@
 			<zipfileset dir="${build.dir}/shell/cmd" />
 			<zipfileset refid="fileset.documents" prefix="docs" />
 			<zipfileset file="images/doomtools-logo.ico" prefix="docs" />
-			<zipfileset dir="${resource.dir}/docs" prefix="docs" />
+			<zipfileset dir="${resource.docs.dir}" prefix="docs" />
 		</zip>
 	</target>
 
@@ -417,7 +421,7 @@
 			<tarfileset dir="${build.dir}/shell/bash" filemode="755" />
 			<tarfileset refid="fileset.documents" prefix="docs" />
 			<zipfileset file="images/doomtools-logo.ico" prefix="docs" />
-			<tarfileset dir="${resource.dir}/docs" prefix="docs" />
+			<zipfileset dir="${resource.docs.dir}" prefix="docs" />
 		</tar>
 	</target>
 
@@ -427,11 +431,11 @@
 		<mkdir dir="${build.installer.dir}/docs"/>
 		<mkdir dir="${build.installer.dir}/jar"/>
 		<copy todir="${build.installer.dir}">
-			<fileset dir="${resource.dir}/shell/exe" />
+			<fileset dir="${resource.dir}/net/mtrop/doom/tools/shell/exe" />
 			<fileset dir="${build.dir}/shell/cmd" />
 		</copy>
 		<copy todir="${build.installer.dir}/docs">
-			<fileset dir="${resource.dir}/docs"/>
+			<fileset dir="${resource.docs.dir}"/>
 			<fileset file="README.md" />
 			<fileset file="LICENSE.txt" />
 		</copy>

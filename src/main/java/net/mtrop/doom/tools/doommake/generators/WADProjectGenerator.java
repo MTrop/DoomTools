@@ -168,9 +168,9 @@ public class WADProjectGenerator extends ProjectGenerator
 		MODULES.put(MODULE_GIT, module(200)
 			.base(descriptor(
 				file(".gitignore", 
-					"doommake/git/gitignore.txt"),
+					"doommake/wad/git/gitignore.txt"),
 				file(".gitattributes", 
-					"doommake/git/gitattributes.txt")
+					"doommake/wad/git/gitattributes.txt")
 			))
 			.todos("Open `.gitignore` and verify what you want ignored in the project.")
 		);
@@ -181,7 +181,7 @@ public class WADProjectGenerator extends ProjectGenerator
 		MODULES.put(MODULE_MERCURIAL, module(200)
 			.base(descriptor(
 				file(".hgignore", 
-					"doommake/hg/hgignore.txt")
+					"doommake/wad/hg/hgignore.txt")
 			))
 			.todos("Open `.hgignore` and verify what you want ignored in the project.")
 		);
@@ -193,27 +193,27 @@ public class WADProjectGenerator extends ProjectGenerator
 				dir("build"),
 				dir("dist"),
 				file("src/wadinfo.txt", 
-					"doommake/common/wadinfo.txt"),
+					"doommake/wad/common/wadinfo.txt"),
 				file("src/credits.txt", 
-					"doommake/common/credits.txt"),
+					"doommake/wad/common/credits.txt"),
 				file("doommake.script",
-					"doommake/doommake.script"),
+					"doommake/wad/doommake.script"),
 				file("scripts/doommake-init.script",
-					"doommake/doommake-init.script"),
+					"doommake/wad/doommake-init.script"),
 				file("scripts/doommake-lib.script",
-					"doommake/doommake-lib.script"),
+					"doommake/wad/doommake-lib.script"),
 				file("doommake.properties",
-					"doommake/doommake.properties"),
+					"doommake/wad/doommake.properties"),
 				file("PROPS.txt",
-					"doommake/props.txt"),
+					"doommake/wad/props.txt"),
 				file("doommake.project.properties",
-					"doommake/doommake.project.properties"),
+					"doommake/wad/doommake.project.properties"),
 				file("README.md",
-					"doommake/README.md")
+					"doommake/wad/README.md")
 			))
 			.postRelease(descriptor(
 				fileAppend("doommake.script",
-					"doommake/doommake-target.script"
+					"doommake/wad/doommake-target.script"
 				)
 			))
 			.replacers(
@@ -251,15 +251,15 @@ public class WADProjectGenerator extends ProjectGenerator
 		MODULES.put(MODULE_DECOHACK, module(1)
 			.base(descriptor(
 				file("src/decohack/main.dh",
-					"doommake/decohack/main.dh"),
+					"doommake/wad/decohack/main.dh"),
 				fileAppend("doommake.properties",
-					"doommake/decohack/doommake.properties"),
+					"doommake/wad/decohack/doommake.properties"),
 				fileAppend("PROPS.txt",
-					"doommake/decohack/props.txt"),
+					"doommake/wad/decohack/props.txt"),
 				fileAppend("doommake.script", 
-					"doommake/decohack/doommake.script"),
+					"doommake/wad/decohack/doommake.script"),
 				fileAppend("README.md",
-					"doommake/decohack/README.md")
+					"doommake/wad/decohack/README.md")
 			))
 			.releaseScript(descriptor(
 				fileContentAppend("doommake.script",
@@ -278,7 +278,7 @@ public class WADProjectGenerator extends ProjectGenerator
 			)
 			.postRelease(descriptor(
 				fileAppend("doommake.script",
-					"doommake/decohack/doommake-target.script"
+					"doommake/wad/decohack/doommake-target.script"
 				)
 			))
 			.replacers(
@@ -295,17 +295,17 @@ public class WADProjectGenerator extends ProjectGenerator
 		MODULES.put(MODULE_PATCH, module(1)
 			.base(descriptor(
 				file("src/patch/dehacked.deh",
-					"doommake/patch/dehacked.deh"),
+					"doommake/wad/patch/dehacked.deh"),
 				fileAppend("doommake.properties",
-					"doommake/patch/doommake.properties"),
+					"doommake/wad/patch/doommake.properties"),
 				fileAppend("PROPS.txt",
-					"doommake/patch/props.txt"),
+					"doommake/wad/patch/props.txt"),
 				fileAppend("doommake.project.properties",
-					"doommake/patch/doommake.project.properties"),
+					"doommake/wad/patch/doommake.project.properties"),
 				fileAppend("doommake.script", 
-					"doommake/patch/doommake.script"),
+					"doommake/wad/patch/doommake.script"),
 				fileAppend("README.md",
-					"doommake/patch/README.md")
+					"doommake/wad/patch/README.md")
 			))
 			.releaseScript(descriptor(
 				fileContentAppend("doommake.script",
@@ -322,7 +322,7 @@ public class WADProjectGenerator extends ProjectGenerator
 			)
 			.postRelease(descriptor(
 				fileAppend("doommake.script",
-					"doommake/patch/doommake-target.script"
+					"doommake/wad/patch/doommake-target.script"
 				)
 			))
 			.todos(
@@ -343,9 +343,9 @@ public class WADProjectGenerator extends ProjectGenerator
 				dir("src/convert/sounds"),
 				dir("src/convert/sprites"),
 				fileAppend("doommake.script",
-					"doommake/common/assets/convert/doommake.script"),
+					"doommake/wad/common/assets/convert/doommake.script"),
 				fileAppend("README.md",
-					"doommake/common/assets/convert/README.md"),
+					"doommake/wad/common/assets/convert/README.md"),
 				
 				// Non-Convert
 				dir("src/assets/_global"),
@@ -358,15 +358,15 @@ public class WADProjectGenerator extends ProjectGenerator
 				dir("src/assets/sounds"),
 				dir("src/assets/sprites"),
 				file("scripts/merge-assets.txt",
-					"doommake/common/assets/wadmerge.txt"),
+					"doommake/wad/common/assets/wadmerge.txt"),
 				fileAppend("doommake.properties", 
-					"doommake/common/assets/doommake.properties"),
+					"doommake/wad/common/assets/doommake.properties"),
 				fileAppend("PROPS.txt",
-					"doommake/common/assets/props.txt"),
+					"doommake/wad/common/assets/props.txt"),
 				fileAppend("doommake.script",
-					"doommake/common/assets/doommake.script"),
+					"doommake/wad/common/assets/doommake.script"),
 				fileAppend("README.md",
-					"doommake/common/assets/README.md")
+					"doommake/wad/common/assets/README.md")
 			))
 			.releaseScript(descriptor(
 				fileContentAppend("doommake.script",
@@ -389,10 +389,10 @@ public class WADProjectGenerator extends ProjectGenerator
 			)
 			.postRelease(descriptor(
 				fileAppend("doommake.script",
-					"doommake/common/assets/convert/doommake-target.script"
+					"doommake/wad/common/assets/convert/doommake-target.script"
 				),
 				fileAppend("doommake.script",
-					"doommake/common/assets/doommake-target.script"
+					"doommake/wad/common/assets/doommake-target.script"
 				)
 			))
 			.todos(
@@ -418,9 +418,9 @@ public class WADProjectGenerator extends ProjectGenerator
 				dir("src/convert/texture1"),
 				dir("src/convert/texture2"),
 				fileAppend("doommake.script", 
-					"doommake/common/textures/convert/doommake.script"),
+					"doommake/wad/common/textures/convert/doommake.script"),
 				fileAppend("README.md",
-					"doommake/common/textures/convert/README.md"),
+					"doommake/wad/common/textures/convert/README.md"),
 
 				// Non-Convert
 				dir("src/textures/flats"),
@@ -428,19 +428,19 @@ public class WADProjectGenerator extends ProjectGenerator
 				dir("src/textures/texture1"),
 				dir("src/textures/texture2"),
 				file("src/textures/texture1.txt", 
-					"doommake/common/textures/texture1.txt"),
+					"doommake/wad/common/textures/texture1.txt"),
 				file("src/textures/texture2.txt", 
-					"doommake/common/textures/texture2.txt"),
+					"doommake/wad/common/textures/texture2.txt"),
 				fileData("src/textures/animflats.wad", 
-					"doommake/common/textures/animflats.wad"),
+					"doommake/wad/common/textures/animflats.wad"),
 				fileAppend("doommake.properties", 
-					"doommake/common/textures/doommake.properties"),
+					"doommake/wad/common/textures/doommake.properties"),
 				fileAppend("PROPS.txt",
-					"doommake/common/textures/props.txt"),
+					"doommake/wad/common/textures/props.txt"),
 				fileAppend("doommake.script", 
-					"doommake/common/textures/doommake.script"),
+					"doommake/wad/common/textures/doommake.script"),
 				fileAppend("README.md",
-					"doommake/common/textures/README.md")
+					"doommake/wad/common/textures/README.md")
 			))
 			.releaseScript(descriptor(
 				fileContentAppend("doommake.script",
@@ -454,10 +454,10 @@ public class WADProjectGenerator extends ProjectGenerator
 			))
 			.postRelease(descriptor(
 				fileAppend("doommake.script",
-					"doommake/common/textures/convert/doommake-target.script"
+					"doommake/wad/common/textures/convert/doommake-target.script"
 				),
 				fileAppend("doommake.script",
-					"doommake/common/textures/doommake-target.script"
+					"doommake/wad/common/textures/doommake-target.script"
 				)
 			))
 			.todos(
@@ -481,7 +481,7 @@ public class WADProjectGenerator extends ProjectGenerator
 			.base(descriptor(
 				dir("src/wads/textures"),
 				file("scripts/merge-textures.txt",
-					"doommake/common/textures/vanilla/wadmerge.txt")
+					"doommake/wad/common/textures/vanilla/wadmerge.txt")
 			))
 		);
 		
@@ -492,9 +492,9 @@ public class WADProjectGenerator extends ProjectGenerator
 			.base(descriptor(
 				dir("src/wads/textures"),
 				file("src/textures/defswani.txt",
-					"doommake/common/textures/boom/defswani.txt"),
+					"doommake/wad/common/textures/boom/defswani.txt"),
 				file("scripts/merge-textures.txt",
-					"doommake/common/textures/boom/wadmerge.txt")
+					"doommake/wad/common/textures/boom/wadmerge.txt")
 			))
 			.todos(
 				"Edit `src/textures/defswani.txt` for defining ANIMATED and SWITCHES."
@@ -521,15 +521,15 @@ public class WADProjectGenerator extends ProjectGenerator
 			.base(descriptor(
 				dir("src/maps"),
 				file("scripts/merge-maps.txt",
-					"doommake/common/maps/wadmerge.txt"),
+					"doommake/wad/common/maps/wadmerge.txt"),
 				fileAppend("doommake.properties",
-					"doommake/common/maps/doommake.properties"),
+					"doommake/wad/common/maps/doommake.properties"),
 				fileAppend("PROPS.txt",
-					"doommake/common/maps/props.txt"),
+					"doommake/wad/common/maps/props.txt"),
 				fileAppend("doommake.script", 
-					"doommake/common/maps/doommake.script"),
+					"doommake/wad/common/maps/doommake.script"),
 				fileAppend("README.md",
-					"doommake/common/maps/README.md")
+					"doommake/wad/common/maps/README.md")
 			))
 			.releaseScript(descriptor(
 				fileContentAppend("doommake.script",
@@ -549,7 +549,7 @@ public class WADProjectGenerator extends ProjectGenerator
 			)
 			.postRelease(descriptor(
 				fileAppend("doommake.script",
-					"doommake/common/maps/doommake-target.script"
+					"doommake/wad/common/maps/doommake-target.script"
 				)
 			))
 			.todos(
@@ -564,17 +564,17 @@ public class WADProjectGenerator extends ProjectGenerator
 		MODULES.put(MODULE_RUN, module(20)
 			.base(descriptor(
 				fileAppend("doommake.properties",
-					"doommake/run/doommake.properties"),
+					"doommake/wad/run/doommake.properties"),
 				fileAppend("PROPS.txt",
-					"doommake/run/props.txt"),
+					"doommake/wad/run/props.txt"),
 				fileAppend("doommake.script",
-					"doommake/run/doommake.script"),
+					"doommake/wad/run/doommake.script"),
 				fileAppend("README.md",
-					"doommake/run/README.md")
+					"doommake/wad/run/README.md")
 			))
 			.postRelease(descriptor(
 				fileAppend("doommake.script",
-					"doommake/run/doommake-target.script"
+					"doommake/wad/run/doommake-target.script"
 				)
 			))
 			.replacers(
@@ -713,7 +713,7 @@ public class WADProjectGenerator extends ProjectGenerator
 		// Add release script header.
 		descriptor(
 			fileAppend("doommake.script",
-				"doommake/projects/doommake-header.script")
+				"doommake/wad/projects/doommake-header.script")
 		).createIn(targetDirectory, replacerMap);
 
 		// Project Modules.
@@ -727,13 +727,13 @@ public class WADProjectGenerator extends ProjectGenerator
 		// WadMerge Properties Start
 		descriptor(
 			fileAppend("doommake.script",
-				"doommake/projects/doommake-middle.script")
+				"doommake/wad/projects/doommake-middle.script")
 		).createIn(targetDirectory, replacerMap);
 		
 		// Add merge script.
 		descriptor(
 			file("scripts/merge-release.txt",
-				"doommake/projects/wadmerge-header.txt")
+				"doommake/wad/projects/wadmerge-header.txt")
 		).createIn(targetDirectory, replacerMap);
 
 		// Project Modules.
@@ -768,7 +768,7 @@ public class WADProjectGenerator extends ProjectGenerator
 		// Add release script footer.
 		descriptor(
 			fileAppend("doommake.script",
-				"doommake/projects/doommake-footer.script")
+				"doommake/wad/projects/doommake-footer.script")
 		).createIn(targetDirectory, replacerMap);
 		
 		// Add merge script ending.
@@ -781,7 +781,7 @@ public class WADProjectGenerator extends ProjectGenerator
 		// Finish README
 		descriptor(
 			fileAppend("README.md",
-				"doommake/projects/README.md")
+				"doommake/wad/projects/README.md")
 		).createIn(targetDirectory, replacerMap);
 		
 		// ===============================================================
@@ -796,7 +796,7 @@ public class WADProjectGenerator extends ProjectGenerator
 		// Add release targets.
 		descriptor(
 			fileAppend("doommake.script",
-				"doommake/projects/doommake-target.script")
+				"doommake/wad/projects/doommake-target.script")
 		).createIn(targetDirectory, replacerMap);
 		
 	}

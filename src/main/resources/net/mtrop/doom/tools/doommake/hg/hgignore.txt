@@ -44,7 +44,7 @@ dist/
 *.nodes_tmp.wad
 *.wad.tmp
 *.pk3.tmp
-*.mtn
+*.mtn.local
 
 # Doom Builder and Others
 *.dbs

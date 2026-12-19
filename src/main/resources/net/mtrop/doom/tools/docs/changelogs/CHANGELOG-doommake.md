@@ -1,6 +1,16 @@
 DoomMake
 --------
 
+### Changed for 0.41.0
+
+* `Fixed` Zipping functions didn't obey the "compressed" flag.
+* `Added` Host function `ZIPSET()`.
+* `Added` Host function `ZIPZIPS()`.
+* `Added` A PK3 project builder.
+* `Changed` For `ZIPDIR()` and `ZIPSET()`: Regex will operate on file name, not path.
+* `Changed` Host function `ZIPDIR()`: added recursing as optional.
+
+
 ### Changed for 0.40.0
 
 * `Added` [GUI-Studio] Some better context menu choices for certain file types.

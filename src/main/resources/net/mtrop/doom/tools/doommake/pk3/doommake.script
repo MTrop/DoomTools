@@ -1,0 +1,65 @@
+/****************************************************************************
+ * DoomMake Build Script
+ *
+ * DoomMake employs a language called RookScript.
+ * Documentation is included for this in the DoomTools docs folder.
+ * All WadScript and DoomMake extensions are available here. 
+ ****************************************************************************/
+
+#include "scripts/doommake-lib.script"
+#include "scripts/doommake-init.script"
+
+function listUncleanedFiles(dir) {
+	each (f : filelist(file(dir), true)) {
+		printerrln("* " + filepath(f));
+	}
+}
+
+/****************************************************************************
+ * Cleans the build directory and distro directory found in the properties.
+ ****************************************************************************/
+function doClean() {
+	initBuild();
+	println("Cleaning build and dist...");
+	out = cleandir(getBuildDirectory()) && cleandir(getDistDirectory());	
+	println("Done.");
+	if (!out) {
+	    printerrln("ERROR: Clean failed - the following files were not deleted:");
+	    listUncleanedFiles(getBuildDirectory());
+	    listUncleanedFiles(getDistDirectory());
+	}
+		
+	return out; 
+}
+
+
+/****************************************************************************
+ * Builds the editor assets PK3 file in the build directory.
+ ****************************************************************************/
+function doEditorAssets() {
+	initBuild();
+
+	editorPK3 = getBuildDirectory() + "/" + getEditorPK3();
+	assetPK3 = getBuildDirectory() + "/" + getAssetsPK3();
+	texturePK3 = getBuildDirectory() + "/" + getTexturePK3();
+
+	if (checkFileExistenceAndBuildStatuses(editorPK3, ["acs", "assets", "textures"])) {
+		println("[Skipped] Assets, textures, and other data were not built. Skipping editor PK3 rebuild.");
+		return;
+	}
+	
+	components = [];
+	
+	if (fileexists(assetPK3))
+		components->listAdd(assetPK3);
+	if (fileexists(texturePK3))
+		components->listAdd(texturePK3);
+
+	println("Creating `" + editorPK3 + "`...");
+	zipzips(projectPK3, components);	
+	println("Done!");
+
+	setBuilt("editor");
+}
+
+

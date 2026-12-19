@@ -1,0 +1,28 @@
+/****************************************************************************
+ * Builds a maps PK3.
+ ****************************************************************************/
+#define SRC_DIR_MAPS     "/maps"
+
+check function doMaps() {
+	initBuild();
+	
+	sourceDir = getSourceDirectory() + "/maps";
+	verifyDirs(sourceDir);
+	
+	outFile = getBuildDirectory() + "/" + getMapsPK3();
+	
+	hash = getBuiltHash(sourceDir, outFile);
+	if (hash == null) {
+		println("[Skipped] Maps directory (" + sourceDir + ") up to date.");
+		return;
+	}
+	
+	println("Creating `" + outFile + "`...");
+	zipdir(outFile, sourceDir, "maps", false, REGEX_WADFILES); 
+	println("Done!");
+	
+	setBuiltHash(sourceDir, hash);
+	setBuilt("maps");
+}
+
+

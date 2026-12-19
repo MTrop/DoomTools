@@ -390,7 +390,7 @@ public final class WTexScanMain
 					case DOOM:
 					case HEXEN:
 					{
-						DoomSidedef[] sides = wad.getDataAs("SIDEDEFS", wad.lastIndexOf(mapName), DoomSidedef.class, DoomSidedef.LENGTH);
+						DoomSidedef[] sides = wad.getDataAsArray("SIDEDEFS", wad.lastIndexOf(mapName), DoomSidedef.class);
 						if (sides == null)
 							options.println("#            ERROR: No SIDEDEFS lump found! Skipping...");
 						else
@@ -416,7 +416,7 @@ public final class WTexScanMain
 					case DOOM:
 					case HEXEN:
 					{
-						DoomSector[] sectors = wad.getDataAs("SECTORS", wad.lastIndexOf(mapName), DoomSector.class, DoomSector.LENGTH);
+						DoomSector[] sectors = wad.getDataAsArray("SECTORS", wad.lastIndexOf(mapName), DoomSector.class);
 						if (sectors == null)
 							options.println("#            ERROR: No SECTORS lump found! Skipping...");
 						else

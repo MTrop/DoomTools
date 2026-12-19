@@ -55,6 +55,7 @@ import net.mtrop.doom.tools.doommake.WADExploder;
 import net.mtrop.doom.tools.doommake.WADExploder.ExplodeException;
 import net.mtrop.doom.tools.doommake.functions.DoomMakeFunctions;
 import net.mtrop.doom.tools.doommake.functions.ToolInvocationFunctions;
+import net.mtrop.doom.tools.doommake.generators.PK3ProjectGenerator;
 import net.mtrop.doom.tools.doommake.generators.TextureProjectGenerator;
 import net.mtrop.doom.tools.doommake.generators.WADProjectGenerator;
 import net.mtrop.doom.tools.exception.OptionParseException;
@@ -148,6 +149,7 @@ public final class DoomMakeMain
 	public enum ProjectType
 	{
 		WAD(WADProjectGenerator.class),
+		PK3(PK3ProjectGenerator.class),
 		TEXTURE(TextureProjectGenerator.class),
 		;
 		
