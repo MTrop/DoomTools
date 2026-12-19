@@ -16,6 +16,7 @@
 # Common Doom Project Text
 *.deh text eol=crlf
 *.bex text eol=crlf
+*.zs text
 *.zsc text
 *.zscript text
 *.acs text
