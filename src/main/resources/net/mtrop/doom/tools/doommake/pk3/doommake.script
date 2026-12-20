@@ -56,7 +56,7 @@ function doEditorAssets() {
 		components->listAdd(texturePK3);
 
 	println("Creating `" + editorPK3 + "`...");
-	zipzips(projectPK3, components);	
+	zipzips(editorPK3, components);	
 	println("Done!");
 
 	setBuilt("editor");

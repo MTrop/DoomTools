@@ -1,0 +1,13 @@
+/****************************************************************************
+ * TARGET: textures
+ ****************************************************************************
+ * Builds just the textures (no maps, no assets).
+ * Creates a release and packages up the distribution.
+ * doommake textures
+ ****************************************************************************/
+check entry textures(args) {
+	doInit();
+	doTextures();
+}
+
+

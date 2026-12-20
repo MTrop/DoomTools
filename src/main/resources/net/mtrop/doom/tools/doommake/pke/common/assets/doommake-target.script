@@ -1,0 +1,13 @@
+/****************************************************************************
+ * TARGET: assets
+ ****************************************************************************
+ * Builds just the assets (no maps, no textures).
+ * Creates a release and packages up the distribution.
+ * doommake assets
+ ****************************************************************************/
+check entry assets(args) {
+	doInit();
+	doAssets();
+}
+
+

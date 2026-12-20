@@ -28,6 +28,7 @@ check entry clean(args) {
  * doommake editor
  ****************************************************************************/
 check entry editor(args) {
+	doInit();
 	doAll();
 	doEditorAssets();
 }

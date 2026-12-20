@@ -56,6 +56,7 @@ import net.mtrop.doom.tools.doommake.WADExploder.ExplodeException;
 import net.mtrop.doom.tools.doommake.functions.DoomMakeFunctions;
 import net.mtrop.doom.tools.doommake.functions.ToolInvocationFunctions;
 import net.mtrop.doom.tools.doommake.generators.PK3ProjectGenerator;
+import net.mtrop.doom.tools.doommake.generators.PKEProjectGenerator;
 import net.mtrop.doom.tools.doommake.generators.TextureProjectGenerator;
 import net.mtrop.doom.tools.doommake.generators.WADProjectGenerator;
 import net.mtrop.doom.tools.exception.OptionParseException;
@@ -150,6 +151,7 @@ public final class DoomMakeMain
 	{
 		WAD(WADProjectGenerator.class),
 		PK3(PK3ProjectGenerator.class),
+		PKE(PKEProjectGenerator.class),
 		TEXTURE(TextureProjectGenerator.class),
 		;
 		
@@ -1365,7 +1367,7 @@ public final class DoomMakeMain
 		out.println("-----------------------------------------------------------------------------");
 		out.println();
 		out.println("    --project-type [type]          Sets the project type. Possible values:");
-		out.println("                                      WAD, TEXTURE");
+		out.println("                                      WAD, TEXTURE, PK3, PKE");
 		out.println("                                      Default: WAD");
 		out.println();
 		out.println("    --new-project, -n [templates]  Creates a new project made up of a set of");

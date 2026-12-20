@@ -1,0 +1,58 @@
+/****************************************************************************
+ * Builds the assets PKE file in the build directory.
+ ****************************************************************************/
+function doAssets() {
+	initBuild();
+
+	sourceDir = getSourceDirectory();
+	outFile = getBuildDirectory() + "/" + getAssetsPKE();
+
+	zipsets = [{
+		dir: sourceDir + "/",
+		recurse: false,
+		regex: `([Aa][Nn][Ii][Mm][Aa][Tt][Ee][Dd]\..*)|([Tt][Ee][Xx][Tt][Uu][Rr][Ee][Ss]\..*)`,
+		exclude: true
+	}];
+
+	dirPaths = [
+		"/acs",
+		"/colormaps",
+		"/demos",
+		"/graphics",
+		"/music",
+		"/sounds",
+		"/sprites",
+		"/translations"
+	];
+	
+	buildthis = false;
+	
+	each (path : dirPaths) {
+		verifydirs(path);
+		zipsets->listAdd({
+			dir: sourceDir + path,
+			prefix: path
+		});
+	}
+	
+	each (zset : zipsets) {
+		hash = getBuiltHash(zset.dir, outFile, [], zset.recurse);
+		if (hash !== null) {
+			buildthis = true;
+			setBuiltHash(zset.dir, hash); 
+		} else {
+			println("[Info] Asset folder `" + zset.dir + "` is up-to-date.");
+		}
+	}
+
+	if (buildthis) {
+		println("Creating `" + outFile + "`...");
+		zipset(outFile, zipsets);
+		println("Done!");
+		setBuilt("assets");
+	} else {
+		println("[Skipped] Assets folders are up-to-date.");
+	}
+}
+
+

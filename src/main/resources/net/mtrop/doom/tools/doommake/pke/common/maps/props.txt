@@ -1,0 +1,5 @@
+## Map PKE
+## Sets the name of the output maps PKE. Created in build directory.
+## Leave blank for default.
+doommake.file.maps=
+

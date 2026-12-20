@@ -1,0 +1,65 @@
+/****************************************************************************
+ * DoomMake Build Script
+ *
+ * DoomMake employs a language called RookScript.
+ * Documentation is included for this in the DoomTools docs folder.
+ * All WadScript and DoomMake extensions are available here. 
+ ****************************************************************************/
+
+#include "scripts/doommake-lib.script"
+#include "scripts/doommake-init.script"
+
+function listUncleanedFiles(dir) {
+	each (f : filelist(file(dir), true)) {
+		printerrln("* " + filepath(f));
+	}
+}
+
+/****************************************************************************
+ * Cleans the build directory and distro directory found in the properties.
+ ****************************************************************************/
+function doClean() {
+	initBuild();
+	println("Cleaning build and dist...");
+	out = cleandir(getBuildDirectory()) && cleandir(getDistDirectory());	
+	println("Done.");
+	if (!out) {
+	    printerrln("ERROR: Clean failed - the following files were not deleted:");
+	    listUncleanedFiles(getBuildDirectory());
+	    listUncleanedFiles(getDistDirectory());
+	}
+		
+	return out; 
+}
+
+
+/****************************************************************************
+ * Builds the editor assets PKE file in the build directory.
+ ****************************************************************************/
+function doEditorAssets() {
+	initBuild();
+
+	editorPKE = getBuildDirectory() + "/" + getEditorPKE();
+	assetPKE = getBuildDirectory() + "/" + getAssetsPKE();
+	texturePKE = getBuildDirectory() + "/" + getTexturePKE();
+
+	if (checkFileExistenceAndBuildStatuses(editorPKE, ["acs", "assets", "textures"])) {
+		println("[Skipped] Assets, textures, and other data were not built. Skipping editor PKE rebuild.");
+		return;
+	}
+	
+	components = [];
+	
+	if (fileexists(assetPKE))
+		components->listAdd(assetPKE);
+	if (fileexists(texturePKE))
+		components->listAdd(texturePKE);
+
+	println("Creating `" + editorPKE + "`...");
+	zipzips(editorPKE, components);	
+	println("Done!");
+
+	setBuilt("editor");
+}
+
+
