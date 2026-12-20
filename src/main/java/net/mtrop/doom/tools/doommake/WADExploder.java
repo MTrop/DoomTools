@@ -189,6 +189,9 @@ public final class WADExploder
 			case PK3:
 				// TODO: Finish this.
 				throw new WadException("PK3s not supported yet.");
+			case PKE:
+				// TODO: Finish this.
+				throw new WadException("PKEs not supported yet.");
 		}
 		
 		outTemplateList.addAll(outTemplates);
