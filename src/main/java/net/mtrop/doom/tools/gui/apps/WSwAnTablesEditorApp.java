@@ -394,7 +394,7 @@ public class WSwAnTablesEditorApp extends DoomToolsApplicationInstance
 	private void onNewEditor()
 	{
 		StringWriter writer = new StringWriter();
-		try (Reader reader = new InputStreamReader(Environment.getResource("gui/apps/defswani.txt"), StandardCharsets.UTF_8))
+		try (Reader reader = new InputStreamReader(Environment.getResource("gui/apps/text/defswani.txt"), StandardCharsets.UTF_8))
 		{
 			IOUtils.relay(reader, writer);
 		} 
