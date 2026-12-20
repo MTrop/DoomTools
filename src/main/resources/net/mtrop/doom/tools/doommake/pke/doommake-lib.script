@@ -3,11 +3,6 @@
  * There is little reason to change this file.
  ****************************************************************************/
 
-// WAD Files Pattern
-#define REGEX_WADFILES      `.*\.([wW][aA][dD])`
-
-/* ------------------------------------------------------------------------ */
-
 /****************************************************************************
  * Return a property by its key, or def if null.
  ****************************************************************************/
@@ -41,7 +36,7 @@ function getProjectEncoding() {
  * Return the project PKE file name.
  ****************************************************************************/
 function getProjectPKE() {
-	return getProjectName() + ".pke";
+	return getProjectName() + ".PKE";
 }
 
 /****************************************************************************
@@ -275,6 +270,110 @@ check function setBuiltHash(dirpath, hash) {
 function setBuilt(target) {
 	initBuildState()->setAdd(target);
 }
+
+
+/* ------------------------------------------------------------------------ */
+
+/****************************************************************************
+ * Builds a ZipSet schema from a text file.
+ *
+ * srcFile: the file origin.
+ * RETURNS: the parsed zip set list.
+ ****************************************************************************/
+function createZipSet(srcFile) {
+
+	out = [];
+
+	check (err) {
+		csr = csropen(fisopen(srcFile));
+		each (i, line : csiterate(csr)) {
+
+			line = strtrim(line);
+
+			// filter comments and blank lines
+			if (line->empty() || line->strstartswith(";")) {
+				continue;
+			}
+
+			// tokenize line by words or quote-wrapped tokens
+			tokens = [];
+			matches = regexfindall(`(".*?")|('.*?')|(\w+:?)`, line);
+			each (n, grp : matches) {
+				if (grp.group->strstartswith("'") || grp.group->strstartswith(`"`)) {
+					grp.group = substr(grp.group, 1, -1);
+				}
+				tokens->listadd(grp.group);
+			}
+
+			// dir: source prefix regex exclude recurse
+			// file: source prefix
+
+			srcdir = getSourceDirectory();
+			if (tokens[0] === "file:") {
+				out->listadd({
+					file: srcdir + "/" + tokens[1],
+					prefix: tokens[2]
+				});
+			}
+			else if (tokens[0] === "dir:") {
+				dir = {
+					dir: srcdir + "/" + tokens[1],
+					prefix: tokens[2],
+					regex: tokens[3],
+					exclude: tokens[4],
+					recurse: tokens[5]
+				};
+				if (!empty(dir.exclude)) {
+					dir.exclude = dir.exclude === "true";
+				}
+				if (!empty(dir.recurse)) {
+					dir.recurse = dir.recurse === "true";
+				}
+				out->listadd(dir);
+			}
+
+		}
+	}
+	close(csr);
+	if (iserror(err))
+		return err;
+	return out;
+}
+
+/****************************************************************************
+ * Verifies the folders in a list of ZipSet objects.
+ *
+ * zipsetList: the list of ZipSet objects.
+ * RETURNS: error on error.
+ ****************************************************************************/
+check function verifyZipSet(zipsetList) {
+	each (zs : zipsetList) {
+		if (zs.dir) {
+			verifydirs(zs.dir);
+		}
+	}
+}
+
+/****************************************************************************
+ * Verifies the folders in a list of ZipSet objects.
+ *
+ * zipsetList: the list of ZipSet objects.
+ * RETURNS: true if changes were detected, false if not.
+ ****************************************************************************/
+function getBuiltZipSet(zipsetList) {
+	out = false;
+	each (zset : zipsetList) {
+		hash = getBuiltHash(zset.dir, outFile, [], zset.recurse);
+		if (hash !== null) {
+			out = true;
+			setBuiltHash(zset.dir, hash); 
+		} else {
+			println("[Info] Folder `" + zset.dir + "` is up-to-date.");
+		}
+	}
+	return out;
+}
+
 
 
 /* ------------------------------------------------------------------------ */

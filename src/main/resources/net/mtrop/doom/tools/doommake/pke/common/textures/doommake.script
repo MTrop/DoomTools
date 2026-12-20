@@ -4,49 +4,15 @@
 function doTextures() {
 	initBuild();
 
-	sourceDir = getSourceDirectory();
 	outFile = getBuildDirectory() + "/" + getTexturePKE();
+	zipsets = createZipSet("scripts/zipset-textures.txt");
 
-	zipsets = [
-	{
-		dir: sourceDir + "/",
-		recurse: false,
-		regex: `[Aa][Nn][Ii][Mm][Aa][Tt][Ee][Dd]\..*`
-	},
-	{
-		dir: sourceDir + "/",
-		recurse: false,
-		regex: `[Tt][Ee][Xx][Tt][Uu][Rr][Ee][Ss]\..*`
-	}
-	];
-
-	dirPaths = [
-		"/flats",
-		"/patches",
-		"/textures"
-	];
-	
-	buildthis = false;
-	
-	each (path : dirPaths) {
-		verifydirs(path);
-		zipsets->listAdd({
-			dir: sourceDir + path,
-			prefix: path
-		});
+	check (err) verifyZipSet(zipsets);
+	if (iserror(err)) {
+		return err;
 	}
 	
-	each (zset : zipsets) {
-		hash = getBuiltHash(zset.dir, outFile, [], zset.recurse);
-		if (hash !== null) {
-			buildthis = true;
-			setBuiltHash(zset.dir, hash); 
-		} else {
-			println("[Info] Texture folder `" + zset.dir + "` is up-to-date.");
-		}
-	}
-
-	if (buildthis) {
+	if (getBuiltZipSet(zipsets)) {
 		println("Creating `" + outFile + "`...");
 		zipset(outFile, zipsets);
 		println("Done!");

@@ -1,0 +1,22 @@
+; =============================================================================
+; ZipSet for Assets PK3
+; =============================================================================
+; file: srcfile prefix
+; dir:  srcdir  prefix regex exclude:false recurse:true
+; =============================================================================
+
+; ===========
+; Directories
+; ===========
+
+dir: /          ""           '([Aa][Nn][Ii][Mm][Dd][Ee][Ff][Ss]\..*)|([Tt][Ee][Xx][Tt][Uu][Rr][Ee][Ss]\..*)' true false
+dir: /acs       "/acs"
+dir: /colormaps "/colormaps"
+dir: /filter    "/filter"
+dir: /graphics  "/graphics"
+dir: /music     "/music"
+dir: /sounds    "/sounds"
+dir: /sprites   "/sprites"
+dir: /voices    "/voices"
+dir: /voxels    "/voxels"
+dir: /zscript   "/zscript"

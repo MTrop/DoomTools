@@ -1,28 +1,25 @@
 /****************************************************************************
- * Builds a maps PK3.
+ * Builds the maps PK3 file in the build directory.
  ****************************************************************************/
-#define SRC_DIR_MAPS     "/maps"
-
-check function doMaps() {
+function doMaps() {
 	initBuild();
 	
-	sourceDir = getSourceDirectory() + "/maps";
-	verifyDirs(sourceDir);
-	
 	outFile = getBuildDirectory() + "/" + getMapsPK3();
-	
-	hash = getBuiltHash(sourceDir, outFile);
-	if (hash == null) {
-		println("[Skipped] Maps directory (" + sourceDir + ") up to date.");
-		return;
+	zipsets = createZipSet("scripts/zipset-maps.txt");
+
+	check (err) verifyZipSet(zipsets);
+	if (iserror(err)) {
+		return err;
 	}
 	
-	println("Creating `" + outFile + "`...");
-	zipdir(outFile, sourceDir, "maps", false, REGEX_WADFILES); 
-	println("Done!");
-	
-	setBuiltHash(sourceDir, hash);
-	setBuilt("maps");
+	if (getBuiltZipSet(zipsets)) {
+		println("Creating `" + outFile + "`...");
+		zipset(outFile, zipsets);
+		println("Done!");
+		setBuilt("maps");
+	} else {
+		println("[Skipped] Maps folders are up-to-date.");
+	}
 }
 
 
