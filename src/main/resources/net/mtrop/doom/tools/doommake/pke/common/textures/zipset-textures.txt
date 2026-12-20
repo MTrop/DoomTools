@@ -1,0 +1,16 @@
+; =============================================================================
+; ZipSet for Textures PK3
+; =============================================================================
+; file: srcfile prefix
+; dir:  srcdir  prefix regex exclude:false recurse:true
+; =============================================================================
+
+; ===========
+; Directories
+; ===========
+
+dir: /          ""           '([Aa][Nn][Ii][Mm][Aa][Tt][Ee][Dd]\..*)' false false
+dir: /          ""           '([Tt][Ee][Xx][Tt][Uu][Rr][Ee][Ss]\..*)' false false
+dir: /flats     "/flats"
+dir: /patches   "/patches"
+dir: /textures  "/textures"

@@ -220,6 +220,8 @@ public class PK3ProjectGenerator extends ProjectGenerator
 				dir("src/voices"),
 				dir("src/voxels"),
 				dir("src/zscript"),
+				file("scripts/zipset-assets.txt",
+					"doommake/pk3/common/assets/zipset-assets.txt"),
 				fileAppend("doommake.properties", 
 					"doommake/pk3/common/assets/doommake.properties"),
 				fileAppend("PROPS.txt",
@@ -258,6 +260,8 @@ public class PK3ProjectGenerator extends ProjectGenerator
 					"doommake/pk3/common/textures/textures.txt"),
 				file("src/animdefs.txt", 
 					"doommake/pk3/common/textures/animdefs.txt"),
+				file("scripts/zipset-textures.txt",
+					"doommake/pk3/common/textures/zipset-textures.txt"),
 				fileAppend("doommake.properties", 
 					"doommake/pk3/common/textures/doommake.properties"),
 				fileAppend("PROPS.txt",
@@ -292,6 +296,8 @@ public class PK3ProjectGenerator extends ProjectGenerator
 		MODULES.put(MODULE_MAPS, module(18)
 			.base(descriptor(
 				dir("src/maps"),
+				file("scripts/zipset-maps.txt",
+					"doommake/pk3/common/maps/zipset-maps.txt"),
 				fileAppend("doommake.properties",
 					"doommake/pk3/common/maps/doommake.properties"),
 				fileAppend("PROPS.txt",

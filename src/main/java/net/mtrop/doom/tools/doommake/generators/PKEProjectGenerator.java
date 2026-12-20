@@ -218,6 +218,8 @@ public class PKEProjectGenerator extends ProjectGenerator
 				dir("src/sounds"),
 				dir("src/sprites"),
 				dir("src/translations"),
+				file("scripts/zipset-assets.txt",
+					"doommake/pke/common/assets/zipset-assets.txt"),
 				fileAppend("doommake.properties", 
 					"doommake/pke/common/assets/doommake.properties"),
 				fileAppend("PROPS.txt",
@@ -251,6 +253,8 @@ public class PKEProjectGenerator extends ProjectGenerator
 				dir("src/flats"),
 				dir("src/patches"),
 				dir("src/textures"),
+				file("scripts/zipset-textures.txt",
+					"doommake/pke/common/textures/zipset-textures.txt"),
 				fileAppend("doommake.properties", 
 					"doommake/pke/common/textures/doommake.properties"),
 				fileAppend("PROPS.txt",
@@ -283,6 +287,8 @@ public class PKEProjectGenerator extends ProjectGenerator
 		MODULES.put(MODULE_MAPS, module(18)
 			.base(descriptor(
 				dir("src/maps"),
+				file("scripts/zipset-maps.txt",
+					"doommake/pke/common/maps/zipset-maps.txt"),
 				fileAppend("doommake.properties",
 					"doommake/pke/common/maps/doommake.properties"),
 				fileAppend("PROPS.txt",
