@@ -12,7 +12,7 @@ function doMaps() {
 		return err;
 	}
 	
-	if (getBuiltZipSet(zipsets)) {
+	if (getBuiltZipSet(zipsets, outFile)) {
 		println("Creating `" + outFile + "`...");
 		zipset(outFile, zipsets);
 		println("Done!");

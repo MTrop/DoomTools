@@ -12,7 +12,12 @@ function doTextures() {
 		return err;
 	}
 	
-	if (getBuiltZipSet(zipsets)) {
+	srchash = global::srchash ?? getBuiltHash(getSourceDirectory()+"/", outFile);
+	if (srchash !== null) {
+		global::srchash = srchash;
+	}
+	
+	if (getBuiltZipSet(zipsets, outFile) || global::srchash !== null) {
 		println("Creating `" + outFile + "`...");
 		zipset(outFile, zipsets);
 		println("Done!");

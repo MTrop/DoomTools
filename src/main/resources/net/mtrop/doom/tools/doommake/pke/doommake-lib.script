@@ -36,7 +36,7 @@ function getProjectEncoding() {
  * Return the project PKE file name.
  ****************************************************************************/
 function getProjectPKE() {
-	return getProjectName() + ".PKE";
+	return getProjectName() + ".pke";
 }
 
 /****************************************************************************
@@ -355,12 +355,13 @@ check function verifyZipSet(zipsetList) {
 }
 
 /****************************************************************************
- * Verifies the folders in a list of ZipSet objects.
+ * Updates/checks the build hashes of a list of ZipSet objects.
  *
  * zipsetList: the list of ZipSet objects.
+ * outFile: the file to be built.
  * RETURNS: true if changes were detected, false if not.
  ****************************************************************************/
-function getBuiltZipSet(zipsetList) {
+function getBuiltZipSet(zipsetList, outFile) {
 	out = false;
 	each (zset : zipsetList) {
 		hash = getBuiltHash(zset.dir, outFile, [], zset.recurse);
