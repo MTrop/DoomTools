@@ -39,6 +39,8 @@ import net.mtrop.doom.tools.doommake.ProjectModule;
 import net.mtrop.doom.tools.doommake.ProjectTemplate;
 import net.mtrop.doom.tools.doommake.ProjectTokenReplacer;
 import net.mtrop.doom.tools.doommake.ProjectTokenReplacer.GUIHint;
+import net.mtrop.doom.tools.doommake.generators.PK3ProjectGenerator;
+import net.mtrop.doom.tools.doommake.generators.PKEProjectGenerator;
 import net.mtrop.doom.tools.doommake.generators.TextureProjectGenerator;
 import net.mtrop.doom.tools.doommake.generators.WADProjectGenerator;
 import net.mtrop.doom.tools.exception.UtilityException;
@@ -126,12 +128,16 @@ public class DoomMakeNewProjectApp extends DoomToolsApplicationInstance
 	{
 		final String projectWad = language.getText("doommake.newproject.type.wad");
 		final String projectTexture = language.getText("doommake.newproject.type.texture");
+		final String projectPK3 = language.getText("doommake.newproject.type.pk3");
+		final String projectPKE = language.getText("doommake.newproject.type.pke");
 
 		final CardLayout cards = new CardLayout();
 
 		final JComponent projectCardPanel = containerOf(new JPanel(), cards,
 			node(projectWad, containerOf(getWADGeneratorOptionNodes())),
-			node(projectTexture, containerOf(getTextureGeneratorOptionNodes()))
+			node(projectTexture, containerOf(getTextureGeneratorOptionNodes())),
+			node(projectPK3, containerOf(getPK3GeneratorOptionNodes())),
+			node(projectPKE, containerOf(getPKEGeneratorOptionNodes()))
 		);
 
 		JScrollPane scrollPane = apply(
@@ -141,6 +147,8 @@ public class DoomMakeNewProjectApp extends DoomToolsApplicationInstance
 		
 		final ProjectGenerator wadGenerator = new WADProjectGenerator();
 		final ProjectGenerator textureGenerator = new TextureProjectGenerator();
+		final ProjectGenerator pk3Generator = new PK3ProjectGenerator();
+		final ProjectGenerator pkeGenerator = new PKEProjectGenerator();
 		
 		final ComboBoxChangeHandler<String> handler = (item) -> {
 			((CardLayout)projectCardPanel.getLayout()).show(projectCardPanel, item);
@@ -148,10 +156,14 @@ public class DoomMakeNewProjectApp extends DoomToolsApplicationInstance
 				projectGenerator = wadGenerator;
 			else if (item.equalsIgnoreCase(projectTexture))
 				projectGenerator = textureGenerator;
+			else if (item.equalsIgnoreCase(projectPK3))
+				projectGenerator = pk3Generator;
+			else if (item.equalsIgnoreCase(projectPKE))
+				projectGenerator = pkeGenerator;
 		};
 		
 		Container projectTypePanel = titlePanel(language.getText("doommake.newproject.type"),
-			containerOf(node(comboBox(comboBoxModel(Arrays.asList(projectWad, projectTexture)), handler)))
+			containerOf(node(comboBox(comboBoxModel(Arrays.asList(projectWad, projectTexture, projectPK3, projectPKE)), handler)))
 		);
 		
 		// Set default.
@@ -332,9 +344,9 @@ public class DoomMakeNewProjectApp extends DoomToolsApplicationInstance
 				node(titlePanel(language.getText("doommake.newproject.wadgen.contain"), containerOf(
 					node(BorderLayout.CENTER, checkBox(language.getText("doommake.newproject.wadgen.contain.assets"), false, (v) -> {
 						if (v)
-							addTemplateName(WADProjectGenerator.TEMPLATE_ASSETS);
+							addTemplateName(TextureProjectGenerator.TEMPLATE_ASSETS);
 						else
-							removeTemplateName(WADProjectGenerator.TEMPLATE_ASSETS);
+							removeTemplateName(TextureProjectGenerator.TEMPLATE_ASSETS);
 					}))
 				))),
 				node(titlePanel(language.getText("doommake.newproject.texwad.textures"), containerOf(
@@ -353,6 +365,120 @@ public class DoomMakeNewProjectApp extends DoomToolsApplicationInstance
 							addTemplateName(TextureProjectGenerator.TEMPLATE_GIT);
 						else if (i == versionControlMercurial)
 							addTemplateName(TextureProjectGenerator.TEMPLATE_MERCURIAL);
+					}))
+				)))
+			)),
+			node(BorderLayout.CENTER, containerOf())
+		);
+	}
+	
+	// The options for PK3 WAD Generators.
+	private Node[] getPK3GeneratorOptionNodes()
+	{
+		final String versionControlNone = language.getText("doommake.newproject.wadgen.vctrl.none");
+		final String versionControlGit = language.getText("doommake.newproject.wadgen.vctrl.git");
+		final String versionControlMercurial = language.getText("doommake.newproject.wadgen.vctrl.hg");
+		Collection<String> versionControlOptions = Arrays.asList(versionControlNone, versionControlGit, versionControlMercurial);
+
+		final String runNo = language.getText("doommake.newproject.wadgen.run.no");
+		final String runYes = language.getText("doommake.newproject.wadgen.run.yes");
+		Collection<String> runOptions = Arrays.asList(runNo, runYes);
+
+		JPanel panel = new JPanel();
+
+		return ArrayUtils.arrayOf(
+			node(BorderLayout.NORTH, containerOf(panel, boxLayout(panel, BoxAxis.PAGE_AXIS),		
+				node(titlePanel(language.getText("doommake.newproject.wadgen.contain"), containerOf(
+					node(BorderLayout.NORTH, checkBox(language.getText("doommake.newproject.wadgen.contain.maps"), false, (v) -> {
+						if (v)
+							addTemplateName(PK3ProjectGenerator.TEMPLATE_MAPS);
+						else
+							removeTemplateName(PK3ProjectGenerator.TEMPLATE_MAPS);
+					})),
+					node(BorderLayout.CENTER, checkBox(language.getText("doommake.newproject.wadgen.contain.assets"), false, (v) -> {
+						if (v)
+							addTemplateName(PK3ProjectGenerator.TEMPLATE_ASSETS);
+						else
+							removeTemplateName(PK3ProjectGenerator.TEMPLATE_ASSETS);
+					})),
+					node(BorderLayout.SOUTH, checkBox(language.getText("doommake.newproject.wadgen.contain.textures"), false, (v) -> {
+						if (v)
+							addTemplateName(PK3ProjectGenerator.TEMPLATE_TEXTURES);
+						else
+							removeTemplateName(PK3ProjectGenerator.TEMPLATE_TEXTURES);
+					}))
+				))),
+				node(titlePanel(language.getText("doommake.newproject.wadgen.vctrl"), containerOf(
+					node(comboBox(comboBoxModel(versionControlOptions), (i) -> {
+						removeTemplateCategory(PK3ProjectGenerator.CATEGORY_REPOSITORY);
+						if (i == versionControlGit)
+							addTemplateName(PK3ProjectGenerator.TEMPLATE_GIT);
+						else if (i == versionControlMercurial)
+							addTemplateName(PK3ProjectGenerator.TEMPLATE_MERCURIAL);
+					}))
+				))),
+				node(titlePanel(language.getText("doommake.newproject.wadgen.run"), containerOf(
+					node(comboBox(comboBoxModel(runOptions), (i) -> {
+						removeTemplateCategory(PK3ProjectGenerator.CATEGORY_EXECUTION);
+						if (i == runYes)
+							addTemplateName(PK3ProjectGenerator.TEMPLATE_RUN);
+					}))
+				)))
+			)),
+			node(BorderLayout.CENTER, containerOf())
+		);
+	}
+	
+	// The options for PK3 WAD Generators.
+	private Node[] getPKEGeneratorOptionNodes()
+	{
+		final String versionControlNone = language.getText("doommake.newproject.wadgen.vctrl.none");
+		final String versionControlGit = language.getText("doommake.newproject.wadgen.vctrl.git");
+		final String versionControlMercurial = language.getText("doommake.newproject.wadgen.vctrl.hg");
+		Collection<String> versionControlOptions = Arrays.asList(versionControlNone, versionControlGit, versionControlMercurial);
+
+		final String runNo = language.getText("doommake.newproject.wadgen.run.no");
+		final String runYes = language.getText("doommake.newproject.wadgen.run.yes");
+		Collection<String> runOptions = Arrays.asList(runNo, runYes);
+
+		JPanel panel = new JPanel();
+
+		return ArrayUtils.arrayOf(
+			node(BorderLayout.NORTH, containerOf(panel, boxLayout(panel, BoxAxis.PAGE_AXIS),		
+				node(titlePanel(language.getText("doommake.newproject.wadgen.contain"), containerOf(
+					node(BorderLayout.NORTH, checkBox(language.getText("doommake.newproject.wadgen.contain.maps"), false, (v) -> {
+						if (v)
+							addTemplateName(PKEProjectGenerator.TEMPLATE_MAPS);
+						else
+							removeTemplateName(PKEProjectGenerator.TEMPLATE_MAPS);
+					})),
+					node(BorderLayout.CENTER, checkBox(language.getText("doommake.newproject.wadgen.contain.assets"), false, (v) -> {
+						if (v)
+							addTemplateName(PKEProjectGenerator.TEMPLATE_ASSETS);
+						else
+							removeTemplateName(PKEProjectGenerator.TEMPLATE_ASSETS);
+					})),
+					node(BorderLayout.SOUTH, checkBox(language.getText("doommake.newproject.wadgen.contain.textures"), false, (v) -> {
+						if (v)
+							addTemplateName(PKEProjectGenerator.TEMPLATE_TEXTURES);
+						else
+							removeTemplateName(PKEProjectGenerator.TEMPLATE_TEXTURES);
+					}))
+				))),
+				node(titlePanel(language.getText("doommake.newproject.wadgen.vctrl"), containerOf(
+					node(comboBox(comboBoxModel(versionControlOptions), (i) -> {
+						removeTemplateCategory(PKEProjectGenerator.CATEGORY_REPOSITORY);
+						if (i == versionControlGit)
+							addTemplateName(PKEProjectGenerator.TEMPLATE_GIT);
+						else if (i == versionControlMercurial)
+							addTemplateName(PKEProjectGenerator.TEMPLATE_MERCURIAL);
+					}))
+				))),
+				node(titlePanel(language.getText("doommake.newproject.wadgen.run"), containerOf(
+					node(comboBox(comboBoxModel(runOptions), (i) -> {
+						removeTemplateCategory(PKEProjectGenerator.CATEGORY_EXECUTION);
+						if (i == runYes)
+							addTemplateName(PKEProjectGenerator.TEMPLATE_RUN);
 					}))
 				)))
 			)),

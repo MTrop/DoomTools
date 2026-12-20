@@ -1,0 +1,27 @@
+# Common Doom Project Binaries
+*.lmp binary
+*.dmx binary
+*.wad binary
+*.wav binary
+*.mid binary
+*.ogg binary
+*.mp3 binary
+*.mus binary
+*.s3m binary
+*.it  binary
+*.xm  binary
+*.oxm binary
+*.pke binary
+
+# Common Doom Project Text
+*.deh text eol=crlf
+*.bex text eol=crlf
+*.acs text
+*.dh text
+*.cmd text
+*.sh text
+*.edf text
+
+# Keep OS-specific line endings.
+*.cmd eol=crlf
+*.sh eol=lf

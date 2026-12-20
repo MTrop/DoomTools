@@ -1,0 +1,5 @@
+## Textures PKE
+## Sets the name of the output PKE for textures. Created in build directory.
+## Leave blank for default.
+doommake.file.textures=
+

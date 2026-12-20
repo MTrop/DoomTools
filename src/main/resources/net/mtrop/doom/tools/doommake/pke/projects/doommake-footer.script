@@ -1,0 +1,67 @@
+}
+
+
+/****************************************************************************
+ * Assembles the release.
+ ****************************************************************************/
+check function doRelease() {
+	
+	projectPKE = getBuildDirectory() + "/" + getProjectPKE();
+	
+	if (checkFileExistenceAndBuildStatuses(projectPKE, ["maps", "assets", "textures"])) {
+		println("[Skipped] Assets, textures, and maps were not built. Skipping project PKE rebuild.");
+		return;
+	}
+	
+	assetPKE = getBuildDirectory() + "/" + getAssetsPKE();
+	mapsPKE = getBuildDirectory() + "/" + getMapsPKE();
+	texturePKE = getBuildDirectory() + "/" + getTexturePKE();
+
+	components = [];
+	
+	if (fileexists(assetPKE))
+		components->listAdd(assetPKE);
+	if (fileexists(mapsPKE))
+		components->listAdd(mapsPKE);
+	if (fileexists(texturePKE))
+		components->listAdd(texturePKE);
+
+	println("Creating `" + projectPKE + "`...");
+	zipzips(projectPKE, components);	
+	println("Done!");
+	
+	setBuilt("release");
+}
+
+
+/****************************************************************************
+ * Assembles the distributable.
+ ****************************************************************************/
+check function doDist() {
+
+	sourceDir = getSourceDirectory();
+	projectFile = getBuildDirectory() + "/" + getProjectPKE();
+	outTextFile = getBuildDirectory() + "/" + getProjectTXT();
+	outDistZipFile = getDistDirectory() + "/" + getProjectZip();
+	outDistTextFile = getDistDirectory() + "/" + getProjectTXT();
+	
+	if (checkFileExistenceAndBuildStatuses([outTextFile, outDistZipFile, outDistTextFile], ["maps", "assets", "textures", "release"])) {
+		println("[Skipped] No release rebuilt - no distributable needs building.");
+		return;
+	}
+
+	println("Assembling distributable...");
+	// Assemble project archive.
+	initDist();
+	copyProjectTXT(outTextFile);
+	copyProjectTXT(outDistTextFile);
+	println("Zipping project to " + outDistZipFile + "...");
+	zipfiles(outDistZipFile, [
+		projectFile, 
+		outTextFile
+	]);
+
+	println("Done!");
+}
+
+

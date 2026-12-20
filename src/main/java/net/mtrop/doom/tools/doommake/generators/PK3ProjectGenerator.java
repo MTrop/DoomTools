@@ -23,6 +23,7 @@ import net.mtrop.doom.tools.doommake.ProjectTemplate;
 import net.mtrop.doom.tools.doommake.ProjectTokenReplacer;
 import net.mtrop.doom.tools.doommake.ProjectTokenReplacer.GUIHint;
 import net.mtrop.doom.tools.exception.UtilityException;
+import net.mtrop.doom.tools.struct.util.ObjectUtils;
 
 import static net.mtrop.doom.tools.doommake.ProjectTemplate.template;
 
@@ -82,9 +83,7 @@ public class PK3ProjectGenerator extends ProjectGenerator
 		"PROJECT_IWAD", "Path to project IWAD (blank to skip)?", "", GUIHint.FILE, (path) -> {
 			return path.replace("\\", "/");
 		}, (path) -> {
-			if (path == null)
-				return null;
-			if (path.trim().length() == 0)
+			if (ObjectUtils.isEmpty(path))
 				return null;
 			if (!new File(path).exists())
 				return "IWAD path not found!";
@@ -97,7 +96,7 @@ public class PK3ProjectGenerator extends ProjectGenerator
 		"PROJECT_EXE_PATH", "EXE path for testing (blank to skip)?", "", GUIHint.FILE, (path) -> {
 			return path.replace("\\", "/");
 		}, (path) -> {
-			if (path.trim().length() == 0)
+			if (ObjectUtils.isEmpty(path))
 				return null;
 			if (!new File(path).exists())
 				return "EXE path not found!";
@@ -110,7 +109,7 @@ public class PK3ProjectGenerator extends ProjectGenerator
 		"PROJECT_EXE_WORKDIR", "EXE working directory (blank to use EXE dir)?", "", GUIHint.FILE, (path) -> {
 			return path.replace("\\", "/");
 		}, (path) -> {
-			if (path.trim().length() == 0)
+			if (ObjectUtils.isEmpty(path))
 				return null;
 			if (!new File(path).isDirectory())
 				return "Path not found, or is not a directory.";

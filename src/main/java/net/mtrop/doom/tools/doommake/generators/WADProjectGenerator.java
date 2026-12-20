@@ -24,6 +24,7 @@ import net.mtrop.doom.tools.doommake.ProjectTemplate;
 import net.mtrop.doom.tools.doommake.ProjectTokenReplacer;
 import net.mtrop.doom.tools.doommake.ProjectTokenReplacer.GUIHint;
 import net.mtrop.doom.tools.exception.UtilityException;
+import net.mtrop.doom.tools.struct.util.ObjectUtils;
 
 import static net.mtrop.doom.tools.doommake.ProjectTemplate.template;
 
@@ -94,9 +95,7 @@ public class WADProjectGenerator extends ProjectGenerator
 		"PROJECT_IWAD", "Path to project IWAD (blank to skip)?", "", GUIHint.FILE, (path) -> {
 			return path.replace("\\", "/");
 		}, (path) -> {
-			if (path == null)
-				return null;
-			if (path.trim().length() == 0)
+			if (ObjectUtils.isEmpty(path))
 				return null;
 			if (!new File(path).exists())
 				return "IWAD path not found!";
@@ -107,7 +106,7 @@ public class WADProjectGenerator extends ProjectGenerator
 	/** DECOHack base type replacer. */
 	public static final ProjectTokenReplacer REPLACER_PROJECT_DECOHACK = ProjectTokenReplacer.create(
 		"DECOHACK_BASE", "DECOHack Patch type (doom19, udoom19, doomunity, boom, mbf, extended, mbf21, dsdhacked, id24)\n(blank for \"doom19\")?", "doom19", (type) -> {
-			if (type.trim().length() == 0)
+			if (ObjectUtils.isEmpty(type))
 				return null;
 			if (!set("doom19", "udoom19", "doomunity", "boom", "mbf", "extended", "mbf21", "dsdhacked", "id24").contains(type))
 				return "Bad type name.";
@@ -120,7 +119,7 @@ public class WADProjectGenerator extends ProjectGenerator
 		"PROJECT_EXE_PATH", "EXE path for testing (blank to skip)?", "", GUIHint.FILE, (path) -> {
 			return path.replace("\\", "/");
 		}, (path) -> {
-			if (path.trim().length() == 0)
+			if (ObjectUtils.isEmpty(path))
 				return null;
 			if (!new File(path).exists())
 				return "EXE path not found!";

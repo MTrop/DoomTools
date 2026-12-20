@@ -2,12 +2,21 @@
 *.lmp binary
 *.dmx binary
 *.wad binary
+*.wav binary
 *.mid binary
+*.ogg binary
+*.mp3 binary
+*.mus binary
+*.s3m binary
+*.it  binary
+*.xm  binary
+*.oxm binary
 *.pk3 binary
 
 # Common Doom Project Text
 *.deh text eol=crlf
 *.bex text eol=crlf
+*.zs text
 *.zsc text
 *.zscript text
 *.acs text
