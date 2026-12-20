@@ -405,7 +405,7 @@ public class WadTexEditorApp extends DoomToolsApplicationInstance
 	private void onNewEditor()
 	{
 		StringWriter writer = new StringWriter();
-		try (Reader reader = new InputStreamReader(Environment.getResource("gui/apps/wadtex.txt"), StandardCharsets.UTF_8))
+		try (Reader reader = new InputStreamReader(Environment.getResource("gui/apps/text/wadtex.txt"), StandardCharsets.UTF_8))
 		{
 			IOUtils.relay(reader, writer);
 		} 
