@@ -508,12 +508,11 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 		);
 		
 		Container patchColumnPanel = containerOf(borderLayout(4, 4),
-			node(BorderLayout.NORTH, patchListPanel),
-			node(BorderLayout.CENTER, containerOf(borderLayout(),
+			node(BorderLayout.CENTER, split(SplitOrientation.VERTICAL, patchListPanel, containerOf(borderLayout(),
 				node(BorderLayout.NORTH, patchCharacteristicsPanel),
 				node(BorderLayout.CENTER, containerOf()),
 				node(BorderLayout.SOUTH, textureCharacteristicsPanel)
-			))
+			)))
 		);
 		
 		Container canvasSection = containerOf(borderLayout(4, 4),
