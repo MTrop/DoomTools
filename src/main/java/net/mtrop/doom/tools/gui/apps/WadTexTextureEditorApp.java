@@ -30,11 +30,13 @@ import java.io.PrintWriter;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Properties;
 import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 
 import javax.imageio.ImageIO;
@@ -91,6 +93,9 @@ import net.mtrop.doom.tools.struct.swing.FormFactory.JFormPanel.LabelSide;
 import net.mtrop.doom.tools.struct.swing.LayoutFactory.Flow;
 import net.mtrop.doom.tools.struct.swing.ImageUtils;
 import net.mtrop.doom.tools.struct.swing.SwingUtils;
+import net.mtrop.doom.tools.struct.swing.TableFactory.Column;
+import net.mtrop.doom.tools.struct.swing.TableFactory.JObjectTable;
+import net.mtrop.doom.tools.struct.swing.TableFactory.SelectionPolicy;
 import net.mtrop.doom.tools.struct.util.ArrayUtils;
 import net.mtrop.doom.tools.struct.util.EncodingUtils;
 import net.mtrop.doom.tools.struct.util.FileUtils;
@@ -106,6 +111,7 @@ import static net.mtrop.doom.tools.struct.swing.FormFactory.*;
 import static net.mtrop.doom.tools.struct.swing.ComponentFactory.*;
 import static net.mtrop.doom.tools.struct.swing.LayoutFactory.*;
 import static net.mtrop.doom.tools.struct.swing.ModalFactory.*;
+import static net.mtrop.doom.tools.struct.swing.TableFactory.*;
 
 public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 {
@@ -136,7 +142,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 	
 	private Properties projectProperties;
 	private Map<String, File> projectPatchSources;
-	private List<String> projectPatchNames;
+	private List<PatchEntry> projectPatchNames;
 
 	private JFormField<File> projectDirectoryField;
 	private JFormField<Double> zoomFactorField;
@@ -147,7 +153,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 	private JFormField<Short> patchXField;
 	private JFormField<Short> patchYField;
 
-	private WadTexTextureEditorCanvas canvas;
+	private WadTexTextureEditorCanvas mainCanvas;
 	private PatchListModel patchListModel;
 	private JList<PatchGraphic> patchList;
 	private TextureListModel textureListModel;
@@ -253,9 +259,9 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 		this.patchXField.setEnabled(false);
 		this.patchYField.setEnabled(false);
 		
-		this.canvas = new WadTexTextureEditorCanvas();
+		this.mainCanvas = new WadTexTextureEditorCanvas();
 		
-		this.patchListModel = canvas.getPatchListModel();
+		this.patchListModel = mainCanvas.getPatchListModel();
 		this.patchList = list(patchListModel, listLabelRenderer((i) -> i.toString()), ListSelectionMode.MULTIPLE_INTERVAL, (list, b) -> {
 			PatchGraphic pg = list.isEmpty() || list.size() != 1 ? null : list.get(0);
 			onSwitchToPatch(pg);	
@@ -332,12 +338,12 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 			{
 				if (e.getButton() == MouseEvent.BUTTON3) // right mouse button
 				{
-					canvasPopupMenu.show(canvas, e.getPoint().x, e.getPoint().y);
+					canvasPopupMenu.show(mainCanvas, e.getPoint().x, e.getPoint().y);
 				}
 				else
 				{
 					Point p = e.getPoint();
-					PatchGraphic pg = canvas.getPatchGraphicAt(p);
+					PatchGraphic pg = mainCanvas.getPatchGraphicAt(p);
 					if (pg != null)
 						patchList.setSelectedValue(pg, true);
 					
@@ -413,10 +419,10 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 			}
 		};
 		
-		canvas.addMouseListener(canvasMouseAdapter);
-		canvas.addMouseMotionListener(canvasMouseAdapter);
-		canvas.addMouseWheelListener(canvasMouseAdapter);
-		canvas.addKeyListener(canvasKeyboardAdapter);
+		mainCanvas.addMouseListener(canvasMouseAdapter);
+		mainCanvas.addMouseMotionListener(canvasMouseAdapter);
+		mainCanvas.addMouseWheelListener(canvasMouseAdapter);
+		mainCanvas.addKeyListener(canvasKeyboardAdapter);
 
 		onIWADFileSelect(iwadSourceField.getValue());
 		onPaletteFileSelect(paletteSourceField.getValue());
@@ -525,7 +531,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 						node(button(helpAction))
 					))
 				)),
-				node(BorderLayout.CENTER, canvas),
+				node(BorderLayout.CENTER, mainCanvas),
 				node(BorderLayout.SOUTH, containerOf(borderLayout(),
 					node(BorderLayout.NORTH, containerOf(BorderFactory.createTitledBorder(language.getText("wadtex.texture.editor.files.title")),
 						node(utils.createForm(form(LabelSide.LEADING, language.getInteger("wadtex.texture.editor.files.labelwidth")),
@@ -595,7 +601,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 	@Override
 	public void onResize(Object frame) 
 	{
-		canvas.repaint();
+		mainCanvas.repaint();
 	}
 
 	private void commitCurrentTexture()
@@ -788,9 +794,11 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 		projectPatchNames.clear();
 
 		for (Map.Entry<String, ?> entry : projectPatchSources.entrySet())
-			projectPatchNames.add(entry.getKey());
+		{
+			projectPatchNames.add(new PatchEntry(entry.getKey()));
+		}
 		
-		projectPatchNames.sort(String.CASE_INSENSITIVE_ORDER);
+		projectPatchNames.sort(PatchEntry.COMPARATOR);
 		LOG.debug("Patch name refresh finished.");
 	}
 
@@ -1122,7 +1130,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 			});
 			currentTexture = null;
 			updateActionsAndFields();
-			canvas.repaint();
+			mainCanvas.repaint();
 			return;
 		}
 
@@ -1157,7 +1165,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 
 	private void onZoomFactorChanged(double zoomFactor)
 	{
-		canvas.setZoomFactor((float)zoomFactor);
+		mainCanvas.setZoomFactor((float)zoomFactor);
 	}
 	
 	private void onProjectDirectorySelect(File directory)
@@ -1206,7 +1214,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 		if (currentTexture != null)
 		{
 			refreshGraphicData(currentTexture);
-			canvas.repaint();
+			mainCanvas.repaint();
 		}
 		
 		refreshPatchSources();
@@ -1220,20 +1228,20 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 	
 	private void onPaletteFileSelect(File selectedFile)
 	{
-		canvas.setPalette(AppCommon.get().readPaletteFromFile(selectedFile));
+		mainCanvas.setPalette(AppCommon.get().readPaletteFromFile(selectedFile));
 	}
 
 	private void onTextureWidthChanged(Short value)
 	{
 		currentTexture.setWidth(value);
-		canvas.setTextureDimensions(dimension(currentTexture.getWidth(), currentTexture.getHeight()));
+		mainCanvas.setTextureDimensions(dimension(currentTexture.getWidth(), currentTexture.getHeight()));
 		currentHasChanged = true;
 	}
 
 	private void onTextureHeightChanged(Short value)
 	{
 		currentTexture.setHeight(value);
-		canvas.setTextureDimensions(dimension(currentTexture.getWidth(), currentTexture.getHeight()));
+		mainCanvas.setTextureDimensions(dimension(currentTexture.getWidth(), currentTexture.getHeight()));
 		currentHasChanged = true;
 	}
 
@@ -1439,7 +1447,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 	{
 		PatchDisplayCanvas displayCanvas = new PatchDisplayCanvas();
 		displayCanvas.setZoomFactor((float)(double)zoomFactorField.getValue());
-		displayCanvas.setPalette(canvas.getPalette());
+		displayCanvas.setPalette(mainCanvas.getPalette());
 		
 		displayCanvas.addKeyListener(new KeyAdapter() 
 		{
@@ -1470,14 +1478,17 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 			}
 		});
 		
-		JList<String> patchList = list(projectPatchNames, ListSelectionMode.MULTIPLE_INTERVAL, (selected, adjusting) ->
+		final AtomicReference<JObjectTable<PatchEntry>> patchTable = new AtomicReference<>();
+		patchTable.set(objectTable(SelectionPolicy.MULTIPLE_INTERVAL, objectTableModel(PatchEntry.class, projectPatchNames), (model, e) ->
 		{
+			List<PatchEntry> selected = patchTable.get().getSelectedObjects();
+			
 			if (selected.isEmpty() || selected.size() > 1)
 				displayCanvas.clearPictures();
 			else
 			{
-				String sel = selected.get(0);
-				GraphicObject go = fetchGraphicObjectForName(sel);
+				PatchEntry sel = selected.get(0);
+				GraphicObject go = fetchGraphicObjectForName(sel.patchName);
 				if (go != null)
 				{
 					if (go instanceof Picture)
@@ -1490,13 +1501,21 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 					displayCanvas.clearPictures();
 				}
 			}
+		}));
+
+		final JFormField<String> filterField = stringField(true, true, (s) -> {
+			final String fs = s != null ? s.toUpperCase() : null;
+			patchTable.get().setRowFilter((entry) -> fs != null ? entry.patchName.contains(fs) : true);
 		});
 
 		Boolean ok = modal(
 			getApplicationContainer(),
 			language.getText("wadtex.texture.editor.patch.add"),
 			containerOf(borderLayout(), 
-				node(BorderLayout.WEST, dimension(128, 512), scroll(patchList)),
+				node(BorderLayout.WEST, dimension(128, 512), containerOf(borderLayout(),
+					node(BorderLayout.NORTH, filterField),
+					node(BorderLayout.CENTER, scroll(patchTable.get()))
+				)),
 				node(BorderLayout.CENTER, dimension(512, 512), displayCanvas)
 			),
 			utils.createChoiceFromLanguageKey("doomtools.ok", (Boolean)true),
@@ -1506,14 +1525,16 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 		if (ok != Boolean.TRUE)
 			return;
 		
-		List<String> patchNames = patchList.getSelectedValuesList();
+		// Add selected patches.
+		
+		List<PatchEntry> patchNames = patchTable.get().getSelectedObjects();
 		if (patchNames.isEmpty())
 			return;
 		
-		for (String patchName : patchNames)
+		for (PatchEntry entry : patchNames)
 		{
-			GraphicObject gobj = fetchGraphicObjectForName(patchName);
-			TextureSet.Patch patch = currentTexture.createPatch(patchName);
+			GraphicObject gobj = fetchGraphicObjectForName(entry.patchName);
+			TextureSet.Patch patch = currentTexture.createPatch(entry.patchName);
 			if (gobj != null)
 			{
 				if (gobj instanceof Picture)
@@ -1527,7 +1548,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 			}
 		}
 		
-		canvas.repaint();
+		mainCanvas.repaint();
 		currentHasChanged = true;
 	}
 
@@ -1537,7 +1558,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 		for (PatchGraphic pg : selected)
 			patchListModel.removePatch(pg);
 		currentHasChanged = true;
-		canvas.repaint();
+		mainCanvas.repaint();
 		onSwitchToPatch(null);
 	}
 
@@ -1548,7 +1569,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 		{
 			patchListModel.shiftUp(index);
 			patchList.setSelectedIndex(index - 1);
-			canvas.repaint();
+			mainCanvas.repaint();
 			currentHasChanged = true;
 		}
 	}
@@ -1560,7 +1581,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 		{
 			patchListModel.shiftDown(index);
 			patchList.setSelectedIndex(index + 1);
-			canvas.repaint();
+			mainCanvas.repaint();
 			currentHasChanged = true;
 		}
 	}
@@ -1570,7 +1591,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 		if (currentPatch == null)
 			return;
 		currentPatch.setOriginX(x);
-		canvas.repaint();
+		mainCanvas.repaint();
 		currentHasChanged = true;
 	}
 
@@ -1579,7 +1600,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 		if (currentPatch == null)
 			return;
 		currentPatch.setOriginY(y);
-		canvas.repaint();
+		mainCanvas.repaint();
 		currentHasChanged = true;
 	}
 
@@ -1589,7 +1610,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 			return;
 		patchXField.setValue((short)(currentPatch.getOriginX() + x));
 		patchYField.setValue((short)(currentPatch.getOriginY() + y));
-		canvas.repaint();
+		mainCanvas.repaint();
 		currentHasChanged = true;
 	}
 
@@ -1757,7 +1778,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 		if (chosenFile == null)
 			return;
 		
-		BufferedImage image = canvas.getCompositeTextureImage();
+		BufferedImage image = mainCanvas.getCompositeTextureImage();
 		
 		String ext = FileUtils.getFileExtension(chosenFile);
 		
@@ -1903,7 +1924,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 	 */
 	public PatchGraphic createPatch(TextureSet.Patch patch, Picture p, int index)
 	{
-		PatchGraphic newPatch = canvas.new PatchGraphic(patch);
+		PatchGraphic newPatch = mainCanvas.new PatchGraphic(patch);
 		newPatch.setPicture(p);
 		patchListModel.addPatch(index, newPatch);
 		patchList.setSelectedIndex(index);
@@ -1919,7 +1940,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 	 */
 	public PatchGraphic createPatch(TextureSet.Patch patch, PNGPicture p, int index)
 	{
-		PatchGraphic newPatch = canvas.new PatchGraphic(patch);
+		PatchGraphic newPatch = mainCanvas.new PatchGraphic(patch);
 		newPatch.setPNGPicture(p);
 		patchListModel.addPatch(index, newPatch);
 		patchList.setSelectedIndex(index);
@@ -1935,7 +1956,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 	 */
 	public PatchGraphic createPatch(TextureSet.Patch patch, Image image, int index)
 	{
-		PatchGraphic newPatch = canvas.new PatchGraphic(patch);
+		PatchGraphic newPatch = mainCanvas.new PatchGraphic(patch);
 		newPatch.setImage(image);
 		patchListModel.addPatch(index, newPatch);
 		patchList.setSelectedIndex(index);
@@ -2118,7 +2139,31 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 		{
 			listeners.remove(l);
 		}
-	
+	}
+
+	public static class PatchEntry implements Comparable<PatchEntry>
+	{
+		private String patchName;
+		
+		public static final Comparator<PatchEntry> COMPARATOR = (a, b) -> a.patchName.compareTo(b.patchName);
+		
+		public PatchEntry(String name)
+		{
+			this.patchName = name;
+		}
+		
+		@Column(name = "Name", editable = false, order = 0, sortable = false)
+		public String getPatchName() 
+		{
+			return patchName;
+		}
+		
+		@Override
+		public int compareTo(PatchEntry o)
+		{
+			return COMPARATOR.compare(this, o);
+		}
+		
 	}
 	
 }
