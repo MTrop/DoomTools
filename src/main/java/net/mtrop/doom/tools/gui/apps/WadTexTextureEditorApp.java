@@ -467,7 +467,7 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 	@Override
 	public Container createContentPane()
 	{
-		Container textureListPanel = containerOf(borderLayout(4, 4),
+		Container textureColumnPanel = containerOf(borderLayout(4, 4),
 			node(BorderLayout.NORTH, containerOf(borderLayout(4, 4),
 				node(BorderLayout.CENTER, label(language.getText("wadtex.texture.editor.list.textures"))),
 				node(BorderLayout.EAST, containerOf(flowLayout(Flow.LEFT, 4, 0),
@@ -492,7 +492,6 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 			)),
 			node(BorderLayout.CENTER, scroll(patchList))
 		);
-		
 		JPanel tcPanel = new JPanel();
 		Container textureCharacteristicsPanel = containerOf(tcPanel, BorderFactory.createTitledBorder(language.getText("wadtex.texture.editor.texture.info")), boxLayout(tcPanel, BoxAxis.Y_AXIS),
 			node(utils.createForm(form(LabelSide.LEADING, language.getInteger("wadtex.texture.editor.texture.labelwidth")), 
@@ -508,44 +507,48 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 			))
 		);
 		
-		return containerOf(borderLayout(4, 4),
-			node(BorderLayout.WEST, containerOf(borderLayout(4, 4),
-				node(BorderLayout.WEST, dimension(160, 560), textureListPanel),
-				node(BorderLayout.EAST, containerOf(borderLayout(4, 4),
-					node(BorderLayout.NORTH, dimension(160, 200), patchListPanel),
-					node(BorderLayout.CENTER, dimension(160, 360), containerOf(borderLayout(),
-						node(BorderLayout.NORTH, patchCharacteristicsPanel),
-						node(BorderLayout.CENTER, containerOf()),
-						node(BorderLayout.SOUTH, textureCharacteristicsPanel)
-					))
+		Container patchColumnPanel = containerOf(borderLayout(4, 4),
+			node(BorderLayout.NORTH, patchListPanel),
+			node(BorderLayout.CENTER, containerOf(borderLayout(),
+				node(BorderLayout.NORTH, patchCharacteristicsPanel),
+				node(BorderLayout.CENTER, containerOf()),
+				node(BorderLayout.SOUTH, textureCharacteristicsPanel)
+			))
+		);
+		
+		Container canvasSection = containerOf(borderLayout(4, 4),
+			node(BorderLayout.NORTH, containerOf(borderLayout(4, 4),
+				node(BorderLayout.WEST, containerOf(flowLayout(Flow.LEADING, 4, 0),
+					node(label(language.getText("wadtex.texture.editor.zoom"))),
+					node(zoomFactorField)
+				)),
+				node(BorderLayout.CENTER, containerOf()),
+				node(BorderLayout.EAST, containerOf(flowLayout(Flow.TRAILING),
+					node(button(helpAction))
 				))
 			)),
-			node(BorderLayout.CENTER, containerOf(dimension(560, 560), borderLayout(4, 4),
-				node(BorderLayout.NORTH, containerOf(borderLayout(4, 4),
-					node(BorderLayout.WEST, containerOf(flowLayout(Flow.LEADING, 4, 0),
-						node(label(language.getText("wadtex.texture.editor.zoom"))),
-						node(zoomFactorField)
-					)),
-					node(BorderLayout.CENTER, containerOf()),
-					node(BorderLayout.EAST, containerOf(flowLayout(Flow.TRAILING),
-						node(button(helpAction))
+			node(BorderLayout.CENTER, mainCanvas),
+			node(BorderLayout.SOUTH, containerOf(borderLayout(),
+				node(BorderLayout.NORTH, containerOf(BorderFactory.createTitledBorder(language.getText("wadtex.texture.editor.files.title")),
+					node(utils.createForm(form(LabelSide.LEADING, language.getInteger("wadtex.texture.editor.files.labelwidth")),
+						utils.formField("wadtex.texture.editor.project", projectDirectoryField),
+						utils.formField("wadtex.texture.editor.iwad", iwadSourceField)
 					))
 				)),
-				node(BorderLayout.CENTER, mainCanvas),
-				node(BorderLayout.SOUTH, containerOf(borderLayout(),
-					node(BorderLayout.NORTH, containerOf(BorderFactory.createTitledBorder(language.getText("wadtex.texture.editor.files.title")),
-						node(utils.createForm(form(LabelSide.LEADING, language.getInteger("wadtex.texture.editor.files.labelwidth")),
-							utils.formField("wadtex.texture.editor.project", projectDirectoryField),
-							utils.formField("wadtex.texture.editor.iwad", iwadSourceField)
-						))
-					)),
-					node(BorderLayout.SOUTH, containerOf(BorderFactory.createTitledBorder(language.getText("wadtex.texture.editor.files.title.palette")),
-						node(utils.createForm(form(LabelSide.LEADING, language.getInteger("wadtex.texture.editor.files.labelwidth")),
-							utils.formField("wadtex.texture.editor.palette.source", paletteSourceField)
-						))
+				node(BorderLayout.SOUTH, containerOf(BorderFactory.createTitledBorder(language.getText("wadtex.texture.editor.files.title.palette")),
+					node(utils.createForm(form(LabelSide.LEADING, language.getInteger("wadtex.texture.editor.files.labelwidth")),
+						utils.formField("wadtex.texture.editor.palette.source", paletteSourceField)
 					))
 				))
+			))
+		);
+		
+		return containerOf(borderLayout(4, 0),
+			node(BorderLayout.WEST, containerOf(borderLayout(4, 0),
+				node(BorderLayout.WEST, dimension(180, 500), textureColumnPanel),
+				node(BorderLayout.EAST, dimension(180, 500), patchColumnPanel)
 			)),
+			node(BorderLayout.CENTER, dimension(400, 500), canvasSection),
 			node(BorderLayout.SOUTH, textureInfoLabel)
 		);
 	}
