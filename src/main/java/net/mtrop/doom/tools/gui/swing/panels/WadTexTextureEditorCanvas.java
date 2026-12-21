@@ -11,6 +11,7 @@ import java.awt.Image;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.Transparency;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.awt.image.VolatileImage;
 import java.util.ArrayList;
@@ -68,6 +69,8 @@ public class WadTexTextureEditorCanvas extends Canvas
 	private static final Composite PATCH_COMPOSITE_OUTER = AlphaComposite.getInstance(AlphaComposite.SRC_ATOP, 0.25f);
 	
 	private float zoomFactor;
+	private int canvasOffsetX;
+	private int canvasOffsetY;
 	private Palette palette;
 
 	private Dimension textureDimensions;
@@ -79,6 +82,8 @@ public class WadTexTextureEditorCanvas extends Canvas
 	public WadTexTextureEditorCanvas()
 	{
 		this.zoomFactor = 1.0f;
+		this.canvasOffsetX = 0;
+		this.canvasOffsetY = 0;
 		this.palette = BLACK_PALETTE;
 
 		this.textureDimensions = new Dimension(128, 128);
@@ -105,6 +110,26 @@ public class WadTexTextureEditorCanvas extends Canvas
 	public float getZoomFactor() 
 	{
 		return zoomFactor;
+	}
+	
+	public void setCanvasOffsetX(int canvasOffsetX)
+	{
+		this.canvasOffsetX = canvasOffsetX;
+	}
+	
+	public int getCanvasOffsetX()
+	{
+		return canvasOffsetX;
+	}
+	
+	public void setCanvasOffsetY(int canvasOffsetY)
+	{
+		this.canvasOffsetY = canvasOffsetY;
+	}
+	
+	public int getCanvasOffsetY()
+	{
+		return canvasOffsetY;
 	}
 	
 	/**
@@ -169,16 +194,19 @@ public class WadTexTextureEditorCanvas extends Canvas
 		for (PatchGraphic pg : patchListModel.patches)
 		{
 			// start top-left corner at HUD edge.
-			int pgOriginX = (int)((getWidth() / 2) - (textureDimensions.width / 2 * zoomFactor));
-			int pgOriginY = (int)((getHeight() / 2) - (textureDimensions.height / 2 * zoomFactor));
+			int originX = (int)((getWidth() / 2) - (textureDimensions.width / 2 * zoomFactor));
+			int originY = (int)((getHeight() / 2) - (textureDimensions.height / 2 * zoomFactor));
 			
-			pgOriginX += pg.patch.getOriginX() * zoomFactor;
-			pgOriginY += pg.patch.getOriginY() * zoomFactor;
+			originX += pg.patch.getOriginX() * zoomFactor;
+			originY += pg.patch.getOriginY() * zoomFactor;
+
+			originX += canvasOffsetX;
+			originY += canvasOffsetY;
 
 			int pgWidth = (int)(pg.renderedImage.getWidth(null) * zoomFactor); 
 			int pgHeight = (int)(pg.renderedImage.getHeight(null) * zoomFactor); 
 
-			if (point.x >= pgOriginX && point.x <= pgOriginX + pgWidth && point.y >= pgOriginY && point.y <= pgOriginY + pgHeight)
+			if (point.x >= originX && point.x <= originX + pgWidth && point.y >= originY && point.y <= originY + pgHeight)
 			{
 				out = pg;
 			}
@@ -223,10 +251,16 @@ public class WadTexTextureEditorCanvas extends Canvas
 			ImageUtils.ResamplingType.NEAREST.setHints(canvasGraphics);
 			
 			drawBackground(canvasGraphics);
+
+			AffineTransform prevTransform = canvasGraphics.getTransform();
+
+			canvasGraphics.setTransform(AffineTransform.getTranslateInstance(canvasOffsetX, canvasOffsetY));
+			
 			drawTexture(canvasGraphics, true);
 			drawTexture(canvasGraphics, false);
 			drawGuides(canvasGraphics);
 			
+			canvasGraphics.setTransform(prevTransform);
 			canvasGraphics.dispose();
 
 			graphics.drawImage(canvasImage, 0, 0, null);

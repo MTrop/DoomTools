@@ -370,6 +370,12 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 					lastX = e.getX();
 					lastY = e.getY();
 				}
+				else if ((e.getModifiersEx() & MouseEvent.BUTTON2_DOWN_MASK) != 0) // middle
+				{
+					onCanvasOffset(-(lastX - e.getX()), -(lastY - e.getY()));
+					lastX = e.getX();
+					lastY = e.getY();
+				}
 			}
 			
 			@Override
@@ -1125,6 +1131,9 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 		commitCurrentTexture();
 		patchListModel.clearPatches();
 		
+		mainCanvas.setCanvasOffsetX(0);
+		mainCanvas.setCanvasOffsetY(0);
+
 		if (texture == null)
 		{
 			SwingUtils.invoke(() -> {
@@ -1231,6 +1240,13 @@ public class WadTexTextureEditorApp extends DoomToolsApplicationInstance
 	private void onPaletteFileSelect(File selectedFile)
 	{
 		mainCanvas.setPalette(AppCommon.get().readPaletteFromFile(selectedFile));
+	}
+
+	private void onCanvasOffset(int x, int y)
+	{
+		mainCanvas.setCanvasOffsetX(mainCanvas.getCanvasOffsetX() + x);
+		mainCanvas.setCanvasOffsetY(mainCanvas.getCanvasOffsetY() + y);
+		mainCanvas.repaint();
 	}
 
 	private void onTextureWidthChanged(Short value)
