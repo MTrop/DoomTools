@@ -4,6 +4,8 @@ WadTex
 ### Changed for 1.5.8
 
 * `Added` [GUI-TextureEditor] Filter addable patches by name substring (Enh. #173).
+* `Added` [GUI-TextureEditor] Patch column is resizable (Enh. #173).
+* `Added` [GUI-TextureEditor] Viewpoint panning via middle mouse button (Enh. #173).
 
 
 ### Changed for 1.5.7
