@@ -1433,6 +1433,8 @@ public final class DoomMakeMain
 		out.println("                                       changes in the current project and");
 		out.println("                                       kicking off full builds when changes");
 		out.println("                                       are detected.");
+		out.println("                                       The build target can be specified by");
+		out.println("                                       starting this with a target.");
 		out.println();
 		out.println("    --auto-build-verbose           Same as above, except it produces more");
 		out.println("                                       verbose output.");
