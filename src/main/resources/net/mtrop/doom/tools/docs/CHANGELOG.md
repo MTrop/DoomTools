@@ -7,6 +7,8 @@ This log is for tracking changes that may not be pertinent to the individual too
 Changes
 -------
 
+- **2026-12-22** Clustered together out and err stream outputs in process modals (Issue #169).
+
 - **2026-12-10** Migrated internal resources under the main package name.
 - **2026-11-28** Made some GUI modals resizable (and stretching properly).
 

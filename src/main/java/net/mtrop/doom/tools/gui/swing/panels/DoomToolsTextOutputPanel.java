@@ -1,24 +1,25 @@
 /*******************************************************************************
- * Copyright (c) 2020-2024 Matt Tropiano
+ * Copyright (c) 2020-2026 Matt Tropiano
  * This program and the accompanying materials are made available under 
  * the terms of the MIT License, which accompanies this distribution.
  ******************************************************************************/
 package net.mtrop.doom.tools.gui.swing.panels;
 
 import java.awt.Font;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.PrintStream;
 import java.io.Reader;
+import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.util.Deque;
+import java.util.LinkedList;
 
 import javax.swing.JTextArea;
 
@@ -44,6 +45,9 @@ public class DoomToolsTextOutputPanel extends JTextArea
 	
 	private Object printMutex;
 	private Writer logFileWriter;
+	private Deque<byte[]> outQueue;
+	private Deque<byte[]> errQueue;
+	private volatile PrinterThread thread;
 	
 	/**
 	 * Creates a new output panel.
@@ -52,6 +56,9 @@ public class DoomToolsTextOutputPanel extends JTextArea
 	{
 		super(25, 84);
 		this.printMutex = new Object();
+		this.logFileWriter = null;
+		this.outQueue = new LinkedList<>();
+		this.errQueue = new LinkedList<>();
 		setFont(DEFAULT_FONT);
 		setEditable(false);
 	}
@@ -103,7 +110,7 @@ public class DoomToolsTextOutputPanel extends JTextArea
 	 */
 	public OutputStream getOutputStream()
 	{
-		return new Printer();
+		return new Printer(outQueue);
 	}
 	
 	/**
@@ -111,7 +118,7 @@ public class DoomToolsTextOutputPanel extends JTextArea
 	 */
 	public OutputStream getErrorStream()
 	{
-		return new Printer();
+		return new Printer(errQueue);
 	}
 	
 	/**
@@ -119,7 +126,7 @@ public class DoomToolsTextOutputPanel extends JTextArea
 	 */
 	public PrintStream getPrintStream()
 	{
-		return new PrintStream(new Printer()); // do not enable flush - Printer auto-flushes.
+		return new PrintStream(new Printer(outQueue)); // do not enable flush - Printer auto-flushes.
 	}
 	
 	/**
@@ -127,18 +134,33 @@ public class DoomToolsTextOutputPanel extends JTextArea
 	 */
 	public PrintStream getErrorPrintStream()
 	{
-		return new PrintStream(new Printer()); // do not enable flush - Printer auto-flushes.
+		return new PrintStream(new Printer(errQueue)); // do not enable flush - Printer auto-flushes.
+	}
+	
+	private void activateThread()
+	{
+		if (thread != null)
+			return;
+		
+		thread = new PrinterThread();
+		thread.start();
+	}
+	
+	private void deactivateThread()
+	{
+		thread.interrupt();
+		thread = null;
 	}
 	
 	private class Printer extends OutputStream
 	{
 		private ByteArrayOutputStream buffer;
-		private StringWriter charBuffer;
-		
-		public Printer()
+		private Deque<byte[]> targetQueue;
+
+		public Printer(Deque<byte[]> targetQueue)
 		{
 			this.buffer = new ByteArrayOutputStream(512);
-			this.charBuffer = new StringWriter(512);
+			this.targetQueue = targetQueue;
 		}
 		
 		@Override
@@ -152,20 +174,14 @@ public class DoomToolsTextOutputPanel extends JTextArea
 		{
 			if (buffer.size() == 0)
 				return;
-			
-			// TODO: Creates far too much garbage on flush. Write better in-place solution.
-			try (Reader reader = new InputStreamReader(new ByteArrayInputStream(buffer.toByteArray())))
+
+			synchronized (targetQueue) 
 			{
-				charBuffer.getBuffer().delete(0, charBuffer.getBuffer().length());
-				IOUtils.relay(reader, charBuffer);
-				if (logFileWriter != null)
-				{
-					logFileWriter.append(charBuffer.toString());
-					logFileWriter.flush();
-				}
+				targetQueue.add(buffer.toByteArray());
 			}
-			writeString(charBuffer.toString());
+			
 			buffer.reset();
+			activateThread();
 		}
 		
 		@Override
@@ -174,6 +190,70 @@ public class DoomToolsTextOutputPanel extends JTextArea
 			buffer.write(b);
 			if (b == '\n')
 				flush();
+		}
+		
+	}
+	
+	private class PrinterThread extends Thread
+	{
+		private StringWriter charBuffer;
+
+		private PrinterThread()
+		{
+			super("DoomToolsTextPrinterThread");
+			setDaemon(true);
+			this.charBuffer = new StringWriter(512);
+		}
+		
+		private void dumpText(byte[] data)
+		{
+			try (Reader reader = new StringReader(new String(data)))
+			{
+				charBuffer.getBuffer().delete(0, charBuffer.getBuffer().length());
+				IOUtils.relay(reader, charBuffer);
+				if (logFileWriter != null)
+				{
+					logFileWriter.append(charBuffer.toString());
+					logFileWriter.flush();
+				}
+			} 
+			catch (IOException e) 
+			{
+				// Should not happen.
+			}
+			writeString(charBuffer.toString());
+		}
+		
+		@Override
+		public void run() 
+		{
+			// attempt to cluster together streams on output
+			try {
+				while (!outQueue.isEmpty() || !errQueue.isEmpty())
+				{
+					while (!outQueue.isEmpty())
+					{
+						synchronized (outQueue) 
+						{
+							while (!outQueue.isEmpty())
+								dumpText(outQueue.pollFirst());
+						}
+						sleep(50);
+					}
+					while (!errQueue.isEmpty())
+					{
+						synchronized (errQueue) 
+						{
+							while (!errQueue.isEmpty())
+								dumpText(errQueue.pollFirst());
+						}
+						sleep(50);
+					}
+				}
+			} catch (InterruptedException e) {
+				// quit
+			}
+			deactivateThread();
 		}
 		
 	}
