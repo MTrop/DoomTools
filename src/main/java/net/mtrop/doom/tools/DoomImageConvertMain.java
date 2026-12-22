@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.PrintStream;
+import java.io.PrintWriter;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.TreeMap;
@@ -30,6 +31,7 @@ import net.mtrop.doom.graphics.PNGPicture;
 import net.mtrop.doom.graphics.Palette;
 import net.mtrop.doom.graphics.Picture;
 import net.mtrop.doom.object.BinaryObject;
+import net.mtrop.doom.object.GraphicObject;
 import net.mtrop.doom.tools.exception.OptionParseException;
 import net.mtrop.doom.tools.exception.UtilityException;
 import net.mtrop.doom.tools.gui.DoomToolsGUIMain;
@@ -46,6 +48,8 @@ import net.mtrop.doom.util.NameUtils;
  */
 public final class DoomImageConvertMain 
 {
+	private static final byte[] PNG_SIGNATURE = new byte[] {(byte)0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
+
 	private static final String SPLASH_VERSION = "DImgConv v" + Version.DIMGCONV + " by Matt Tropiano (using DoomStruct v" + Version.DOOMSTRUCT + ")";
 
 	private static final int ERROR_NONE = 0;
@@ -90,6 +94,9 @@ public final class DoomImageConvertMain
 
 	public static final String SWITCH_OFFSETTER = "--offsetter";
 
+	public static final String SWITCH_EXPORTINFOFILE = "--export-info";
+	public static final String SWITCH_EXPORTINFOFILE2 = "-x";
+
 	public enum Mode
 	{
 		PALETTE,
@@ -131,6 +138,7 @@ public final class DoomImageConvertMain
 
 		// Filename for meta info.
 		private String metaInfoFilename;
+		private boolean exportInfo;
 		
 		private MetaInfo metaInfoFallback;
 		
@@ -150,6 +158,7 @@ public final class DoomImageConvertMain
 			this.outputPath = new File(".");
 			this.paletteSourcePath = null;
 			this.metaInfoFilename = "dimgconv.txt";
+			this.exportInfo = false;
 			this.metaInfoFallback = new MetaInfo();
 			this.metaInfoFallback.mode = Mode.GRAPHIC;
 		}
@@ -219,6 +228,11 @@ public final class DoomImageConvertMain
 		{
 			this.metaInfoFilename = metaInfoFilename;
 			return this;
+		}
+		
+		public void setExportInfo(boolean exportInfo)
+		{
+			this.exportInfo = exportInfo;
 		}
 		
 		public void verboseln(String message) 
@@ -298,6 +312,12 @@ public final class DoomImageConvertMain
 			{
 				options.stderr.println("ERROR: Source path not found.");
 				return ERROR_NO_SOURCEFILE;
+			}
+			
+			// Export info for sources.
+			if (options.exportInfo)
+			{
+				return exportInfoDir(options.sourcePath, options.metaInfoFilename, options.recursive);
 			}
 			
 			// Check output.
@@ -653,7 +673,64 @@ public final class DoomImageConvertMain
 			
 			return ERROR_NONE;
 		}
-				
+		
+		private int exportInfoDir(File srcDir, String infoFileName, boolean recursive)
+		{
+			int overallResult = ERROR_NONE;
+			File exportFile = FileUtils.extendPath(srcDir, infoFileName);
+			try (PrintWriter writer = new PrintWriter(new FileOutputStream(exportFile), true))
+			{
+				File[] dirfiles = srcDir.listFiles();
+				if (dirfiles != null)
+				{
+					for (int i = 0; i < dirfiles.length; i++)
+					{
+						File f = dirfiles[i];
+						
+						if (f.isDirectory() && recursive)
+						{
+							int result;
+							if ((result = exportInfoDir(f, infoFileName, recursive)) != ERROR_NONE)
+								overallResult = result;
+						}
+						// skip the txt
+						else if (f.equals(exportFile))
+						{
+							continue;
+						}
+						else
+						{
+							GraphicObject graphic;
+							try {
+								if (FileUtils.matchMagicNumber(f, PNG_SIGNATURE)) // png?
+									graphic = BinaryObject.read(PNGPicture.class, f);
+								else
+									graphic = BinaryObject.read(Picture.class, f);
+								
+								writer.append(FileUtils.getFileNameWithoutExtension(f)).append(' ')
+									.append("graphic").append(' ')
+									.append(String.valueOf(graphic.getOffsetX())).append(' ')
+									.append(String.valueOf(graphic.getOffsetY()))
+									.append('\n');
+							} 
+							catch (IOException e) 
+							{
+								options.stderr.println("ERROR: Could not read " + f.getPath() + ".");
+								overallResult = ERROR_IOERROR;
+							}
+						}
+					}
+				}
+			} 
+			catch (FileNotFoundException e) 
+			{
+				options.stderr.println("ERROR: Could not write to " + exportFile.getPath() + ".");
+				return ERROR_IOERROR;
+			}
+			
+			return overallResult;
+		}
+		
 		private int readFile(File input, Palette palette, MetaInfo info, File output) throws IOException, SecurityException
 		{
 			if (!FileUtils.createPathForFile(output))
@@ -1043,6 +1120,8 @@ public final class DoomImageConvertMain
 						options.setMode(Mode.COLORMAP);
 					else if (arg.equalsIgnoreCase(SWITCH_MODE_FLATS) || arg.equalsIgnoreCase(SWITCH_MODE_FLATS2))
 						options.setMode(Mode.FLAT);
+					else if (arg.equalsIgnoreCase(SWITCH_EXPORTINFOFILE) || arg.equalsIgnoreCase(SWITCH_EXPORTINFOFILE2))
+						options.setExportInfo(true);
 					else if (arg.equalsIgnoreCase(SWITCH_OUTPUT) || arg.equalsIgnoreCase(SWITCH_OUTPUT2))
 						state = STATE_OUTPUT;
 					else if (arg.equalsIgnoreCase(SWITCH_METAINFOFILE) || arg.equalsIgnoreCase(SWITCH_METAINFOFILE2))
@@ -1225,6 +1304,10 @@ public final class DoomImageConvertMain
 		out.println("    --infofile [name]   Sets the name of the metainfo file found in each");
 		out.println("    -i [name]           directory that specifies the mode for specific");
 		out.println("                        files. Default is \"dimgconv.txt\"");
+		out.println();
+		out.println("    --export-info       Instead of convert, export the offsets of all files");
+		out.println("    -x                  in the source to an info file in that directory with");
+		out.println("                        each file's offsets.");
 		out.println();
 		out.println("    --verbose           Prints verbose output.");
 		out.println("    -v");

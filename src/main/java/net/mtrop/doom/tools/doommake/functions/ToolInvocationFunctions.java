@@ -349,6 +349,7 @@ public enum ToolInvocationFunctions implements ScriptFunctionType
 							"paletteSourcePath:OBJECTREF(File)",
 							"modeType:STRING (one of 'palettes', 'colormaps', 'graphics', 'flats')",
 							"metaInfoFilename:STRING",
+							"exportInfo:BOOLEAN",
 							"verbose:BOOLEAN"
 						) + "}",
 						"Map of options."

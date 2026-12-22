@@ -1,6 +1,11 @@
 DImgConv
 --------
 
+### Changed for 1.8.0
+
+* `Added` Offsets export command-line option (Enh. #161).
+
+
 ### Changed for 1.7.2
 
 * `Fixed` DImgConv will now skip known OS folder files like `Desktop.ini`/`thumbs.db` (Issue #186).
