@@ -667,7 +667,7 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 			return ScriptFunctionUsage.create()
 				.instructions(
 					"Compresses a series of files into an archive from either files or directories, each with different attributes. " +
-					"Always recurses directories. If the destination file exists, it is overwritten, unless [append] is true."
+					"Optionally recurses directories. If the destination file exists, it is overwritten, unless [append] is true."
 				)
 				.parameter("zipfile",
 					type(Type.STRING, "Path to source directory (base path)."),
@@ -780,8 +780,8 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 		{
 			return ScriptFunctionUsage.create()
 				.instructions(
-					"Compresses a series of files into an archive from either files or directories, each with different attributes. " +
-					"Always recurses directories. If the destination file exists, it is overwritten, unless [append] is true."
+					"Compresses a series of files into an archive from other zip files. " +
+					"If the destination file exists, it is overwritten."
 				)
 				.parameter("zipfile",
 					type(Type.STRING, "Path to source directory (base path)."),
