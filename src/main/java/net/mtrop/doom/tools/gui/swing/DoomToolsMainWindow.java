@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2020-2024 Matt Tropiano
+ * Copyright (c) 2020-2026 Matt Tropiano
  * This program and the accompanying materials are made available under 
  * the terms of the MIT License, which accompanies this distribution.
  ******************************************************************************/
@@ -29,6 +29,9 @@ import javax.swing.JFrame;
 import javax.swing.JInternalFrame;
 import javax.swing.JMenuBar;
 import javax.swing.JScrollPane;
+import javax.swing.event.InternalFrameAdapter;
+import javax.swing.event.InternalFrameEvent;
+import javax.swing.event.InternalFrameListener;
 import javax.swing.filechooser.FileFilter;
 
 import com.blackrook.json.JSONReader;
@@ -106,6 +109,47 @@ public class DoomToolsMainWindow extends JFrame
 	private static final Options JSON_OPTIONS = ObjectUtils.apply(new Options(), (options) -> {
 		options.setIndentation("\t");
 	});
+	
+	private final ComponentListener APPLICATION_MOVEMENT_LISTENER = new ComponentListener()
+	{
+		@Override
+		public void componentHidden(ComponentEvent e) 
+		{
+			correctFrameDesktopPosition((JInternalFrame)e.getSource());
+			revalidateDesktopSize();
+		}
+		
+		@Override
+		public void componentShown(ComponentEvent e) 
+		{
+			correctFrameDesktopPosition((JInternalFrame)e.getSource());
+			revalidateDesktopSize();
+		}
+		
+		@Override
+		public void componentMoved(ComponentEvent e) 
+		{
+			correctFrameDesktopPosition((JInternalFrame)e.getSource());
+			revalidateDesktopSize();
+		}
+
+		@Override
+		public void componentResized(ComponentEvent e) 
+		{
+			correctFrameDesktopPosition((JInternalFrame)e.getSource());
+			revalidateDesktopSize();
+		}
+	};
+	
+	private final InternalFrameListener APPLICATION_CLOSE_LISTENER = new InternalFrameAdapter()
+	{
+		@Override
+		public void internalFrameClosed(InternalFrameEvent e) 
+		{
+			revalidateDesktopSize();
+		}
+	};
+
 	
 	/** Utils. */
 	private DoomToolsGUIUtils utils;
@@ -206,32 +250,8 @@ public class DoomToolsMainWindow extends JFrame
 	public void addApplication(DoomToolsApplicationInstance applicationInstance)
 	{
 		JInternalFrame frame = desktop.addApplicationFrame(applicationInstance, applicationStarter);
-		frame.addComponentListener(new ComponentListener()
-		{
-			@Override
-			public void componentHidden(ComponentEvent e) 
-			{
-				revalidateDesktopSize();
-			}
-			
-			@Override
-			public void componentShown(ComponentEvent e) 
-			{
-				revalidateDesktopSize();
-			}
-			
-			@Override
-			public void componentMoved(ComponentEvent e) 
-			{
-				revalidateDesktopSize();
-			}
-
-			@Override
-			public void componentResized(ComponentEvent e) 
-			{
-				revalidateDesktopSize();
-			}
-		}); 
+		frame.addComponentListener(APPLICATION_MOVEMENT_LISTENER); 
+		frame.addInternalFrameListener(APPLICATION_CLOSE_LISTENER);
 		frame.setVisible(true);
 		updateWorkspaceActions();
 	}
@@ -242,7 +262,9 @@ public class DoomToolsMainWindow extends JFrame
 	 */
 	public boolean shutDownApps()
 	{
-		return desktop.clearWorkspace();
+		boolean out = desktop.clearWorkspace();
+		revalidateDesktopSize();
+		return out;
 	}
 
 	// Saves a workspace to a target file.
@@ -319,6 +341,14 @@ public class DoomToolsMainWindow extends JFrame
 			desktop.setWorkspace(workspace, applicationStarter);
 			currentWorkspace = workspaceFile;
 			updateWorkspaceActions();
+			
+			for (JInternalFrame frame : desktop.getFrames())
+			{
+				frame.addComponentListener(APPLICATION_MOVEMENT_LISTENER);
+				frame.addInternalFrameListener(APPLICATION_CLOSE_LISTENER);
+			}
+			revalidateDesktopSize();
+			
 			return true;
 		} catch (Exception e) {
 			LOG.errorf(e, "Unexpected Error loading workspace: %s", workspaceFile.getAbsolutePath());
@@ -411,9 +441,16 @@ public class DoomToolsMainWindow extends JFrame
 		);
 	}
 	
+	private void correctFrameDesktopPosition(JInternalFrame frame)
+	{
+		Point location = frame.getLocation();
+		int newX = Math.max(location.x, 0);
+		int newY = Math.max(location.y, 0);
+		frame.setLocation(newX, newY);
+	}
+	
 	private void revalidateDesktopSize() 
 	{
-		// FIXME: Account for windows going off to the left/upwards off the edge.
 		Dimension desktopSize = desktopScroll.getSize();
 		int minX = 0;
 		int minY = 0;
@@ -707,6 +744,7 @@ public class DoomToolsMainWindow extends JFrame
 		{
 			desktop.clearWorkspace();
 			currentWorkspace = null;
+			revalidateDesktopSize();
 			updateWorkspaceActions();
 		}
 	}

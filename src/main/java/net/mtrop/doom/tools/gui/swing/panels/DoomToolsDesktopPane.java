@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2020-2024 Matt Tropiano
+ * Copyright (c) 2020-2026 Matt Tropiano
  * This program and the accompanying materials are made available under 
  * the terms of the MIT License, which accompanies this distribution.
  ******************************************************************************/
@@ -17,8 +17,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
-import java.util.stream.Collectors;
 
 import javax.swing.ImageIcon;
 import javax.swing.JDesktopPane;
@@ -193,12 +191,6 @@ public class DoomToolsDesktopPane extends JDesktopPane
 	{
 		int i = 0;
 		final int CASCADE_STEP = 24;
-		
-		final TreeSet<JInternalFrame> reorderedSet = new TreeSet<>((a, b) -> a.hasFocus() ? 1 : 0);
-		reorderedSet.addAll(instances.entrySet().stream()
-			.map((e)->e.getValue())
-			.collect(Collectors.toList())
-		);
 		
 		for (Map.Entry<DoomToolsApplicationInstance, JInternalFrame> entry : instances.entrySet())
 		{
