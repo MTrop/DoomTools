@@ -9,6 +9,7 @@ Changes
 
 - **2026-12-22** Clustered together out and err stream outputs in process modals (Issue #169).
 
+- **2026-12-15** Updated DoomStruct to `2.23.0`. [Changes here.](https://github.com/MTrop/DoomStruct/releases/tag/2.23.0-RELEASE)
 - **2026-12-10** Migrated internal resources under the main package name.
 - **2026-11-28** Made some GUI modals resizable (and stretching properly).
 
