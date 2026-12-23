@@ -6,13 +6,12 @@
 package net.mtrop.doom.tools.gui.swing.panels;
 
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Graphics;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import java.awt.event.ComponentListener;
 import java.beans.PropertyVetoException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -23,7 +22,9 @@ import java.util.stream.Collectors;
 
 import javax.swing.ImageIcon;
 import javax.swing.JDesktopPane;
+import javax.swing.JFrame;
 import javax.swing.JInternalFrame;
+import javax.swing.JScrollPane;
 import javax.swing.event.InternalFrameAdapter;
 import javax.swing.event.InternalFrameEvent;
 
@@ -58,8 +59,6 @@ public class DoomToolsDesktopPane extends JDesktopPane
 	
 	/** The background image on the desktop pane. */
 	private ImageIcon backgroundImage;
-	/** A movement listener that keeps windows in the desktop area. */
-	private ComponentListener frameMovementListener;
 	
 	public DoomToolsDesktopPane()
 	{
@@ -67,32 +66,9 @@ public class DoomToolsDesktopPane extends JDesktopPane
 		this.instances = new HashMap<>();
 		this.frames = new ArrayList<>();
 		this.backgroundImage = ComponentFactory.icon(images.getImage("background-logo.png"));
-		this.frameMovementListener = new ComponentAdapter() 
-		{
-			@Override
-			public void componentMoved(ComponentEvent e) 
-			{
-				correctFramePosition((JInternalFrame)e.getComponent());
-			}
-			
-			@Override
-			public void componentResized(ComponentEvent e) 
-			{
-				correctFramePosition((JInternalFrame)e.getComponent());
-			}
-		};
-		
 		int imageWidth = backgroundImage.getIconWidth() + 100;
 		setBackground(Color.DARK_GRAY);
 		setPreferredSize(new Dimension(imageWidth, (int)(imageWidth * 0.75)));
-		addComponentListener(new ComponentAdapter() 
-		{
-			@Override
-			public void componentResized(ComponentEvent e) 
-			{
-				correctAllFramePositions();
-			}
-		});
 	}
 	
 	@Override
@@ -101,10 +77,20 @@ public class DoomToolsDesktopPane extends JDesktopPane
 		// Paint pane.
 		super.paintComponent(g);
 
+		// Find parent scrollpane.
+		Component parentPane = this;
+		while ((parentPane = parentPane.getParent()) != null)
+		{
+			if (parentPane instanceof JScrollPane)
+				break;
+			if (parentPane instanceof JFrame)
+				break;
+		}
+		
 		// Paint background image on top.
 		int x, y;
-		int width = getWidth();
-		int height = getHeight();
+		int width = parentPane.getWidth();
+		int height = parentPane.getHeight();
 		int imageWidth = backgroundImage.getIconWidth();
 		int imageHeight = backgroundImage.getIconHeight();
 		
@@ -157,10 +143,17 @@ public class DoomToolsDesktopPane extends JDesktopPane
 				attemptCloseApplication(instance, false);
 			}
 		});
-		frame.addComponentListener(frameMovementListener);
 		add(frame);
 		LOG.infof("Started application: %s", instance.getClass().getSimpleName());
 		return frame;
+	}
+	
+	/**
+	 * @return the list of frames in this desktop.
+	 */
+	public List<JInternalFrame> getFrames() 
+	{
+		return Collections.unmodifiableList(frames);
 	}
 	
 	/**
@@ -322,35 +315,6 @@ public class DoomToolsDesktopPane extends JDesktopPane
 		frame.dispose();
 		instance.onClose(frame);
 		LOG.infof("Closed application: %s", instance.getClass().getSimpleName());
-	}
-	
-	private void correctAllFramePositions()
-	{
-		for (int i = 0; i < frames.size(); i++)
-			correctFramePosition(frames.get(i));
-	}
-	
-	private void correctFramePosition(JInternalFrame frame)
-	{
-		int currentX = frame.getX();
-		int currentY = frame.getY();
-		int currentWidth = frame.getWidth();
-		int currentHeight = frame.getHeight();
-
-		if (frame.getWidth() > getWidth())
-			return;
-		if (frame.getHeight() > getHeight())
-			return;
-		
-		if (frame.getX() < 0)
-			frame.setBounds(0, currentY, currentWidth, currentHeight);
-		else if (frame.getX() + frame.getWidth() > getWidth())
-			frame.setBounds(getWidth() - frame.getWidth(), currentY, currentWidth, currentHeight);
-
-		if (frame.getY() < 0)
-			frame.setBounds(currentX, 0, currentWidth, currentHeight);
-		else if (frame.getY() + frame.getHeight() > getHeight())
-			frame.setBounds(currentX, getHeight() - frame.getHeight(), currentWidth, currentHeight);
 	}
 	
 }

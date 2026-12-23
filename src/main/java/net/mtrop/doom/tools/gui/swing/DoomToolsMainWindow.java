@@ -7,6 +7,11 @@ package net.mtrop.doom.tools.gui.swing;
 
 import java.awt.BorderLayout;
 import java.awt.Dialog.ModalityType;
+import java.awt.Dimension;
+import java.awt.Point;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
 import java.awt.event.KeyEvent;
 import java.io.File;
 import java.io.FileInputStream;
@@ -21,7 +26,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import javax.swing.Action;
 import javax.swing.JFrame;
+import javax.swing.JInternalFrame;
 import javax.swing.JMenuBar;
+import javax.swing.JScrollPane;
 import javax.swing.filechooser.FileFilter;
 
 import com.blackrook.json.JSONReader;
@@ -111,6 +118,8 @@ public class DoomToolsMainWindow extends JFrame
 
 	/* ==================================================================== */
 
+	/** Scroll pane. */
+	private JScrollPane desktopScroll;
 	/** Desktop pane. */
 	private DoomToolsDesktopPane desktop;
 
@@ -164,8 +173,16 @@ public class DoomToolsMainWindow extends JFrame
 		setIconImages(utils.getWindowIcons());
 		setTitle("DoomTools");
 		setJMenuBar(createMenuBar());
-		setContentPane(this.desktop = new DoomToolsDesktopPane());
+		setContentPane(desktopScroll = scroll(this.desktop = new DoomToolsDesktopPane()));
 		setLocationByPlatform(true);
+		addComponentListener(new ComponentAdapter() 
+		{
+			@Override
+			public void componentResized(ComponentEvent e) 
+			{
+				revalidateDesktopSize();
+			}
+		});
 		pack();
 		updateWorkspaceActions();
 	}
@@ -188,7 +205,34 @@ public class DoomToolsMainWindow extends JFrame
 	 */
 	public void addApplication(DoomToolsApplicationInstance applicationInstance)
 	{
-		desktop.addApplicationFrame(applicationInstance, applicationStarter).setVisible(true);
+		JInternalFrame frame = desktop.addApplicationFrame(applicationInstance, applicationStarter);
+		frame.addComponentListener(new ComponentListener()
+		{
+			@Override
+			public void componentHidden(ComponentEvent e) 
+			{
+				revalidateDesktopSize();
+			}
+			
+			@Override
+			public void componentShown(ComponentEvent e) 
+			{
+				revalidateDesktopSize();
+			}
+			
+			@Override
+			public void componentMoved(ComponentEvent e) 
+			{
+				revalidateDesktopSize();
+			}
+
+			@Override
+			public void componentResized(ComponentEvent e) 
+			{
+				revalidateDesktopSize();
+			}
+		}); 
+		frame.setVisible(true);
 		updateWorkspaceActions();
 	}
 
@@ -367,6 +411,29 @@ public class DoomToolsMainWindow extends JFrame
 		);
 	}
 	
+	private void revalidateDesktopSize() 
+	{
+		// FIXME: Account for windows going off to the left/upwards off the edge.
+		Dimension desktopSize = desktopScroll.getSize();
+		int minX = 0;
+		int minY = 0;
+		int maxX = desktopSize.width - desktopScroll.getVerticalScrollBar().getWidth();
+		int maxY = desktopSize.height - desktopScroll.getHorizontalScrollBar().getHeight();
+		for (JInternalFrame frame : desktop.getFrames())
+		{
+			Point location = frame.getLocation();
+			Dimension size = frame.getSize();
+			minX = Math.min(location.x, minX);
+			minY = Math.min(location.y, minY);
+			maxX = Math.max(location.x + size.width, maxX);
+			maxY = Math.max(location.y + size.height, maxY);
+		}
+		desktop.setPreferredSize(dimension(maxX - minX, maxY - minY));
+		desktop.revalidate();
+		revalidate();
+		repaint();
+	}
+
 	private void openAboutModal()
 	{
 		modal(this, utils.getWindowIcons(), 
