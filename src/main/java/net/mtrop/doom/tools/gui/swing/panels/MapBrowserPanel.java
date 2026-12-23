@@ -169,7 +169,7 @@ public class MapBrowserPanel extends JPanel
 		private final File wadFile;
 		private final String headerName;
 		
-		private static Comparator<MapWadEntry> COMPARATOR = (a, b) -> {
+		private static final Comparator<MapWadEntry> COMPARATOR = (a, b) -> {
 			int hc = a.headerName.compareTo(b.headerName);
 			return hc != 0 ? hc : a.wadFile.compareTo(b.wadFile);
 		};

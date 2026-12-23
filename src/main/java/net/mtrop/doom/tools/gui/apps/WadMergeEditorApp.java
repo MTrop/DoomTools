@@ -629,6 +629,4 @@ public class WadMergeEditorApp extends DoomToolsApplicationInstance
 		
 	}
 	
-	
-	
 }

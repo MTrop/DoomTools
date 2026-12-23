@@ -111,6 +111,8 @@ public class DoomMakeStudioApp extends DoomToolsApplicationInstance
 
 	private final DoomMakeStudioApp SELF = this;
 	
+	private final DoomToolsEditorProvider editorProvider;
+	
 	/** Settings manager. */
 	private DoomMakeSettingsManager settings;
 	private DoomMakeStudioSettingsManager studioSettings;
@@ -174,6 +176,7 @@ public class DoomMakeStudioApp extends DoomToolsApplicationInstance
 	{
 		DoomToolsGUIPreWarmer.get();
 		
+		this.editorProvider = DoomToolsEditorProvider.get();
 		this.settings = DoomMakeSettingsManager.get();
 		this.studioSettings = DoomMakeStudioSettingsManager.get();
 		
@@ -868,7 +871,7 @@ public class DoomMakeStudioApp extends DoomToolsApplicationInstance
 	// Returns null if unrecognized (non-text?) file.
 	private Boolean openUnknownFile(File file, boolean recognized)
 	{
-		if (DoomToolsEditorProvider.get().getStyleByFile(file) != null)
+		if (editorProvider.getStyleByFile(file) != null)
 			return false;
 		
 		if (SwingUtils.yesTo(language.getText(recognized ? "doommake.open.system.recognized" : "doommake.open.system")))
@@ -1555,7 +1558,7 @@ public class DoomMakeStudioApp extends DoomToolsApplicationInstance
 		@Override
 		protected MenuNode[] getFileActions(File file)
 		{
-			String style = DoomToolsEditorProvider.get().getStyleByFile(file);
+			String style = editorProvider.getStyleByFile(file);
 			if (style == DoomToolsEditorProvider.SYNTAX_STYLE_DEUTEX)
 			{
 				return new MenuNode[]{
@@ -1588,7 +1591,7 @@ public class DoomMakeStudioApp extends DoomToolsApplicationInstance
 					// Do nothing
 				}
 			}
-			else if (DoomToolsEditorProvider.get().getStyleByFile(file) == null) // Unknown file
+			else if (editorProvider.getStyleByFile(file) == null) // Unknown file
 			{
 				return new MenuNode[]{
 					separator(),
