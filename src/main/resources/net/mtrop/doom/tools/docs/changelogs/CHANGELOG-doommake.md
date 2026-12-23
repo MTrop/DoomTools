@@ -9,6 +9,7 @@ DoomMake
 * `Added` A PK3 project builder.
 * `Added` A PKE project builder.
 * `Added` Mountain utility git/hgignore entries for new projects.
+* `Added` [GUI-Studio] Markdown preview pop-up item for Markdown files.
 * `Changed` For `ZIPDIR()` and `ZIPSET()`: Regex will operate on file name, not path.
 * `Changed` Host function `ZIPDIR()`: added recursing as optional.
 

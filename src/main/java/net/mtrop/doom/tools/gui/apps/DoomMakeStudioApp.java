@@ -9,6 +9,7 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Rectangle;
+import java.awt.Dialog.ModalityType;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -1183,6 +1184,15 @@ public class DoomMakeStudioApp extends DoomToolsApplicationInstance
 		}
 	}
 	
+	private void onOpenMarkdownPreview(File file)
+	{
+		utils.createHelpModal(
+			language.getText("doomtools.preview.title"), 
+			ModalityType.APPLICATION_MODAL, 
+			utils.helpFile(file)
+		).openThenDispose();
+	}
+
 	private boolean saveBeforeOpen()
 	{
 		final Container parent = getApplicationContainer();
@@ -1556,7 +1566,7 @@ public class DoomMakeStudioApp extends DoomToolsApplicationInstance
 		}
 
 		@Override
-		protected MenuNode[] getFileActions(File file)
+		protected MenuNode[] getFileActions(final File file)
 		{
 			String style = editorProvider.getStyleByFile(file);
 			if (style == DoomToolsEditorProvider.SYNTAX_STYLE_DEUTEX)
@@ -1564,6 +1574,13 @@ public class DoomMakeStudioApp extends DoomToolsApplicationInstance
 				return new MenuNode[]{
 					separator(),
 					utils.createItemFromLanguageKey("doommake.dirtree.popup.menu.item.texture.editor", (item) -> onOpenTextureEditorApp(file))
+				};
+			}
+			else if (style == DoomToolsEditorProvider.SYNTAX_STYLE_MARKDOWN)
+			{
+				return new MenuNode[]{
+					separator(),
+					utils.createItemFromLanguageKey("doommake.dirtree.popup.menu.item.markdown", (item) -> onOpenMarkdownPreview(file))
 				};
 			}
 			else if (FileUtils.getFileExtension(file).equalsIgnoreCase("wad")) // WAD file

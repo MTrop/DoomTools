@@ -19,6 +19,7 @@ import org.fife.ui.autocomplete.CompletionProvider;
 import org.fife.ui.autocomplete.DefaultCompletionProvider;
 import org.fife.ui.rsyntaxtextarea.AbstractTokenMakerFactory;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
+import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rsyntaxtextarea.TokenMakerFactory;
 import org.fife.ui.rsyntaxtextarea.folding.CurlyFoldParser;
 import org.fife.ui.rsyntaxtextarea.folding.FoldParserManager;
@@ -40,14 +41,12 @@ import net.mtrop.doom.tools.struct.LoggingFactory.Logger;
 import net.mtrop.doom.tools.struct.util.FileUtils;
 import net.mtrop.doom.tools.struct.util.OSUtils;
 
-import static org.fife.ui.rsyntaxtextarea.SyntaxConstants.*;
-
 
 /**
  * Utility singleton for generating {@link RSyntaxTextArea} instances.
  * @author Matthew Tropiano
  */
-public final class DoomToolsEditorProvider 
+public final class DoomToolsEditorProvider implements SyntaxConstants
 {
 	/** Logger. */
 	private static final Logger LOG = DoomToolsLogger.getLogger(DoomToolsEditorProvider.class); 

@@ -80,7 +80,6 @@ import net.mtrop.doom.tools.struct.swing.ModalFactory.ModalChoice;
 import net.mtrop.doom.tools.struct.swing.SwingUtils;
 import net.mtrop.doom.tools.struct.util.FileUtils;
 import net.mtrop.doom.tools.struct.util.IOUtils;
-import net.mtrop.doom.tools.struct.util.OSUtils;
 import net.mtrop.doom.tools.struct.util.ObjectUtils;
 
 import static javax.swing.BorderFactory.*;
@@ -970,6 +969,29 @@ public final class DoomToolsGUIUtils
 	 */
 	public Modal<Void> createHelpModal(ModalityType modalityType, HelpSource ... sources)
 	{
+		return createHelpModal(language.getText("doomtools.help.title"), modalityType, sources);
+	}
+	
+	/**
+	 * Creates a help modal.
+	 * @param title the window title.
+	 * @param sources the help sources to put in the modal.
+	 * @return a modal. It starts invisible.
+	 */
+	public Modal<Void> createHelpModal(String title, HelpSource ... sources)
+	{
+		return createHelpModal(title, ModalityType.MODELESS, sources);
+	}
+	
+	/**
+	 * Creates a help modal.
+	 * @param title the window title.
+	 * @param modalityType the modality type override.
+	 * @param sources the help sources to put in the modal.
+	 * @return a modal. It starts invisible.
+	 */
+	public Modal<Void> createHelpModal(String title, ModalityType modalityType, HelpSource ... sources)
+	{
 		Modal<Void> out;
 		if (sources.length > 1)
 		{
@@ -978,7 +1000,7 @@ public final class DoomToolsGUIUtils
 			{
 				HelpSource src = sources[i];
 				
-				int idx = src.path.lastIndexOf("/");
+				int idx = Math.max(src.path.lastIndexOf("/"), src.path.lastIndexOf(File.separator));
 				String path;
 				if (idx < 0)
 					path = src.path;
@@ -986,11 +1008,11 @@ public final class DoomToolsGUIUtils
 					path = src.path.substring(idx + 1);
 				
 				tabs[i] = tab(path, src.path, containerOf(borderLayout(),
-					node(BorderLayout.CENTER, scroll(createComponentForHelpModal(src.getText(), src.path.endsWith(".md"))))
+					node(BorderLayout.CENTER, scroll(createComponentForHelpModal(src.getText(), path.toLowerCase().endsWith(".md"))))
 				));
 			}
 			
-			out = modal(language.getText("doomtools.help.title"), 
+			out = modal(title, 
 				modalityType, 
 				containerOf(borderLayout(), 
 					node(BorderLayout.CENTER, tabs(TabPlacement.TOP, TabLayoutPolicy.SCROLL, tabs))
@@ -1001,7 +1023,7 @@ public final class DoomToolsGUIUtils
 		{
 			HelpSource src = sources[0];
 			
-			int idx = src.path.lastIndexOf("/");
+			int idx = Math.max(src.path.lastIndexOf("/"), src.path.lastIndexOf(File.separator));
 			String path;
 			if (idx < 0)
 				path = src.path;
@@ -1012,7 +1034,7 @@ public final class DoomToolsGUIUtils
 				modalityType, 
 				containerOf(borderLayout(), 
 					node(BorderLayout.CENTER, containerOf(borderLayout(), 
-						node(BorderLayout.CENTER, scroll(createComponentForHelpModal(src.getText(), src.path.endsWith(".md"))))
+						node(BorderLayout.CENTER, scroll(createComponentForHelpModal(src.getText(), path.toLowerCase().endsWith(".md"))))
 					))
 				)
 			);
@@ -1062,15 +1084,15 @@ public final class DoomToolsGUIUtils
 		
 		StyleSheet sheet = ((HTMLDocument)editorPane.getDocument()).getStyleSheet();
 		sheet.addRule(bodyRule);
-		sheet.addRule("h1 { font-size: 150% }");
-		sheet.addRule("h2 { font-size: 140% }");
-		sheet.addRule("h3 { font-size: 130% }");
-		sheet.addRule("h4 { font-size: 125% }");
-		sheet.addRule("h5 { font-size: 115% }");
-		sheet.addRule("h6 { font-size: 100% }");
-		sheet.addRule("code { font-size: 100% }");
-		sheet.addRule("kbd { font-size: 100% }");
-		sheet.addRule("pre { font-size: 100%; padding-left:2em }");
+		sheet.addRule("h1   { font-size: 150% }");
+		sheet.addRule("h2   { font-size: 140% }");
+		sheet.addRule("h3   { font-size: 130% }");
+		sheet.addRule("h4   { font-size: 125% }");
+		sheet.addRule("h5   { font-size: 115% }");
+		sheet.addRule("h6   { font-size: 100% }");
+		sheet.addRule("code { font-size: 100%; margin-left: 2em; margin-top: 1em; margin-bottom: 1em }");
+		sheet.addRule("kbd  { font-size: 100% }");
+		sheet.addRule("pre  { font-size: 100%; margin-left: 2em }");
 		editorPane.addHyperlinkListener((e) -> 
 		{
 			if (e.getEventType() == EventType.ACTIVATED)
@@ -1099,6 +1121,16 @@ public final class DoomToolsGUIUtils
 	public HelpSource helpText(String name, String text)
 	{
 		return new HelpSource(name, text);
+	}
+	
+	/**
+	 * Creates a source for help using a file path.
+	 * @param path the path.
+	 * @return the help source.
+	 */
+	public HelpSource helpFile(File path)
+	{
+		return new HelpSource(path.getPath(), false);
 	}
 	
 	/**
@@ -1424,8 +1456,7 @@ public final class DoomToolsGUIUtils
 			}
 			else
 			{
-				String root = ObjectUtils.isNull(Environment.getDoomToolsPath(), OSUtils.getWorkingDirectoryPath());
-				try (FileInputStream fis = new FileInputStream(new File(root + File.separator + path)))
+				try (FileInputStream fis = new FileInputStream(new File(path)))
 				{
 					return IOUtils.getTextualContents(fis, StandardCharsets.UTF_8);
 				} catch (FileNotFoundException e) {

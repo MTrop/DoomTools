@@ -412,7 +412,11 @@ public class DoomToolsMainWindow extends JFrame
 	
 	private void openChangeLogModal()
 	{
-		utils.createHelpModal(ModalityType.APPLICATION_MODAL, utils.helpResource("docs/CHANGELOG.md")).openThenDispose();
+		utils.createHelpModal(
+			language.getText("doomtools.changelog.title"), 
+			ModalityType.APPLICATION_MODAL, 
+			utils.helpResource("docs/CHANGELOG.md")
+		).openThenDispose();
 	}
 	
 	private void openSettingsModal()
