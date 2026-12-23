@@ -31122,6 +31122,17 @@
 							<div class="parameter-usage">
 								<div class="parameter-type">
 									<span class="parameter-type-name">ERROR</span>
+									<span class="parameter-subtype-name">BadZip</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										If the target file cannot be opened.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">ERROR</span>
 									<span class="parameter-subtype-name">BadFile</span>
 								</div>
 								<div class="parameter-description">
@@ -31161,7 +31172,7 @@
 					<h2 class="function-name">
 						ZIPDIR
 						<span class="function-parameters">
-							(zipfile, directory, prefix, append, regex, compressed)
+							(zipfile, directory, prefix, append, regex, compressed, recurse, exclude)
 						</span>
 						<a href="#top" class="function-navigation">TOP</a>
 					</h2>
@@ -31207,6 +31218,16 @@
 							</h4>
 						</div>
 						<div class="parameter-content">
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">STRING</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										Path to source directory.
+									</p>
+								</div>
+							</div>
 							<div class="parameter-usage">
 								<div class="parameter-type">
 									<span class="parameter-type-name">OBJECTREF</span>
@@ -31301,7 +31322,467 @@
 								</div>
 								<div class="parameter-description">
 									<p>
-										The pattern to match each file path against for inclusion. If matched, include.
+										The pattern to match each file name against for inclusion. If matched, include.
+									</p>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="parameter-section">
+						<div class="parameter-title">
+							<h4 class="parameter-name">
+								compressed
+							</h4>
+						</div>
+						<div class="parameter-content">
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">NULL</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										Default: True.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">BOOLEAN</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										True to compress, false to not compress.
+									</p>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="parameter-section">
+						<div class="parameter-title">
+							<h4 class="parameter-name">
+								recurse
+							</h4>
+						</div>
+						<div class="parameter-content">
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">NULL</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										Default: True.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">BOOLEAN</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										True to recurse through directory listings, false to not recurse.
+									</p>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="parameter-section">
+						<div class="parameter-title">
+							<h4 class="parameter-name">
+								exclude
+							</h4>
+						</div>
+						<div class="parameter-content">
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">NULL</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										Default: False.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">BOOLEAN</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										True to treat the Regex expression as an exclusion set, false to include.
+									</p>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="parameter-section">
+						<div class="parameter-title return">
+							<h4 class="parameter-name">
+								RETURNS
+							</h4>
+						</div>
+						<div class="parameter-content">
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">NULL</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										If [zipfile] is null.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">STRING</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										The path to the created file, if [zipfile] is a STRING.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">OBJECTREF</span>
+									<span class="parameter-subtype-name">File</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										The path to the created file, if [zipfile] is an OBJECTREF:File.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">ERROR</span>
+									<span class="parameter-subtype-name">BadZip</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										If the target file cannot be opened.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">ERROR</span>
+									<span class="parameter-subtype-name">BadFile</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										If a source file cannot be opened.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">ERROR</span>
+									<span class="parameter-subtype-name">IOError</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										If a read or write error occurs.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">ERROR</span>
+									<span class="parameter-subtype-name">Security</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										If the OS is preventing the read or write.
+									</p>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="function-zipset" class="function-section">
+				<div class="function-title" section-code="zipset">
+					<h2 class="function-name">
+						ZIPSET
+						<span class="function-parameters">
+							(zipfile, filesets, append)
+						</span>
+						<a href="#top" class="function-navigation">TOP</a>
+					</h2>
+				</div>
+				<div id="function-content-zipset" class="function-content">
+					<div class="function-description">
+						<p>Compresses a series of files into an archive from either files or directories, each with different attributes. Optionally recurses directories. If the destination file exists, it is overwritten, unless [append] is true.</p>
+					</div>
+					<div class="parameter-section">
+						<div class="parameter-title">
+							<h4 class="parameter-name">
+								zipfile
+							</h4>
+						</div>
+						<div class="parameter-content">
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">STRING</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										Path to source directory (base path).
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">OBJECTREF</span>
+									<span class="parameter-subtype-name">File</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										Path to source directory (base path).
+									</p>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="parameter-section">
+						<div class="parameter-title">
+							<h4 class="parameter-name">
+								filesets
+							</h4>
+						</div>
+						<div class="parameter-content">
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">LIST</span>
+									<span class="parameter-subtype-name">[MAP:{file:STRING|OBJECTREF:File, prefix:STRING, compressed:BOOLEAN}, ... ]</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										The list of file fileset information. Compressed flags if you want to compress the data (default is true), prefix adds an optional prefix.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">LIST</span>
+									<span class="parameter-subtype-name">[MAP:{dir:STRING|OBJECTREF:File, prefix:STRING, recurse:BOOLEAN, compressed:BOOLEAN, regex:STRING, exclude:BOOLEAN}, ... ]</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										The list of directory fileset information. Prefix adds an optional prefix, recurse flags if you want to recurse directories (default is true), compressed flags if you want to compress the data (default is true), regex filters what to collect (by file name), exclude for excluding the Regex set (default is false).
+									</p>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="parameter-section">
+						<div class="parameter-title">
+							<h4 class="parameter-name">
+								append
+							</h4>
+						</div>
+						<div class="parameter-content">
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">NULL</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										Default: False.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">BOOLEAN</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										True to append to an existing Zip file, false to overwrite.
+									</p>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="parameter-section">
+						<div class="parameter-title return">
+							<h4 class="parameter-name">
+								RETURNS
+							</h4>
+						</div>
+						<div class="parameter-content">
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">NULL</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										If [zipfile] is null.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">STRING</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										The path to the created file, if [zipfile] is a STRING.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">OBJECTREF</span>
+									<span class="parameter-subtype-name">File</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										The path to the created file, if [zipfile] is an OBJECTREF:File.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">ERROR</span>
+									<span class="parameter-subtype-name">NoFile</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										If no source file or directory was provided.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">ERROR</span>
+									<span class="parameter-subtype-name">BadZip</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										If the target file cannot be opened.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">ERROR</span>
+									<span class="parameter-subtype-name">BadFile</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										If a source file cannot be opened.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">ERROR</span>
+									<span class="parameter-subtype-name">BadPattern</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										If a bad RegEx pattern was provided.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">ERROR</span>
+									<span class="parameter-subtype-name">IOError</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										If a read or write error occurs.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">ERROR</span>
+									<span class="parameter-subtype-name">Security</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										If the OS is preventing the read or write.
+									</p>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="function-zipzips" class="function-section">
+				<div class="function-title" section-code="zipzips">
+					<h2 class="function-name">
+						ZIPZIPS
+						<span class="function-parameters">
+							(zipfile, sourcezipfiles, compressed)
+						</span>
+						<a href="#top" class="function-navigation">TOP</a>
+					</h2>
+				</div>
+				<div id="function-content-zipzips" class="function-content">
+					<div class="function-description">
+						<p>Compresses a series of files into an archive from other zip files. If the destination file exists, it is overwritten.</p>
+					</div>
+					<div class="parameter-section">
+						<div class="parameter-title">
+							<h4 class="parameter-name">
+								zipfile
+							</h4>
+						</div>
+						<div class="parameter-content">
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">STRING</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										Path to source directory (base path).
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">OBJECTREF</span>
+									<span class="parameter-subtype-name">File</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										Path to source directory (base path).
+									</p>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="parameter-section">
+						<div class="parameter-title">
+							<h4 class="parameter-name">
+								sourcezipfiles
+							</h4>
+						</div>
+						<div class="parameter-content">
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">LIST</span>
+									<span class="parameter-subtype-name">[STRING, ... ]</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										The list of source zip files.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">LIST</span>
+									<span class="parameter-subtype-name">[OBJECTREF:File, ... ]</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										The list of source zip files.
 									</p>
 								</div>
 							</div>
@@ -31371,6 +31852,17 @@
 								<div class="parameter-description">
 									<p>
 										The path to the created file, if [zipfile] is an OBJECTREF:File.
+									</p>
+								</div>
+							</div>
+							<div class="parameter-usage">
+								<div class="parameter-type">
+									<span class="parameter-type-name">ERROR</span>
+									<span class="parameter-subtype-name">NoFile</span>
+								</div>
+								<div class="parameter-description">
+									<p>
+										If no source file or directory was provided.
 									</p>
 								</div>
 							</div>
@@ -32635,7 +33127,7 @@
 							<div class="parameter-usage">
 								<div class="parameter-type">
 									<span class="parameter-type-name">MAP</span>
-									<span class="parameter-subtype-name">{stdout:OBJECTREF(OutputStream), stderr:OBJECTREF(OutputStream), sourcePath:OBJECTREF(File), outputPath:OBJECTREF(File), recursive:BOOLEAN, paletteSourcePath:OBJECTREF(File), modeType:STRING (one of 'palettes', 'colormaps', 'graphics', 'flats'), metaInfoFilename:STRING, verbose:BOOLEAN}</span>
+									<span class="parameter-subtype-name">{stdout:OBJECTREF(OutputStream), stderr:OBJECTREF(OutputStream), sourcePath:OBJECTREF(File), outputPath:OBJECTREF(File), recursive:BOOLEAN, paletteSourcePath:OBJECTREF(File), modeType:STRING (one of 'palettes', 'colormaps', 'graphics', 'flats'), metaInfoFilename:STRING, exportInfo:BOOLEAN, verbose:BOOLEAN}</span>
 								</div>
 								<div class="parameter-description">
 									<p>

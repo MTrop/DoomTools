@@ -49,7 +49,7 @@
 		</div>
     <!-- ^^^ HEADER ^^^ -->
         <pre id="readme" class="text-documentation">
-DImgConv v1.7.2 by Matt Tropiano (using DoomStruct v2.23.0)
+DImgConv v1.8.0 by Matt Tropiano (using DoomStruct v2.23.0)
 Usage: dimgconv [--help | -h | --version]
                 --gui
                 --offsetter
@@ -97,6 +97,10 @@ Usage: dimgconv [--help | -h | --version]
     --infofile [name]   Sets the name of the metainfo file found in each
     -i [name]           directory that specifies the mode for specific
                         files. Default is &quot;dimgconv.txt&quot;
+
+    --export-info       Instead of convert, export the offsets of all files
+    -x                  in the source to an info file in that directory with
+                        each file&#39;s offsets.
 
     --verbose           Prints verbose output.
     -v
@@ -167,6 +171,11 @@ Graphics with specific offsets:
 			<h3 id="changelog" class="main-title-name w3-center">CHANGELOG</h3>
 		</div>
 		<pre class="text-changelog">
+### Changed for 1.8.0
+
+* &#x60;Added&#x60; Offsets export command-line option (Enh. #161).
+
+
 ### Changed for 1.7.2
 
 * &#x60;Fixed&#x60; DImgConv will now skip known OS folder files like &#x60;Desktop.ini&#x60;&#x2F;&#x60;thumbs.db&#x60; (Issue #186).
