@@ -7,6 +7,8 @@ This log is for tracking changes that may not be pertinent to the individual too
 Changes
 -------
 
+- **2026-12-23** Updated DoomStruct to `2.24.0`. [Changes here.](https://github.com/MTrop/DoomStruct/releases/tag/2.24.0-RELEASE)
+
 - **2026-12-23** Made Desktop Pane in the main window scrollable/pannable.
 - **2026-12-22** Clustered together out and err stream outputs in process modals (Issue #169).
 
