@@ -1,6 +1,11 @@
 DoomMake
 --------
 
+### Changed for 0.41.1
+
+* `Fixed` PK3/PKE projects not building properly. (Issue #212)
+
+
 ### Changed for 0.41.0
 
 * `Fixed` Zipping functions didn't obey the "compressed" flag.

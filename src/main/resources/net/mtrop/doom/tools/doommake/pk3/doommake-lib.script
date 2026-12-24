@@ -275,6 +275,19 @@ function setBuilt(target) {
 /* ------------------------------------------------------------------------ */
 
 /****************************************************************************
+ * Sanitizes a ZipSet directory.
+ *
+ * input: the input path.
+ * RETURNS: the sanitized output.
+ ****************************************************************************/
+function sanitizeSourcePath(input) {
+	if (!input->strstartswith("/")) {
+		return "/" + input;
+	}
+	return input;
+}
+
+/****************************************************************************
  * Builds a ZipSet schema from a text file.
  *
  * srcFile: the file origin.
@@ -297,7 +310,7 @@ function createZipSet(srcFile) {
 
 			// tokenize line by words or quote-wrapped tokens
 			tokens = [];
-			matches = regexfindall(`(".*?")|('.*?')|(\w+:?)`, line);
+			matches = regexfindall(`(".*?")|('.*?')|([:\/\w]+)`, line);
 			each (n, grp : matches) {
 				if (grp.group->strstartswith("'") || grp.group->strstartswith(`"`)) {
 					grp.group = substr(grp.group, 1, -1);
@@ -311,13 +324,13 @@ function createZipSet(srcFile) {
 			srcdir = getSourceDirectory();
 			if (tokens[0] === "file:") {
 				out->listadd({
-					file: srcdir + "/" + tokens[1],
+					file: srcdir + sanitizeSourcePath(tokens[1]),
 					prefix: tokens[2]
 				});
 			}
 			else if (tokens[0] === "dir:") {
 				dir = {
-					dir: srcdir + "/" + tokens[1],
+					dir: srcdir + sanitizeSourcePath(tokens[1]),
 					prefix: tokens[2],
 					regex: tokens[3],
 					exclude: tokens[4],

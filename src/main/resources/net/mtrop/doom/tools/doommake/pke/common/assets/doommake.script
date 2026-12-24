@@ -12,7 +12,7 @@ function doAssets() {
 		return err;
 	}
 	
-	srchash = global::srchash ?? getBuiltHash(getSourceDirectory()+"/", outFile);
+	srchash = global::srchash ?? getBuiltHash(getSourceDirectory()+"/", outFile, [], false);
 	if (srchash !== null) {
 		global::srchash = srchash;
 	}

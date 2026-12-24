@@ -1505,26 +1505,35 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 		try {
 			ZipSetEntry out = new ZipSetEntry();
 			
-			if (zipset.mapGet("file", entry))
+			if (zipset.mapGet("file", entry) && !entry.isNull())
 				out.fileOrDir = getFile(entry);
-			else if (zipset.mapGet("dir", entry))
+			else if (zipset.mapGet("dir", entry) && !entry.isNull())
 				out.fileOrDir = getFile(entry);
 			
-			if (zipset.mapGet("recurse", entry))
+			if (zipset.mapGet("recurse", entry) && !entry.isNull())
 				out.recurse = entry.asBoolean();
 
-			if (zipset.mapGet("regex", entry))
+			if (zipset.mapGet("regex", entry) && !entry.isNull())
 				out.regex = PatternUtils.get(entry.asString());
 
-			if (zipset.mapGet("exclude", entry))
+			if (zipset.mapGet("exclude", entry) && !entry.isNull())
 				out.exclude = entry.asBoolean();
 
-			if (zipset.mapGet("prefix", entry))
+			if (zipset.mapGet("prefix", entry) && !entry.isNull())
 				out.prefix = entry.asString();
 
-			if (zipset.mapGet("compressed", entry))
+			if (zipset.mapGet("compressed", entry) && !entry.isNull())
 				out.compressed = entry.asBoolean();
 
+			if (out.recurse == null)
+				out.recurse = true;
+			if (out.exclude == null)
+				out.exclude = false;
+			if (out.prefix == null)
+				out.prefix = "";
+			if (out.compressed == null)
+				out.compressed = true;
+			
 			return out;
 		} finally {
 			entry.setNull();
@@ -1936,12 +1945,12 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 
 	private static class ZipSetEntry
 	{
-		public boolean compressed = true;
-		public boolean recurse = true;
+		public Boolean compressed = null;
+		public Boolean recurse = null;
 		public File fileOrDir = null;
-		public boolean exclude = false;
+		public Boolean exclude = null;
 		public Pattern regex = null;
-		public String prefix = "";
+		public String prefix = null;
 	}
 	
 	// Threadlocal "stack" values.
