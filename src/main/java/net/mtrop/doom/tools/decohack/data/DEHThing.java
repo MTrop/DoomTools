@@ -92,6 +92,9 @@ public class DEHThing extends DEHObject<DEHThing> implements DEHThingTarget<DEHT
 	
 	private int pickupSoundPosition;
 	
+	private String obituary;
+	private String obituaryMelee;
+	
 	/**
 	 * Creates a new blank thing.
 	 */
@@ -177,6 +180,9 @@ public class DEHThing extends DEHObject<DEHThing> implements DEHThingTarget<DEHT
 		setTranslation(source.translation);
 		setSelfDamageFactor(source.selfDamageFactor);
 
+		setObituary(source.obituary);
+		setObituaryMelee(source.obituaryMelee);
+		
 		return this;
 	}
 	
@@ -216,6 +222,9 @@ public class DEHThing extends DEHObject<DEHThing> implements DEHThingTarget<DEHT
 		setPickupMessageMnemonic(DEFAULT_PICKUP_MESSAGE);
 		setTranslation(DEFAULT_TRANSLATION);
 		setSelfDamageFactor(DEFAULT_SELF_DAMAGE_FACTOR);
+		
+		setObituary(null);
+		setObituaryMelee(null);
 		
 		clearCustomPropertyValues();
 		return this;
@@ -876,6 +885,20 @@ public class DEHThing extends DEHObject<DEHThing> implements DEHThingTarget<DEHT
 		return this;
 	}
 
+	@Override
+	public DEHThing setObituary(String message)
+	{
+		this.obituary = message;
+		return this;
+	}
+
+	@Override
+	public DEHThing setObituaryMelee(String message)
+	{
+		this.obituaryMelee = message;
+		return this;
+	}
+
 	public int getMinRespawnTics() 
 	{
 		return minRespawnTics;
@@ -931,6 +954,16 @@ public class DEHThing extends DEHObject<DEHThing> implements DEHThingTarget<DEHT
 		return selfDamageFactor;
 	}
 
+	public String getObituary() 
+	{
+		return obituary;
+	}
+	
+	public String getObituaryMelee()
+	{
+		return obituaryMelee;
+	}
+	
 	@Override
 	public boolean equals(Object obj) 
 	{
@@ -989,14 +1022,16 @@ public class DEHThing extends DEHObject<DEHThing> implements DEHThingTarget<DEHT
 			&& ObjectUtils.areEqual(translation, obj.translation)
 			&& pickupSoundPosition == obj.pickupSoundPosition
 			&& selfDamageFactor == obj.selfDamageFactor
+			&& obituary == obj.obituary
+			&& obituaryMelee == obj.obituaryMelee
 		;
 	}	
 	
 	@Override
-	public void writeObject(Writer writer, DEHThing thing, DEHOptions options, DEHFeatureLevel level) throws IOException
+	public void writeObject(Writer writer, DEHThing originalThing, DEHOptions options, DEHFeatureLevel level) throws IOException
 	{
 		boolean isProjectile = flags.containsFlag(DEHThingFlag.MISSILE) || flags.containsFlag(DEHThingMBFFlag.BOUNCES);
-		boolean thingIsProjectile = thing.flags.containsFlag(DEHThingFlag.MISSILE) || thing.flags.containsFlag(DEHThingMBFFlag.BOUNCES);
+		boolean thingIsProjectile = originalThing.flags.containsFlag(DEHThingFlag.MISSILE) || originalThing.flags.containsFlag(DEHThingMBFFlag.BOUNCES);
 
 		int speedVal;
 		if (fixedSpeed != null)
@@ -1005,11 +1040,11 @@ public class DEHThing extends DEHObject<DEHThing> implements DEHThingTarget<DEHT
 			speedVal = isProjectile ? speed << 16 : speed;
 		
 		
-		int thingSpeedVal = thingIsProjectile ? thing.speed << 16 : thing.speed;
+		int thingSpeedVal = thingIsProjectile ? originalThing.speed << 16 : originalThing.speed;
 		int fastSpeedVal = isProjectile && fastSpeed != DEFAULT_FASTSPEED ? fastSpeed << 16 : fastSpeed;
-		int thingFastSpeedVal = thingIsProjectile && thing.fastSpeed != DEFAULT_FASTSPEED ? thing.fastSpeed << 16 : thing.fastSpeed;
+		int thingFastSpeedVal = thingIsProjectile && originalThing.fastSpeed != DEFAULT_FASTSPEED ? originalThing.fastSpeed << 16 : originalThing.fastSpeed;
 
-		if (forceOutput || editorNumber != thing.editorNumber)
+		if (forceOutput || editorNumber != originalThing.editorNumber)
 			writer.append("ID # = ").append(String.valueOf(editorNumber)).append("\r\n");
 		
 		// Editor keys
@@ -1044,105 +1079,105 @@ public class DEHThing extends DEHObject<DEHThing> implements DEHThingTarget<DEHT
 				writer.append(getEditorKey("editorsprite")).append("\r\n");
 		}
 		
-		if (forceOutput || health != thing.health)
+		if (forceOutput || health != originalThing.health)
 			writer.append("Hit points = ").append(String.valueOf(health)).append("\r\n");
 		if (forceOutput || speedVal != thingSpeedVal)
 			writer.append("Speed = ").append(String.valueOf(speedVal)).append("\r\n");
-		if (forceOutput || radius != thing.radius)
+		if (forceOutput || radius != originalThing.radius)
 			writer.append("Width = ").append(String.valueOf(radius << 16)).append("\r\n");
-		if (forceOutput || height != thing.height)
+		if (forceOutput || height != originalThing.height)
 			writer.append("Height = ").append(String.valueOf(height << 16)).append("\r\n");
-		if (forceOutput || damage != thing.damage)
+		if (forceOutput || damage != originalThing.damage)
 			writer.append("Missile damage = ").append(String.valueOf(damage)).append("\r\n");
-		if (forceOutput || reactionTime != thing.reactionTime)
+		if (forceOutput || reactionTime != originalThing.reactionTime)
 			writer.append("Reaction time = ").append(String.valueOf(reactionTime)).append("\r\n");
-		if (forceOutput || painChance != thing.painChance)
+		if (forceOutput || painChance != originalThing.painChance)
 			writer.append("Pain chance = ").append(String.valueOf(painChance)).append("\r\n");
-		if (forceOutput || !flags.equals(thing.flags))
+		if (forceOutput || !flags.equals(originalThing.flags))
 			writer.append("Bits = ").append(flags.getOutput(options.outputFlagMnemonics)).append("\r\n");
-		if (forceOutput || mass != thing.mass)
+		if (forceOutput || mass != originalThing.mass)
 			writer.append("Mass = ").append(String.valueOf(mass)).append("\r\n");
 
-		if (forceOutput || getSpawnFrameIndex() != thing.getSpawnFrameIndex())
+		if (forceOutput || getSpawnFrameIndex() != originalThing.getSpawnFrameIndex())
 			writer.append("Initial frame = ").append(String.valueOf(getSpawnFrameIndex())).append("\r\n");
-		if (forceOutput || getWalkFrameIndex() != thing.getWalkFrameIndex())
+		if (forceOutput || getWalkFrameIndex() != originalThing.getWalkFrameIndex())
 			writer.append("First moving frame = ").append(String.valueOf(getWalkFrameIndex())).append("\r\n");
-		if (forceOutput || getPainFrameIndex() != thing.getPainFrameIndex())
+		if (forceOutput || getPainFrameIndex() != originalThing.getPainFrameIndex())
 			writer.append("Injury frame = ").append(String.valueOf(getPainFrameIndex())).append("\r\n");
-		if (forceOutput || getMeleeFrameIndex() != thing.getMeleeFrameIndex())
+		if (forceOutput || getMeleeFrameIndex() != originalThing.getMeleeFrameIndex())
 			writer.append("Close attack frame = ").append(String.valueOf(getMeleeFrameIndex())).append("\r\n");
-		if (forceOutput || getMissileFrameIndex() != thing.getMissileFrameIndex())
+		if (forceOutput || getMissileFrameIndex() != originalThing.getMissileFrameIndex())
 			writer.append("Far attack frame = ").append(String.valueOf(getMissileFrameIndex())).append("\r\n");
-		if (forceOutput || getDeathFrameIndex() != thing.getDeathFrameIndex())
+		if (forceOutput || getDeathFrameIndex() != originalThing.getDeathFrameIndex())
 			writer.append("Death frame = ").append(String.valueOf(getDeathFrameIndex())).append("\r\n");
-		if (forceOutput || getExtremeDeathFrameIndex() != thing.getExtremeDeathFrameIndex())
+		if (forceOutput || getExtremeDeathFrameIndex() != originalThing.getExtremeDeathFrameIndex())
 			writer.append("Exploding frame = ").append(String.valueOf(getExtremeDeathFrameIndex())).append("\r\n");
-		if (forceOutput || getRaiseFrameIndex() != thing.getRaiseFrameIndex())
+		if (forceOutput || getRaiseFrameIndex() != originalThing.getRaiseFrameIndex())
 			writer.append("Respawn frame = ").append(String.valueOf(getRaiseFrameIndex())).append("\r\n");
 
-		if (forceOutput || seeSoundPosition != thing.seeSoundPosition)
+		if (forceOutput || seeSoundPosition != originalThing.seeSoundPosition)
 			writer.append("Alert sound = ").append(String.valueOf(seeSoundPosition)).append("\r\n");
-		if (forceOutput || activeSoundPosition != thing.activeSoundPosition)
+		if (forceOutput || activeSoundPosition != originalThing.activeSoundPosition)
 			writer.append("Action sound = ").append(String.valueOf(activeSoundPosition)).append("\r\n");
-		if (forceOutput || attackSoundPosition != thing.attackSoundPosition)
+		if (forceOutput || attackSoundPosition != originalThing.attackSoundPosition)
 			writer.append("Attack sound = ").append(String.valueOf(attackSoundPosition)).append("\r\n");
-		if (forceOutput || painSoundPosition != thing.painSoundPosition)
+		if (forceOutput || painSoundPosition != originalThing.painSoundPosition)
 			writer.append("Pain sound = ").append(String.valueOf(painSoundPosition)).append("\r\n");
-		if (forceOutput || deathSoundPosition != thing.deathSoundPosition)
+		if (forceOutput || deathSoundPosition != originalThing.deathSoundPosition)
 			writer.append("Death sound = ").append(String.valueOf(deathSoundPosition)).append("\r\n");
 
 		// Extended features
 		if (level.supports(DEHFeatureLevel.EXTENDED))
 		{
-			if (forceOutput || droppedItem != thing.droppedItem)
+			if (forceOutput || droppedItem != originalThing.droppedItem)
 				writer.append("Dropped item = ").append(String.valueOf(droppedItem)).append("\r\n");
 		}
 
 		// MBF21 features
 		if (level.supports(DEHFeatureLevel.MBF21))
 		{
-			if (forceOutput || !mbf21Flags.equals(thing.mbf21Flags))
+			if (forceOutput || !mbf21Flags.equals(originalThing.mbf21Flags))
 				writer.append("MBF21 Bits = ").append(mbf21Flags.getOutput(options.outputFlagMnemonics)).append("\r\n");
-			if (forceOutput || infightingGroup != thing.infightingGroup)
+			if (forceOutput || infightingGroup != originalThing.infightingGroup)
 				writer.append("Infighting group = ").append(String.valueOf(infightingGroup)).append("\r\n");
-			if (forceOutput || projectileGroup != thing.projectileGroup)
+			if (forceOutput || projectileGroup != originalThing.projectileGroup)
 				writer.append("Projectile group = ").append(String.valueOf(projectileGroup)).append("\r\n");
-			if (forceOutput || splashGroup != thing.splashGroup)
+			if (forceOutput || splashGroup != originalThing.splashGroup)
 				writer.append("Splash group = ").append(String.valueOf(splashGroup)).append("\r\n");
 			if (forceOutput || fastSpeedVal != thingFastSpeedVal)
 				writer.append("Fast speed = ").append(String.valueOf(fastSpeedVal)).append("\r\n");
-			if (forceOutput || meleeRange != thing.meleeRange)
+			if (forceOutput || meleeRange != originalThing.meleeRange)
 				writer.append("Melee range = ").append(String.valueOf(meleeRange << 16)).append("\r\n");
-			if (forceOutput || ripSoundPosition != thing.ripSoundPosition)
+			if (forceOutput || ripSoundPosition != originalThing.ripSoundPosition)
 				writer.append("Rip sound = ").append(String.valueOf(ripSoundPosition)).append("\r\n");
 		}
 		
 		// ID24 features
 		if (level.supports(DEHFeatureLevel.ID24))
 		{
-			if (forceOutput || !id24Flags.equals(thing.id24Flags))
+			if (forceOutput || !id24Flags.equals(originalThing.id24Flags))
 				writer.append("ID24 Bits = ").append(id24Flags.getOutput(options.outputFlagMnemonics)).append("\r\n");
-			if (forceOutput || minRespawnTics != thing.minRespawnTics)
+			if (forceOutput || minRespawnTics != originalThing.minRespawnTics)
 				writer.append("Min respawn tics = ").append(String.valueOf(minRespawnTics)).append("\r\n");
-			if (forceOutput || respawnDice != thing.respawnDice)
+			if (forceOutput || respawnDice != originalThing.respawnDice)
 				writer.append("Respawn dice = ").append(String.valueOf(respawnDice)).append("\r\n");
-			if (forceOutput || pickupAmmoType != thing.pickupAmmoType)
+			if (forceOutput || pickupAmmoType != originalThing.pickupAmmoType)
 				writer.append("Pickup ammo type = ").append(String.valueOf(pickupAmmoType)).append("\r\n");
-			if (forceOutput || pickupAmmoCategory != thing.pickupAmmoCategory)
+			if (forceOutput || pickupAmmoCategory != originalThing.pickupAmmoCategory)
 				writer.append("Pickup ammo category = ").append(String.valueOf(pickupAmmoCategory)).append("\r\n");
-			if (forceOutput || pickupWeaponType != thing.pickupWeaponType)
+			if (forceOutput || pickupWeaponType != originalThing.pickupWeaponType)
 				writer.append("Pickup weapon type = ").append(String.valueOf(pickupWeaponType)).append("\r\n");
-			if (forceOutput || pickupItemType != thing.pickupItemType)
+			if (forceOutput || pickupItemType != originalThing.pickupItemType)
 				writer.append("Pickup item type = ").append(String.valueOf(pickupItemType)).append("\r\n");
-			if (forceOutput || pickupBonusCount != thing.pickupBonusCount)
+			if (forceOutput || pickupBonusCount != originalThing.pickupBonusCount)
 				writer.append("Pickup bonus count = ").append(String.valueOf(pickupBonusCount)).append("\r\n");
-			if (forceOutput || !ObjectUtils.areEqual(pickupMessage, thing.pickupMessage))
+			if (forceOutput || !ObjectUtils.areEqual(pickupMessage, originalThing.pickupMessage))
 				writer.append("Pickup message = ").append(pickupMessage != null ? pickupMessage : "").append("\r\n");
-			if (forceOutput || !ObjectUtils.areEqual(translation, thing.translation))
+			if (forceOutput || !ObjectUtils.areEqual(translation, originalThing.translation))
 				writer.append("Translation = ").append(translation != null ? translation : "").append("\r\n");
-			if (forceOutput || pickupSoundPosition != thing.pickupSoundPosition)
+			if (forceOutput || pickupSoundPosition != originalThing.pickupSoundPosition)
 				writer.append("Pickup sound = ").append(String.valueOf(pickupSoundPosition)).append("\r\n");
-			if (forceOutput || selfDamageFactor != thing.selfDamageFactor)
+			if (forceOutput || selfDamageFactor != originalThing.selfDamageFactor)
 				writer.append("Self damage factor = ").append(String.valueOf(selfDamageFactor)).append("\r\n");
 		}
 		

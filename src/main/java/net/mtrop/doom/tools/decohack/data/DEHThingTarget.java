@@ -204,4 +204,7 @@ public interface DEHThingTarget<SELF extends DEHThingTarget<SELF>> extends DEHAc
 	
 	SELF setSelfDamageFactor(int selfDamageFactor);
 	
+	SELF setObituary(String message);
+
+	SELF setObituaryMelee(String message);
 }

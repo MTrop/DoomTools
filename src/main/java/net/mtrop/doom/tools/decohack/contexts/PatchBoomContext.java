@@ -125,6 +125,12 @@ public class PatchBoomContext extends AbstractPatchContext<DEHPatchBoom> impleme
 		return pars.get(episodeMap);
 	}
 
+	@Override
+	public String getObituaryMnemonicForThing(int index, boolean melee)
+	{
+		return getSourcePatch().getObituaryMnemonicForThing(index, melee);
+	}
+
 	/**
 	 * Gets par time seconds.
 	 * @param map the map number.
@@ -232,12 +238,6 @@ public class PatchBoomContext extends AbstractPatchContext<DEHPatchBoom> impleme
 		}
 		if (parsHeader)
 			writer.append(CRLF).flush();
-	}
-
-	@Override
-	public String getObituaryMnemonicForThing(int index, boolean melee)
-	{
-		return getSourcePatch().getObituaryMnemonicForThing(index, melee);
 	}
 	
 }

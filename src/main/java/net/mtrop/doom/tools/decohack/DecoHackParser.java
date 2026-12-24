@@ -236,6 +236,8 @@ public final class DecoHackParser extends Lexer.Parser
 		String PICKUPMESSAGE = "pickupMessage";
 		String TRANSLATION = "translation";
 		String PICKUPSOUND = "pickupSound";
+		String OBITUARY = "obituary";
+		String HITOBITUARY = "hitobituary";
 
 		String OFFSET = "offset";
 		String STATE_BRIGHT = "bright";
@@ -2475,6 +2477,10 @@ public final class DecoHackParser extends Lexer.Parser
 			}
 			
 			schema.applyTo(thing);
+			
+			// special case: apply obituary strings
+			applyThingObituaries(id);
+			
 			context.setFreeThing(id, false);
 		}
 
@@ -2530,6 +2536,10 @@ public final class DecoHackParser extends Lexer.Parser
 			}
 			
 			schema.applyTo(thing);
+			
+			// special case: apply obituary strings
+			applyThingObituaries(id);
+
 			context.setFreeThing(id, false);
 		}
 		
@@ -2623,7 +2633,19 @@ public final class DecoHackParser extends Lexer.Parser
 		}
 		
 		context.setFreeThing(slot, false);
-		return parseThingBodyBlock(context, thing);
+		
+		if (!parseThingBodyBlock(context, thing))
+			return false;
+		
+		// special case: apply obituary strings
+		applyThingObituaries(slot);
+
+		return true;
+	}
+
+	private void applyThingObituaries(int slot)
+	{
+		// TODO: Finish this.
 	}
 
 	// Parses a thing body.
@@ -2914,6 +2936,11 @@ public final class DecoHackParser extends Lexer.Parser
 				if (pr == PropertyResult.ERROR)
 					return false;
 			}
+			else if (context.supports(DEHFeatureLevel.BOOM) && (pr = parseThingBodyBoomProperties(context, thing)) != PropertyResult.BYPASSED)
+			{
+				if (pr == PropertyResult.ERROR)
+					return false;
+			}
 			else if (context.supports(DEHFeatureLevel.EXTENDED) && (pr = parseThingBodyExtendedProperties(context, thing)) != PropertyResult.BYPASSED)
 			{
 				if (pr == PropertyResult.ERROR)
@@ -3168,6 +3195,35 @@ public final class DecoHackParser extends Lexer.Parser
 				return PropertyResult.ERROR;
 			}
 			thing.setActiveSoundPosition(value);
+			return PropertyResult.ACCEPTED;
+		}
+		
+		return PropertyResult.BYPASSED;
+	}
+	
+	private PropertyResult parseThingBodyBoomProperties(AbstractPatchContext<?> context, DEHThingTarget<?> thing)
+	{
+		String strval;
+		if (matchIdentifierIgnoreCase(Keyword.OBITUARY))
+		{
+			if ((strval = matchString()) == null)
+			{
+				addErrorMessage("Expected thing index after \"%s\".", Keyword.DROPITEM);
+				return PropertyResult.ERROR;
+			}
+			
+			thing.setObituary(strval);
+			return PropertyResult.ACCEPTED;
+		}
+		else if (matchIdentifierIgnoreCase(Keyword.HITOBITUARY))
+		{
+			if ((strval = matchString()) == null)
+			{
+				addErrorMessage("Expected thing index after \"%s\".", Keyword.DROPITEM);
+				return PropertyResult.ERROR;
+			}
+			
+			thing.setObituaryMelee(strval);
 			return PropertyResult.ACCEPTED;
 		}
 		

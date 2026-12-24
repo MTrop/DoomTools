@@ -579,6 +579,10 @@ public class PatchBoom implements DEHPatchBoom
 			else
 				return pair.getKey();
 		}
+		else if (index < 0)
+		{
+			return null;
+		}
 		else if (index < 140)
 		{
 			if (melee)

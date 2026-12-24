@@ -98,6 +98,9 @@ public class DEHThingSchema implements DEHThingTarget<DEHThingSchema>
 	private String translation;
 	private Integer selfDamageFactor; // stored as fixed point 16.16 
 
+	private String obituary;
+	private String obituaryMelee;
+
 	/** Custom properties. */
 	private Map<DEHProperty, String> customProperties;
 	
@@ -163,6 +166,9 @@ public class DEHThingSchema implements DEHThingTarget<DEHThingSchema>
 		this.pickupMessage = null;
 		this.translation = null;
 		this.selfDamageFactor = null;
+
+		this.obituary = null;
+		this.obituaryMelee = null;
 
 		this.customProperties = new HashMap<>();
 	}
@@ -298,7 +304,12 @@ public class DEHThingSchema implements DEHThingTarget<DEHThingSchema>
 			destination.setTranslation(translation);
 		if (selfDamageFactor != null)
 			destination.setSelfDamageFactor(selfDamageFactor);
-		
+
+		if (obituary != null)
+			destination.setObituary(obituary);
+		if (obituaryMelee != null)
+			destination.setObituaryMelee(obituaryMelee);
+
 		for (Map.Entry<DEHProperty, String> property : customProperties.entrySet())
 			destination.setCustomPropertyValue(property.getKey(), property.getValue());
 
@@ -368,6 +379,9 @@ public class DEHThingSchema implements DEHThingTarget<DEHThingSchema>
 		setPickupMessageMnemonic(DEFAULT_PICKUP_MESSAGE);
 		setTranslation(DEFAULT_TRANSLATION);
 		setSelfDamageFactor(DEFAULT_SELF_DAMAGE_FACTOR);
+
+		setObituary(null);
+		setObituaryMelee(null);
 		
 		clearCustomPropertyValues();
 		return this;
@@ -917,6 +931,20 @@ public class DEHThingSchema implements DEHThingTarget<DEHThingSchema>
 	public DEHThingSchema setSelfDamageFactor(int selfDamageFactor)
 	{
 		this.selfDamageFactor = selfDamageFactor;
+		return this;
+	}
+
+	@Override
+	public DEHThingSchema setObituary(String message)
+	{
+		this.obituary = message;
+		return this;
+	}
+
+	@Override
+	public DEHThingSchema setObituaryMelee(String message)
+	{
+		this.obituaryMelee = message;
 		return this;
 	}
 
