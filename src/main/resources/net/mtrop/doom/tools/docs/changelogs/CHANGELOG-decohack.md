@@ -1,6 +1,11 @@
 DECOHack
 --------
 
+### Changed for 0.50.0
+
+- `Added` Obituary strings for Things (Enh. #211).
+
+
 ### Changed for 0.49.1
 
 * `Fixed` ID24 Boolean field outputs on Weapons were broken (Issue #210).

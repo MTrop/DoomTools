@@ -432,4 +432,24 @@ public class PatchExtended extends PatchMBF
 			return super.getBoomState(index);
 	}
 	
+	@Override
+	public String getObituaryMnemonicForThing(int index, boolean melee)
+	{
+		String out;
+		if ((out = super.getObituaryMnemonicForThing(index, melee)) != null)
+			return out;
+		
+		if (index < 251)
+		{
+			if (melee)
+				return String.format(DEH_THING_OBITUARY_STRING_MELEE, index - 1);
+			else
+				return String.format(DEH_THING_OBITUARY_STRING, index - 1);
+		}
+		else
+		{
+			return null;
+		}
+	}
+	
 }

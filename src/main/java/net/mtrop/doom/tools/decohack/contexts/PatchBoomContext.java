@@ -233,5 +233,11 @@ public class PatchBoomContext extends AbstractPatchContext<DEHPatchBoom> impleme
 		if (parsHeader)
 			writer.append(CRLF).flush();
 	}
+
+	@Override
+	public String getObituaryMnemonicForThing(int index, boolean melee)
+	{
+		return getSourcePatch().getObituaryMnemonicForThing(index, melee);
+	}
 	
 }

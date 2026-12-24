@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+import net.mtrop.doom.tools.decohack.contexts.AbstractPatchContext.ObjectPair;
 import net.mtrop.doom.tools.decohack.data.DEHActionPointer;
 import net.mtrop.doom.tools.decohack.data.DEHAmmo;
 import net.mtrop.doom.tools.decohack.data.DEHMiscellany;
@@ -288,7 +289,6 @@ public class PatchBoom implements DEHPatchBoom
 
 	private static final Map<String, Integer> MAP_SOUNDINDEX = new HashMap<String, Integer>()
 	{
-		private static final long serialVersionUID = -4513058612574767102L;
 		{
 			for (int i = 1; i < SOUNDSTRINGS.length; i++)
 				put(SOUNDSTRINGS[i], i);
@@ -297,7 +297,6 @@ public class PatchBoom implements DEHPatchBoom
 	
 	private static final Map<String, Integer> MAP_SPRITEINDEX = new HashMap<String, Integer>()
 	{
-		private static final long serialVersionUID = -91431875042148768L;
 		{
 			for (int i = 0; i < SPRITESTRINGS.length; i++)
 				put(SPRITESTRINGS[i], i);
@@ -306,7 +305,6 @@ public class PatchBoom implements DEHPatchBoom
 	
 	private static final Map<EpisodeMap, Integer> MAP_PARS = new HashMap<EpisodeMap, Integer>()
 	{
-		private static final long serialVersionUID = -7194135744791190357L;
 		{
 			put(EpisodeMap.create(1, 1), 30);
 			put(EpisodeMap.create(1, 2), 75);
@@ -378,7 +376,33 @@ public class PatchBoom implements DEHPatchBoom
 			put(EpisodeMap.create(0, 32), 30);
 		}
 	};
-		
+	
+	protected static final String DEH_THING_OBITUARY_STRING = "Obituary_Deh_Actor_%d";
+	protected static final String DEH_THING_OBITUARY_STRING_MELEE = "Obituary_Deh_Actor_%d_Melee";
+	
+	private static final Map<Integer, ObjectPair<String, String>> MAP_OBITUARIES = new HashMap<Integer, ObjectPair<String, String>>()
+	{
+		{
+			put(2  /* MT_POSSESSED */, new ObjectPair<>("OB_ZOMBIE",   null));
+			put(3  /* MT_SHOTGUY   */, new ObjectPair<>("OB_SHOTGUY",  null));
+			put(4  /* MT_VILE      */, new ObjectPair<>("OB_VILE",     null));
+			put(6  /* MT_UNDEAD    */, new ObjectPair<>("OB_UNDEAD",   "OB_UNDEADHIT"));
+			put(9  /* MT_FATSO     */, new ObjectPair<>("OB_FATSO",    null));
+			put(11 /* MT_CHAINGUY  */, new ObjectPair<>("OB_CHAINGUY", null));
+			put(19 /* MT_SKULL     */, new ObjectPair<>("OB_SKULL",    null));
+			put(12 /* MT_TROOP     */, new ObjectPair<>("OB_IMP",      "OB_IMPHIT"));
+			put(15 /* MT_HEAD      */, new ObjectPair<>("OB_CACO",     "OB_CACOHIT"));
+			put(13 /* MT_SERGEANT  */, new ObjectPair<>(null,          "OB_DEMONHIT"));
+			put(14 /* MT_SHADOWS   */, new ObjectPair<>(null,          "OB_SPECTREHIT"));
+			put(16 /* MT_BRUISER   */, new ObjectPair<>("OB_BARON",    "OB_BARONHIT"));
+			put(18 /* MT_KNIGHT    */, new ObjectPair<>("OB_KNIGHT",   "OB_KNIGHTHIT"));
+			put(20 /* MT_SPIDER    */, new ObjectPair<>("OB_SPIDER",   null));
+			put(21 /* MT_BABY      */, new ObjectPair<>("OB_BABY",     null));
+			put(22 /* MT_CYBORG    */, new ObjectPair<>("OB_CYBORG",   null));
+			put(24 /* MT_WOLFSS    */, new ObjectPair<>("OB_WOLFSS",   null));
+		}
+	};
+	
 	private static final Pattern STRING_MNEMONIC = Pattern.compile("[A-Za-z0-9_]+");
 	
 	public static class State
@@ -542,6 +566,30 @@ public class PatchBoom implements DEHPatchBoom
 	public Integer getParSeconds(EpisodeMap episodeMap) 
 	{
 		return MAP_PARS.get(episodeMap);
+	}
+
+	@Override
+	public String getObituaryMnemonicForThing(int index, boolean melee)
+	{
+		ObjectPair<String, String> pair = MAP_OBITUARIES.get(index);
+		if (pair != null)
+		{
+			if (melee)
+				return pair.getValue();
+			else
+				return pair.getKey();
+		}
+		else if (index < 140)
+		{
+			if (melee)
+				return String.format(DEH_THING_OBITUARY_STRING_MELEE, index - 1);
+			else
+				return String.format(DEH_THING_OBITUARY_STRING, index - 1);
+		}
+		else
+		{
+			return null;
+		}
 	}
 
 }

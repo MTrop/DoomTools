@@ -117,4 +117,12 @@ public interface DEHPatchBoom extends DEHPatch
 	 */
 	Integer getParSeconds(EpisodeMap episodeMap);
 
+	/**
+	 * Gets an obituary mnemonic for a specific thing index.
+	 * @param index the thing index.
+	 * @param melee if true, get the melee version.
+	 * @return the corresponding mnemonic, or null for no mnemonic.  
+	 */
+	String getObituaryMnemonicForThing(int index, boolean melee);
+
 }

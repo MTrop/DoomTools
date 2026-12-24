@@ -129,4 +129,24 @@ public class PatchMBF extends PatchBoom
 		return getStateCount();
 	}
 
+	@Override
+	public String getObituaryMnemonicForThing(int index, boolean melee)
+	{
+		String out;
+		if ((out = super.getObituaryMnemonicForThing(index, melee)) != null)
+			return out;
+		
+		if (index < 145)
+		{
+			if (melee)
+				return String.format(DEH_THING_OBITUARY_STRING_MELEE, index - 1);
+			else
+				return String.format(DEH_THING_OBITUARY_STRING, index - 1);
+		}
+		else
+		{
+			return null;
+		}
+	}
+	
 }
