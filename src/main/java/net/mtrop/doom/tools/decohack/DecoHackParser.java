@@ -2479,7 +2479,7 @@ public final class DecoHackParser extends Lexer.Parser
 			schema.applyTo(thing);
 			
 			// special case: apply obituary strings
-			applyThingObituaries(id);
+			applyThingObituaries(context, id);
 			
 			context.setFreeThing(id, false);
 		}
@@ -2538,7 +2538,7 @@ public final class DecoHackParser extends Lexer.Parser
 			schema.applyTo(thing);
 			
 			// special case: apply obituary strings
-			applyThingObituaries(id);
+			applyThingObituaries(context, id);
 
 			context.setFreeThing(id, false);
 		}
@@ -2638,14 +2638,9 @@ public final class DecoHackParser extends Lexer.Parser
 			return false;
 		
 		// special case: apply obituary strings
-		applyThingObituaries(slot);
+		applyThingObituaries(context, slot);
 
 		return true;
-	}
-
-	private void applyThingObituaries(int slot)
-	{
-		// TODO: Finish this.
 	}
 
 	// Parses a thing body.
@@ -3613,6 +3608,31 @@ public final class DecoHackParser extends Lexer.Parser
 		return true;
 	}
 	
+	// Applies a thing's obituaries to strings.
+	private void applyThingObituaries(AbstractPatchContext<?> context, int slot)
+	{
+		if (!context.supports(DEHFeatureLevel.BOOM))
+			return;
+		
+		PatchBoomContext bcxt = (PatchBoomContext)context;
+		DEHThing thing = context.getThing(slot);
+		
+		if (thing.getObituary() != null || thing.getObituaryMelee() != null)
+		{
+			String obitKey = bcxt.getObituaryMnemonicForThing(slot, false);
+			String obitKeyMelee = bcxt.getObituaryMnemonicForThing(slot, true);
+			if (obitKey == null)
+				addWarningMessage("obituary", "Could not generate corresponding obituary string for Thing %d (%s).", slot, thing.getName());
+			else
+				bcxt.setString(obitKey, thing.getObituary());
+
+			if (obitKeyMelee == null)
+				addWarningMessage("obituary", "Could not generate corresponding melee obituary string for Thing %d (%s).", slot, thing.getName());
+			else
+				bcxt.setString(obitKeyMelee, thing.getObituaryMelee());
+		}		
+	}
+
 	// Parses a weapon alias line.
 	private boolean parseWeaponAliasLine(AbstractPatchContext<?> context)
 	{
