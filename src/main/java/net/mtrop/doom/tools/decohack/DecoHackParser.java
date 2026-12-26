@@ -3623,12 +3623,12 @@ public final class DecoHackParser extends Lexer.Parser
 			String obitKeyMelee = bcxt.getObituaryMnemonicForThing(slot, true);
 			if (obitKey == null)
 				addWarningMessage("obituary", "Could not generate corresponding obituary string for Thing %d (%s).", slot, thing.getName());
-			else
+			else if (thing.getObituary() != null)
 				bcxt.setString(obitKey, thing.getObituary());
 
 			if (obitKeyMelee == null)
 				addWarningMessage("obituary", "Could not generate corresponding melee obituary string for Thing %d (%s).", slot, thing.getName());
-			else
+			else if (thing.getObituaryMelee() != null)
 				bcxt.setString(obitKeyMelee, thing.getObituaryMelee());
 		}		
 	}
