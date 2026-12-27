@@ -1,3 +1,8 @@
+/*******************************************************************************
+ * Copyright (c) 2026 Matt Tropiano
+ * This program and the accompanying materials are made available under 
+ * the terms of the MIT License, which accompanies this distribution.
+ ******************************************************************************/
 package net.mtrop.doom.tools.ztexport;
 
 import java.io.IOException;
@@ -33,6 +38,20 @@ public class Textures implements TextObject
 		this.entryList = new ArrayList<>(16);
 		this.hiResMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 		this.defineMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+	}
+	
+	/**
+	 * Merges a Textures object into this one.
+	 * @param textures the Textures object to merge.
+	 */
+	public void mergeFrom(Textures textures)
+	{
+		for (Entry e : textures.entryList)
+			addEntryCopy(e);
+		for (Map.Entry<String, String> s : hiResMap.entrySet())
+			addHiResEntry(s.getKey(), s.getValue());
+		for (Map.Entry<String, Map.Entry<Integer, Integer>> s : defineMap.entrySet())
+			addDefine(s.getKey(), s.getValue().getKey(), s.getValue().getValue());
 	}
 	
 	/**
@@ -97,6 +116,40 @@ public class Textures implements TextObject
 	public Entry getEntryByName(String name)
 	{
 		return nameMap.get(name);
+	}
+	
+	/**
+	 * Gets a range of entries by name.
+	 * @param startName the start name.
+	 * @param endName the end name.
+	 * @return the list of entries in the range, or null if the names are not found.
+	 */
+	public List<Entry> getEntryRange(String startName, String endName)
+	{
+		int start = getIndexOfName(startName);
+		int end = getIndexOfName(endName);
+		
+		if (start >= 0 && end >= 0)
+		{
+			int lo = Math.min(start, end);
+			int hi = Math.max(start, end);
+			
+			List<Entry> out = new ArrayList<>(hi - lo + 1);
+			for (int i = lo; i <= hi; i++)
+				out.add(entryList.get(i));
+			return out;
+		}
+		
+		return null;
+	}
+	
+	private int getIndexOfName(String name)
+	{
+		int i = 0;
+		for (i = 0; i < entryList.size(); i++)
+			if (entryList.get(i).name.equalsIgnoreCase(name))
+				return i;
+		return -1;
 	}
 	
 	/**
@@ -165,6 +218,8 @@ public class Textures implements TextObject
 	{
 		nameMap.clear();
 		entryList.clear();
+		hiResMap.clear();
+		defineMap.clear();
 		try {
 			(new Parser(this, reader)).startParse();
 		} catch (Exception e) {
