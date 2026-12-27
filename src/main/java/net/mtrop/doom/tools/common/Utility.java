@@ -417,23 +417,23 @@ public final class Utility
 
 	/**
 	 * Attempts to "reopen" an existing Zip file for writing new entries to.
-	 * @param newZipFile the zip file to reopen.
+	 * @param existingZipFile the zip file to reopen.
 	 * @return an open {@link ZipOutputStream} to write to.
 	 * @throws FileNotFoundException if the file could not be found.
 	 * @throws ZipException if opening a zip file could not happen.
 	 * @throws IOException if a read/write error occurs.
 	 * @throws SecurityException if the OS prevents a read or write.
 	 */
-	public static ZipOutputStream reopenZipFile(File newZipFile) throws IOException
+	public static ZipOutputStream reopenZipFile(File existingZipFile) throws IOException
 	{
-		File sourceZipFile = new File(newZipFile.getPath() + "._tmp");
-		
-		if (!newZipFile.exists())
+		if (!existingZipFile.exists())
 		{
 			throw new FileNotFoundException("Cannot append: Zip file does not exist.");
 		}
 		
-		if (!FileUtils.renameTimeout(newZipFile, sourceZipFile, 1000))
+		File sourceZipFile = new File(existingZipFile.getPath() + "._tmp");
+		
+		if (!FileUtils.renameTimeout(existingZipFile, sourceZipFile, 1000))
 		{
 			throw new IOException("Could not rename zip for reopen.");
 		}
@@ -443,7 +443,7 @@ public final class Utility
 		boolean error = false;
 		try
 		{
-			zout = new ZipOutputStream(new FileOutputStream(newZipFile));
+			zout = new ZipOutputStream(new FileOutputStream(existingZipFile));
 			try (ZipFile zf = new ZipFile(sourceZipFile))
 			{
 				ZipEntry entry;
@@ -474,14 +474,15 @@ public final class Utility
 			if (error)
 			{
 				IOUtils.close(zout);
-				if (newZipFile.delete())
-					FileUtils.renameTimeout(sourceZipFile, newZipFile, 1000);
+				if (existingZipFile.delete())
+					FileUtils.renameTimeout(sourceZipFile, existingZipFile, 1000);
 			}
 		}
 
 		if (!error)
 			sourceZipFile.delete();
 		
+		// file left is the open stream.
 		return zout;
 	}
 	

@@ -1176,7 +1176,7 @@ public final class WTExportMain
 		 * @param options the Options object.
 		 * @return true if successful, false if an error occurs.
 		 */
-		private boolean extractToOutputWad(Options options)
+		private boolean extractToOutputWad()
 		{
 			File outFile = options.outWad;
 			WadFile outWadFile = options.additive ? openWadFile(outFile, true) : newWadFile(outFile);
@@ -1425,7 +1425,7 @@ public final class WTExportMain
 			if (options.nullComparator.nullName != null)
 				options.println("Using "+ options.nullComparator.nullName.toUpperCase() + " as the null texture in TEXTURE1...");
 			
-			if (!extractToOutputWad(options))
+			if (!extractToOutputWad())
 				return ERROR_BAD_FILE;
 			
 			options.println("Done!");
