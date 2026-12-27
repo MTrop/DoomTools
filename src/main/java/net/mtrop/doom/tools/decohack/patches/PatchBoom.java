@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-import net.mtrop.doom.tools.decohack.contexts.AbstractPatchContext.ObjectPair;
 import net.mtrop.doom.tools.decohack.data.DEHActionPointer;
 import net.mtrop.doom.tools.decohack.data.DEHAmmo;
 import net.mtrop.doom.tools.decohack.data.DEHMiscellany;
@@ -380,26 +379,26 @@ public class PatchBoom implements DEHPatchBoom
 	protected static final String DEH_THING_OBITUARY_STRING = "Obituary_Deh_Actor_%d";
 	protected static final String DEH_THING_OBITUARY_STRING_MELEE = "Obituary_Deh_Actor_%d_Melee";
 	
-	private static final Map<Integer, ObjectPair<String, String>> MAP_OBITUARIES = new HashMap<Integer, ObjectPair<String, String>>()
+	private static final Map<Integer, Map.Entry<String, String>> MAP_OBITUARIES = new HashMap<Integer, Map.Entry<String, String>>()
 	{
 		{
-			put(2  /* MT_POSSESSED */, new ObjectPair<>("OB_ZOMBIE",   null));
-			put(3  /* MT_SHOTGUY   */, new ObjectPair<>("OB_SHOTGUY",  null));
-			put(4  /* MT_VILE      */, new ObjectPair<>("OB_VILE",     null));
-			put(6  /* MT_UNDEAD    */, new ObjectPair<>("OB_UNDEAD",   "OB_UNDEADHIT"));
-			put(9  /* MT_FATSO     */, new ObjectPair<>("OB_FATSO",    null));
-			put(11 /* MT_CHAINGUY  */, new ObjectPair<>("OB_CHAINGUY", null));
-			put(19 /* MT_SKULL     */, new ObjectPair<>("OB_SKULL",    null));
-			put(12 /* MT_TROOP     */, new ObjectPair<>("OB_IMP",      "OB_IMPHIT"));
-			put(15 /* MT_HEAD      */, new ObjectPair<>("OB_CACO",     "OB_CACOHIT"));
-			put(13 /* MT_SERGEANT  */, new ObjectPair<>(null,          "OB_DEMONHIT"));
-			put(14 /* MT_SHADOWS   */, new ObjectPair<>(null,          "OB_SPECTREHIT"));
-			put(16 /* MT_BRUISER   */, new ObjectPair<>("OB_BARON",    "OB_BARONHIT"));
-			put(18 /* MT_KNIGHT    */, new ObjectPair<>("OB_KNIGHT",   "OB_KNIGHTHIT"));
-			put(20 /* MT_SPIDER    */, new ObjectPair<>("OB_SPIDER",   null));
-			put(21 /* MT_BABY      */, new ObjectPair<>("OB_BABY",     null));
-			put(22 /* MT_CYBORG    */, new ObjectPair<>("OB_CYBORG",   null));
-			put(24 /* MT_WOLFSS    */, new ObjectPair<>("OB_WOLFSS",   null));
+			put(2  /* MT_POSSESSED */, new SimpleEntry<>("OB_ZOMBIE",   null));
+			put(3  /* MT_SHOTGUY   */, new SimpleEntry<>("OB_SHOTGUY",  null));
+			put(4  /* MT_VILE      */, new SimpleEntry<>("OB_VILE",     null));
+			put(6  /* MT_UNDEAD    */, new SimpleEntry<>("OB_UNDEAD",   "OB_UNDEADHIT"));
+			put(9  /* MT_FATSO     */, new SimpleEntry<>("OB_FATSO",    null));
+			put(11 /* MT_CHAINGUY  */, new SimpleEntry<>("OB_CHAINGUY", null));
+			put(19 /* MT_SKULL     */, new SimpleEntry<>("OB_SKULL",    null));
+			put(12 /* MT_TROOP     */, new SimpleEntry<>("OB_IMP",      "OB_IMPHIT"));
+			put(15 /* MT_HEAD      */, new SimpleEntry<>("OB_CACO",     "OB_CACOHIT"));
+			put(13 /* MT_SERGEANT  */, new SimpleEntry<>(null,          "OB_DEMONHIT"));
+			put(14 /* MT_SHADOWS   */, new SimpleEntry<>(null,          "OB_SPECTREHIT"));
+			put(16 /* MT_BRUISER   */, new SimpleEntry<>("OB_BARON",    "OB_BARONHIT"));
+			put(18 /* MT_KNIGHT    */, new SimpleEntry<>("OB_KNIGHT",   "OB_KNIGHTHIT"));
+			put(20 /* MT_SPIDER    */, new SimpleEntry<>("OB_SPIDER",   null));
+			put(21 /* MT_BABY      */, new SimpleEntry<>("OB_BABY",     null));
+			put(22 /* MT_CYBORG    */, new SimpleEntry<>("OB_CYBORG",   null));
+			put(24 /* MT_WOLFSS    */, new SimpleEntry<>("OB_WOLFSS",   null));
 		}
 	};
 	
@@ -571,7 +570,7 @@ public class PatchBoom implements DEHPatchBoom
 	@Override
 	public String getObituaryMnemonicForThing(int index, boolean melee)
 	{
-		ObjectPair<String, String> pair = MAP_OBITUARIES.get(index);
+		Map.Entry<String, String> pair = MAP_OBITUARIES.get(index);
 		if (pair != null)
 		{
 			if (melee)

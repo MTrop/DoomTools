@@ -1467,7 +1467,7 @@ public abstract class AbstractPatchContext<P extends DEHPatch> implements DEHPat
 	 * @param <K> the key type.
 	 * @param <V> the value type.
 	 */
-	public static class ObjectPair<K, V> implements Map.Entry<K, V>
+	private static class ObjectPair<K, V> implements Map.Entry<K, V>
 	{
 		private K key;
 		private V value;

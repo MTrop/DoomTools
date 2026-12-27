@@ -29,7 +29,6 @@ import net.mtrop.doom.tools.Environment;
 import net.mtrop.doom.tools.common.Common;
 import net.mtrop.doom.tools.decohack.contexts.AbstractPatchContext;
 import net.mtrop.doom.tools.decohack.contexts.AbstractPatchContext.FlagType;
-import net.mtrop.doom.tools.decohack.contexts.AbstractPatchContext.ObjectPair;
 import net.mtrop.doom.tools.decohack.contexts.PatchBoomContext;
 import net.mtrop.doom.tools.decohack.contexts.PatchDSDHackedContext;
 import net.mtrop.doom.tools.decohack.contexts.PatchDoom19Context;
@@ -2720,8 +2719,8 @@ public final class DecoHackParser extends Lexer.Parser
 				}
 				else if ((mnemonic = matchIdentifier()) != null)
 				{
-					ObjectPair<FlagType, DEHFlag> customFlag;
-					ObjectPair<String, Integer> keyValue;
+					Map.Entry<FlagType, DEHFlag> customFlag;
+					Map.Entry<String, Integer> keyValue;
 					if ((keyValue = context.getCustomBitFlag(DEHThing.class, mnemonic)) != null)
 					{
 						DEHProperty property = context.getCustomPropertyByKeyword(DEHThing.class, keyValue.getKey());
@@ -2820,8 +2819,8 @@ public final class DecoHackParser extends Lexer.Parser
 				}
 				else if ((mnemonic = matchIdentifier()) != null)
 				{
-					ObjectPair<FlagType, DEHFlag> customFlag;
-					ObjectPair<String, Integer> keyValue;
+					Map.Entry<FlagType, DEHFlag> customFlag;
+					Map.Entry<String, Integer> keyValue;
 					if ((keyValue = context.getCustomBitFlag(DEHThing.class, mnemonic)) != null)
 					{					
 						DEHProperty property = context.getCustomPropertyByKeyword(DEHThing.class, keyValue.getKey());
@@ -4058,8 +4057,8 @@ public final class DecoHackParser extends Lexer.Parser
 				}
 				else if ((mnemonic = matchIdentifier()) != null)
 				{
-					ObjectPair<FlagType, DEHFlag> customFlag;
-					ObjectPair<String, Integer> keyValue;
+					Map.Entry<FlagType, DEHFlag> customFlag;
+					Map.Entry<String, Integer> keyValue;
 					if ((keyValue = context.getCustomBitFlag(DEHWeapon.class, mnemonic)) != null)
 					{
 						DEHProperty property = context.getCustomPropertyByKeyword(DEHThing.class, keyValue.getKey());
@@ -4120,8 +4119,8 @@ public final class DecoHackParser extends Lexer.Parser
 				}
 				else if ((mnemonic = matchIdentifier()) != null)
 				{
-					ObjectPair<FlagType, DEHFlag> customFlag;
-					ObjectPair<String, Integer> keyValue;
+					Map.Entry<FlagType, DEHFlag> customFlag;
+					Map.Entry<String, Integer> keyValue;
 					if ((keyValue = context.getCustomBitFlag(DEHWeapon.class, mnemonic)) != null)
 					{
 						DEHProperty property = context.getCustomPropertyByKeyword(DEHThing.class, keyValue.getKey());
