@@ -1,6 +1,11 @@
 DoomMake
 --------
 
+### Changed for 0.41.2
+
+* `Fixed` A loophole in "appending" to a Zip.
+
+
 ### Changed for 0.41.1
 
 * `Fixed` PK3/PKE projects not building properly. (Issue #212)
