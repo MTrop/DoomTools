@@ -6,15 +6,23 @@
 package net.mtrop.doom.tools.common;
 
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintWriter;
 import java.util.Arrays;
+import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipException;
+import java.util.zip.ZipFile;
+import java.util.zip.ZipOutputStream;
 
 import net.mtrop.doom.texture.Animated;
 import net.mtrop.doom.texture.CommonTextureList;
@@ -24,6 +32,7 @@ import net.mtrop.doom.texture.TextureSet;
 import net.mtrop.doom.texture.TextureSet.Patch;
 import net.mtrop.doom.texture.TextureSet.Texture;
 import net.mtrop.doom.tools.Environment;
+import net.mtrop.doom.tools.struct.util.FileUtils;
 import net.mtrop.doom.tools.struct.util.IOUtils;
 import net.mtrop.doom.util.NameUtils;
 
@@ -406,4 +415,74 @@ public final class Utility
 
 	}
 
+	/**
+	 * Attempts to "reopen" an existing Zip file for writing new entries to.
+	 * @param newZipFile the zip file to reopen.
+	 * @return an open {@link ZipOutputStream} to write to.
+	 * @throws FileNotFoundException if the file could not be found.
+	 * @throws ZipException if opening a zip file could not happen.
+	 * @throws IOException if a read/write error occurs.
+	 * @throws SecurityException if the OS prevents a read or write.
+	 */
+	public static ZipOutputStream reopenZipFile(File newZipFile) throws IOException
+	{
+		File sourceZipFile = new File(newZipFile.getPath() + "._tmp");
+		
+		if (!newZipFile.exists())
+		{
+			throw new FileNotFoundException("Cannot append: Zip file does not exist.");
+		}
+		
+		if (!FileUtils.renameTimeout(newZipFile, sourceZipFile, 1000))
+		{
+			throw new IOException("Could not rename zip for reopen.");
+		}
+		
+		// Need to keep ZipOutputStream open if successful, and close in the "finally" if error.
+		ZipOutputStream zout = null;
+		boolean error = false;
+		try
+		{
+			zout = new ZipOutputStream(new FileOutputStream(newZipFile));
+			try (ZipFile zf = new ZipFile(sourceZipFile))
+			{
+				ZipEntry entry;
+				for (Enumeration<? extends ZipEntry> en = zf.entries(); en.hasMoreElements();)
+				{
+					entry = en.nextElement();
+					zout.putNextEntry(entry);
+					try (InputStream in = zf.getInputStream(entry))
+					{
+						IOUtils.relay(in, zout);
+					}
+					catch (IOException e)
+					{
+						error = true;
+						throw new IOException("Could not read from reopened zip.");
+					}
+					zout.closeEntry();
+				}
+			} 
+			catch (ZipException e) 
+			{
+				error = true;
+				throw new ZipException("Could not reopen zip: " + e.getLocalizedMessage());
+			}
+		} 
+		finally
+		{
+			if (error)
+			{
+				IOUtils.close(zout);
+				if (newZipFile.delete())
+					FileUtils.renameTimeout(sourceZipFile, newZipFile, 1000);
+			}
+		}
+
+		if (!error)
+			sourceZipFile.delete();
+		
+		return zout;
+	}
+	
 }

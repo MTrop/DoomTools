@@ -52,6 +52,7 @@ import net.mtrop.doom.tools.struct.util.IOUtils;
 import net.mtrop.doom.tools.struct.util.ObjectUtils;
 import net.mtrop.doom.tools.struct.util.StringUtils;
 import net.mtrop.doom.tools.common.Common;
+import net.mtrop.doom.tools.common.Utility;
 
 import static com.blackrook.rookscript.lang.ScriptFunctionUsage.type;
 
@@ -1712,75 +1713,18 @@ public enum DoomMakeFunctions implements ScriptFunctionType
 
 	private static ZipOutputStream reopenZipFile(File zipFile, ScriptValue returnValue)
 	{
-		File oldZipFile = new File(zipFile.getPath() + "._tmp");
-		
-		if (!zipFile.exists())
-		{
-			returnValue.setError("IOError", "Cannot append: Zip file does not exist.");
-			return null;
-		}
-		
-		if (!FileUtils.renameTimeout(zipFile, oldZipFile, 1000))
-		{
-			returnValue.setError("IOError", "Could not rename zip for reopen.");
-			return null;
-		}
-		
-		// Need to keep ZipOutputStream open if successful, and close in the "finally" if error.
-		ZipOutputStream zout = null;
-		try
-		{
-			zout = new ZipOutputStream(new FileOutputStream(zipFile));
-			try (ZipFile zf = new ZipFile(oldZipFile))
-			{
-				ZipEntry entry;
-				for (Enumeration<? extends ZipEntry> en = zf.entries(); en.hasMoreElements();)
-				{
-					entry = en.nextElement();
-					zout.putNextEntry(entry);
-					try (InputStream in = zf.getInputStream(entry))
-					{
-						IOUtils.relay(in, zout);
-					}
-					catch (IOException e)
-					{
-						returnValue.setError("IOError", "Could not read from reopened zip.");
-						return null;
-					}
-					zout.closeEntry();
-				}
-			} 
-			catch (ZipException e) 
-			{
-				returnValue.setError("BadZip", "Could not reopen zip: " + e.getLocalizedMessage());
-				return null;
-			}
-			catch (IOException e) 
-			{
-				returnValue.setError("IOError", e.getMessage(), e.getLocalizedMessage());
-				return null;
-			}	
-		} 
-		catch (FileNotFoundException e) 
-		{
+		try {
+			return Utility.reopenZipFile(zipFile);
+		} catch (FileNotFoundException e) {
 			returnValue.setError("BadFile", e.getMessage(), e.getLocalizedMessage());
 			return null;
+		} catch (ZipException e) {
+			returnValue.setError("BadZip", e.getMessage(), e.getLocalizedMessage());
+			return null;
+		} catch (IOException e) {
+			returnValue.setError("IOError", e.getMessage(), e.getLocalizedMessage());
+			return null;
 		}
-		finally
-		{
-			if (returnValue.isError())
-			{
-				IOUtils.close(zout);
-				FileUtils.renameTimeout(oldZipFile, zipFile, 1000);
-				oldZipFile.delete();
-			}
-			else
-			{
-				oldZipFile.delete();
-			}
-		}
-		
-		return zout;
 	}
 	
 	private static void zipDir(ZipOutputStream zos, File base, File srcDir, String prefix, boolean compressed, boolean recurse, FileFilter filter, ScriptValue returnValue)
