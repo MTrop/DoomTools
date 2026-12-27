@@ -917,7 +917,7 @@ public final class WTExportMain
 		 * @param newTexture the new texture entry.
 		 * @param entry the texture entry.
 		 */
-		private void moveTextureAndPatches(ExportSet exportSet, String textureName, TextureSet.Texture newTexture, TextureSet.Texture entry)
+		private static void moveTextureAndPatches(ExportSet exportSet, String textureName, TextureSet.Texture newTexture, TextureSet.Texture entry)
 		{
 			newTexture.setHeight(entry.getHeight());
 			newTexture.setWidth(entry.getWidth());
@@ -939,7 +939,7 @@ public final class WTExportMain
 		 * @return the hash array of the result.
 		 * @throws NoSuchAlgorithmException if the provided algorithm is unavailable or invalid. 
 		 */
-		private byte[] hashTextureEntry(TextureSet.Texture entry, String algorithm) throws NoSuchAlgorithmException
+		private static byte[] hashTextureEntry(TextureSet.Texture entry, String algorithm) throws NoSuchAlgorithmException
 		{
 			MessageDigest digest = MessageDigest.getInstance(algorithm);
 						
