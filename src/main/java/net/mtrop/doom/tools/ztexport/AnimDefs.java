@@ -18,6 +18,8 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
+import com.blackrook.rookscript.struct.HashDequeMap;
+
 import net.mtrop.doom.object.TextObject;
 import net.mtrop.doom.struct.Lexer;
 import net.mtrop.doom.tools.ztexport.AnimDefs.FireTexture.Step;
@@ -36,7 +38,11 @@ public class AnimDefs implements TextObject
 	private Map<String, RenderTexture> renderTextures;
 	private Map<String, FireTexture> fireTextures;
 	private Map<String, WarpTexture> warpTextures;
+	
 	private Set<String> noTrimTextures;
+	
+	// PIC lookup
+	private HashDequeMap<String, TextureEntryType> textureEntryPicMap;
 	
 	/**
 	 * Creates a new AnimDefs.
@@ -49,7 +55,10 @@ public class AnimDefs implements TextObject
 		this.renderTextures = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 		this.fireTextures = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 		this.warpTextures = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+		
 		this.noTrimTextures = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+		
+		this.textureEntryPicMap = new HashDequeMap<>();
 	}
 	
 	/**
@@ -72,10 +81,31 @@ public class AnimDefs implements TextObject
 			warpTextures.put(entry.getKey(), entry.getValue());
 		for (String s : animdefs.noTrimTextures)
 			noTrimTextures.add(s);
+		recachePics();
 	}
 	
 	/**
-	 * Creates a new animated texture.
+	 * Adds a texture entry to this ANIMDEFS.
+	 * @param textureEntry the entry to add.
+	 */
+	public void addEntry(TextureEntryType textureEntry)
+	{
+		if (textureEntry instanceof AnimatedTexture)
+			animatedTextures.put(textureEntry.getName(), (AnimatedTexture)textureEntry);
+		else if (textureEntry instanceof AnimatedDoor)
+			animatedDoors.put(textureEntry.getName(), (AnimatedDoor)textureEntry);
+		else if (textureEntry instanceof Switch)
+			switches.put(textureEntry.getName(), (Switch)textureEntry);
+		else if (textureEntry instanceof RenderTexture)
+			renderTextures.put(textureEntry.getName(), (RenderTexture)textureEntry);
+		else if (textureEntry instanceof FireTexture)
+			fireTextures.put(textureEntry.getName(), (FireTexture)textureEntry);
+		else if (textureEntry instanceof WarpTexture)
+			warpTextures.put(textureEntry.getName(), (WarpTexture)textureEntry);
+	}
+	
+	/**
+	 * Creates and adds a new animated texture.
 	 * @param type the texture type.
 	 * @param name the starting name of the texture.
 	 * @return the created animated texture entry.
@@ -88,7 +118,7 @@ public class AnimDefs implements TextObject
 	}
 	
 	/**
-	 * Creates a new animated door.
+	 * Creates and adds a new animated door.
 	 * @param name the starting name of the texture.
 	 * @return the created animated door entry.
 	 */
@@ -100,7 +130,7 @@ public class AnimDefs implements TextObject
 	}
 	
 	/**
-	 * Creates a new switch.
+	 * Creates and adds a new switch.
 	 * @param baseTexture the starting name of the texture.
 	 * @return the created switch entry.
 	 */
@@ -112,7 +142,7 @@ public class AnimDefs implements TextObject
 	}
 	
 	/**
-	 * Creates a new render texture.
+	 * Creates and adds a new render texture.
 	 * @param renderType the render type.
 	 * @param name the name of the texture.
 	 * @param width the texture width.
@@ -127,7 +157,7 @@ public class AnimDefs implements TextObject
 	}
 	
 	/**
-	 * Creates a new fire texture.
+	 * Creates and adds a new fire texture.
 	 * @param name the texture name.
 	 * @param tics the tics in between each iteration.
 	 * @return the created texture entry.
@@ -140,7 +170,7 @@ public class AnimDefs implements TextObject
 	}
 	
 	/**
-	 * Creates a new warp texture.
+	 * Creates and adds a new warp texture.
 	 * @param type the warp type.
 	 * @param textureType the texture type.
 	 * @param name the texture name.
@@ -151,6 +181,85 @@ public class AnimDefs implements TextObject
 		WarpTexture out = new WarpTexture(type, textureType, name);
 		warpTextures.put(name, out);
 		return out;
+	}
+	
+	/**
+	 * Adds a "no-trim" graphic to this.
+	 * @param name the name of the graphic.
+	 */
+	public void addNoTrimGraphic(String name)
+	{
+		noTrimTextures.add(name);
+	}
+
+	/**
+	 * Removes an animated texture by name.
+	 * @param name the name of the texture.
+	 * @return true if removed, false if not.
+	 */
+	public AnimatedTexture getAnimatedTexture(String name)
+	{
+		return animatedTextures.get(name);
+	}
+	
+	/**
+	 * Removes an animated door by name.
+	 * @param name the name of the texture.
+	 * @return true if removed, false if not.
+	 */
+	public AnimatedDoor getAnimatedDoor(String name)
+	{
+		return animatedDoors.get(name);
+	}
+	
+	/**
+	 * Removes a switch by name.
+	 * @param baseTexture the name of the texture.
+	 * @return true if removed, false if not.
+	 */
+	public Switch getSwitch(String baseTexture)
+	{
+		return switches.get(baseTexture);
+	}
+	
+	/**
+	 * Removes a render texture by name.
+	 * @param name the name of the texture.
+	 * @return true if removed, false if not.
+	 */
+	public RenderTexture getRenderTexture(String name)
+	{
+		return renderTextures.get(name);
+	}
+	
+	/**
+	 * Removes a fire texture by name.
+	 * @param name the name of the texture.
+	 * @return true if removed, false if not.
+	 */
+	public FireTexture getFireTexture(String name)
+	{
+		return fireTextures.get(name);
+	}
+	
+	/**
+	 * Removes a warp texture by name.
+	 * @param name the name of the texture.
+	 * @return true if removed, false if not.
+	 */
+	public WarpTexture getWarpTexture(String name)
+	{
+		return warpTextures.get(name);
+	}
+	
+	/**
+	 * Removes a "no-trim" graphic from this.
+	 * @param name the name of the graphic.
+	 * @return true if removed, false if not.
+	 */
+	public boolean containsNoTrimGraphic(String name)
+	{
+		return noTrimTextures.contains(name);
 	}
 	
 	/**
@@ -214,15 +323,6 @@ public class AnimDefs implements TextObject
 	}
 	
 	/**
-	 * Adds a "no-trim" graphic to this.
-	 * @param name the name of the graphic.
-	 */
-	public void addNoTrimGraphic(String name)
-	{
-		noTrimTextures.add(name);
-	}
-	
-	/**
 	 * Removes a "no-trim" graphic from this.
 	 * @param name the name of the graphic.
 	 * @return true if removed, false if not.
@@ -243,6 +343,57 @@ public class AnimDefs implements TextObject
 		renderTextures.clear();
 		fireTextures.clear();
 		warpTextures.clear();
+		noTrimTextures.clear();
+	}
+	
+	/**
+	 * Re-caches the pic map lookup from all of the texture types.
+	 * Necessary for all pic lookup methods. If anything is added to this AnimDefs
+	 * after reading from a file or lump, the this will need to be called.
+	 * This does not include WarpTextures. 
+	 */
+	public void recachePics()
+	{
+		textureEntryPicMap.clear();
+		
+		for (Map.Entry<String, AnimatedTexture> entry : animatedTextures.entrySet())
+			for (PicFrame frame : entry.getValue().getPics())
+				if (frame.isName())
+					textureEntryPicMap.add(frame.getName().toLowerCase(), entry.getValue());
+		
+		for (Map.Entry<String, AnimatedDoor> entry : animatedDoors.entrySet())
+			for (Pic frame : entry.getValue().getPics())
+				if (frame.isName())
+					textureEntryPicMap.add(frame.getName().toLowerCase(), entry.getValue());
+		
+		for (Map.Entry<String, Switch> entry : switches.entrySet())
+		{
+			Position on = entry.getValue().getOn();
+			Position off = entry.getValue().getOff();
+			if (on != null) for (Pic frame : on.getPics())
+				if (frame.isName())
+					textureEntryPicMap.add(frame.getName().toLowerCase(), entry.getValue());
+			if (off != null) for (Pic frame : off.getPics())
+				if (frame.isName())
+					textureEntryPicMap.add(frame.getName().toLowerCase(), entry.getValue());			
+		}
+		
+		for (Map.Entry<String, RenderTexture> entry : renderTextures.entrySet())
+			textureEntryPicMap.add(entry.getKey().toLowerCase(), entry.getValue());
+		
+		for (Map.Entry<String, FireTexture> entry : fireTextures.entrySet())
+			textureEntryPicMap.add(entry.getKey().toLowerCase(), entry.getValue());
+	}
+	
+	/**
+	 * Gets a list of texture types from this AnimDefs that use a PIC or name.
+	 * @param picname the pic name.
+	 * @return an unmodifiable list of all matching types.
+	 */
+	public List<TextureEntryType> getEntriesByPicName(String picname)
+	{
+		List<TextureEntryType> out = new ArrayList<>(textureEntryPicMap.get(picname.toLowerCase()));
+		return Collections.unmodifiableList(out);
 	}
 	
 	@Override
@@ -254,6 +405,7 @@ public class AnimDefs implements TextObject
 		} catch (Exception e) {
 			throw new IOException("A parsing error has occurred.", e);
 		}
+		recachePics();
 	}
 
 	@Override
@@ -263,33 +415,44 @@ public class AnimDefs implements TextObject
 		{
 			entry.getValue().writeTo(writer);
 			writer.append('\n');
+			writer.flush();
 		}
 		for (Map.Entry<?, AnimatedDoor> entry : animatedDoors.entrySet())
 		{
 			entry.getValue().writeTo(writer);
 			writer.append('\n');
+			writer.flush();
 		}
 		for (Map.Entry<?, Switch> entry : switches.entrySet())
 		{
 			entry.getValue().writeTo(writer);
 			writer.append('\n');
+			writer.flush();
 		}
 		for (Map.Entry<?, RenderTexture> entry : renderTextures.entrySet())
 		{
 			entry.getValue().writeTo(writer);
 			writer.append('\n');
+			writer.flush();
 		}
 		for (Map.Entry<?, FireTexture> entry : fireTextures.entrySet())
 		{
 			entry.getValue().writeTo(writer);
 			writer.append('\n');
+			writer.flush();
 		}
 		for (Map.Entry<?, WarpTexture> entry : warpTextures.entrySet())
 		{
 			entry.getValue().writeTo(writer);
 			writer.append('\n');
+			writer.flush();
 		}
-		// TODO: Add no-trims. 
+		for (String s : noTrimTextures)
+		{
+			writer.append("texture").append(" ").append(s).append(" ").append("notrim");
+			writer.append('\n');
+			writer.flush();
+		}
 	}
 	
 	public enum TextureType
@@ -330,7 +493,13 @@ public class AnimDefs implements TextObject
 		RANDOM;
 	}
 
-	public static class AnimatedTexture
+	public interface TextureEntryType 
+	{
+		String getName();
+		void writeTo(Writer writer) throws IOException;
+	}
+	
+	public static class AnimatedTexture implements TextureEntryType
 	{
 		private TextureType type;
 		private String name;
@@ -390,7 +559,7 @@ public class AnimDefs implements TextObject
 			{
 				for (PicFrame pf : pics)
 				{
-					writer.append('\t');
+					writer.append('\t').append("pic ");
 					pf.writeTo(writer);
 					writer.append('\n');
 				}
@@ -504,7 +673,7 @@ public class AnimDefs implements TextObject
 		
 	}
 	
-	public static class Switch
+	public static class Switch implements TextureEntryType
 	{
 		private String baseTexture;
 		private String game;
@@ -646,7 +815,7 @@ public class AnimDefs implements TextObject
 			}
 		}
 
-		public String getBaseTexture()
+		public String getName()
 		{
 			return baseTexture;
 		}
@@ -688,7 +857,7 @@ public class AnimDefs implements TextObject
 		
 	}
 	
-	public static class AnimatedDoor
+	public static class AnimatedDoor implements TextureEntryType
 	{
 		private String name;
 		private String openSound;
@@ -782,7 +951,7 @@ public class AnimDefs implements TextObject
 		
 	}
 	
-	public static class RenderTexture
+	public static class RenderTexture implements TextureEntryType
 	{
 		private RenderType renderType; 
 		private String name;
@@ -885,7 +1054,7 @@ public class AnimDefs implements TextObject
 		
 	}
 	
-	public static class FireTexture
+	public static class FireTexture implements TextureEntryType
 	{
 		private String name;
 		private int tics;
@@ -1404,9 +1573,9 @@ public class AnimDefs implements TextObject
 				if ((name = matchName()) == null)
 					throw new Lexer.Parser.Exception(getTokenInfoLine("Expected texture name."));
 				
-				if (!optional && name.equalsIgnoreCase("notrim"))
+				if (!optional && matchType(Kernel.TYPE_NOTRIM))
 				{
-					// TODO: Do notrim bullshit here.
+					animDefs.addNoTrimGraphic(name);
 				}
 				else
 				{
