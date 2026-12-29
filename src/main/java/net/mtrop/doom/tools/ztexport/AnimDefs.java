@@ -14,10 +14,14 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 import net.mtrop.doom.object.TextObject;
 import net.mtrop.doom.struct.Lexer;
+import net.mtrop.doom.tools.ztexport.AnimDefs.FireTexture.Step;
+import net.mtrop.doom.tools.ztexport.AnimDefs.Switch.Position;
 
 
 /**
@@ -32,6 +36,7 @@ public class AnimDefs implements TextObject
 	private Map<String, RenderTexture> renderTextures;
 	private Map<String, FireTexture> fireTextures;
 	private Map<String, WarpTexture> warpTextures;
+	private Set<String> noTrimTextures;
 	
 	/**
 	 * Creates a new AnimDefs.
@@ -44,6 +49,7 @@ public class AnimDefs implements TextObject
 		this.renderTextures = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 		this.fireTextures = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 		this.warpTextures = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+		this.noTrimTextures = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
 	}
 	
 	/**
@@ -64,6 +70,8 @@ public class AnimDefs implements TextObject
 			fireTextures.put(entry.getKey(), entry.getValue());
 		for (Map.Entry<String, WarpTexture> entry : animdefs.warpTextures.entrySet())
 			warpTextures.put(entry.getKey(), entry.getValue());
+		for (String s : animdefs.noTrimTextures)
+			noTrimTextures.add(s);
 	}
 	
 	/**
@@ -206,6 +214,25 @@ public class AnimDefs implements TextObject
 	}
 	
 	/**
+	 * Adds a "no-trim" graphic to this.
+	 * @param name the name of the graphic.
+	 */
+	public void addNoTrimGraphic(String name)
+	{
+		noTrimTextures.add(name);
+	}
+	
+	/**
+	 * Removes a "no-trim" graphic from this.
+	 * @param name the name of the graphic.
+	 * @return true if removed, false if not.
+	 */
+	public boolean removeNoTrimGraphic(String name)
+	{
+		return noTrimTextures.remove(name);
+	}
+	
+	/**
 	 * Clears all of the entries in this object.
 	 */
 	public void clear()
@@ -262,6 +289,7 @@ public class AnimDefs implements TextObject
 			entry.getValue().writeTo(writer);
 			writer.append('\n');
 		}
+		// TODO: Add no-trims. 
 	}
 	
 	public enum TextureType
@@ -437,6 +465,8 @@ public class AnimDefs implements TextObject
 		public void addPic(PicFrame pic)
 		{
 			this.groupType = GroupType.PICS;
+			if (this.pics == null)
+				this.pics = new ArrayList<>(4);
 			this.pics.add(pic);
 		}
 		
@@ -1295,7 +1325,9 @@ public class AnimDefs implements TextObject
 
 		private static final int TYPE_CAMERATEXTURE = 30;
 		private static final int TYPE_CANVASTEXTURE = 31;
-		private static final int TYPE_FIRETEXTURE = 32;
+		private static final int TYPE_FIT = 32;
+		private static final int TYPE_WORLDPANNING = 33;
+		private static final int TYPE_FIRETEXTURE = 34;
 
 		private static final int TYPE_PALETTE = 35;
 		private static final int TYPE_COLOR = 36;
@@ -1334,6 +1366,8 @@ public class AnimDefs implements TextObject
 
 			addCaseInsensitiveKeyword("cameratexture", TYPE_CAMERATEXTURE);
 			addCaseInsensitiveKeyword("canvastexture", TYPE_CANVASTEXTURE);
+			addCaseInsensitiveKeyword("fit", TYPE_FIT);
+			addCaseInsensitiveKeyword("worldpanning", TYPE_WORLDPANNING);
 			addCaseInsensitiveKeyword("firetexture", TYPE_FIRETEXTURE);
 
 			addCaseInsensitiveKeyword("palette", TYPE_PALETTE);
@@ -1418,9 +1452,9 @@ public class AnimDefs implements TextObject
 					if ((s2 = matchName()) == null)
 						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected switch base texture name after game."));
 					
-					Switch swit1 = animDefs.createSwitch(s2);
-					swit1.setGame(s1);
-					parseSwitchBody(swit1);
+					Switch swit = animDefs.createSwitch(s2);
+					swit.setGame(s1);
+					parseSwitchBody(swit);
 				}
 			}
 			else if (matchType(Kernel.TYPE_CAMERATEXTURE))
@@ -1492,6 +1526,29 @@ public class AnimDefs implements TextObject
 					if ((name = matchName()) == null)
 						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected warp flat name."));
 					WarpTexture warpTexture = animDefs.createWarpTexture(WarpType.WARP, TextureType.FLAT, name);
+					parseWarpTextureBody(warpTexture);
+				}
+				else
+				{
+					throw new Lexer.Parser.Exception(getTokenInfoLine("Expected \"texture\" or \"flat\" after \"warp\"."));
+				}
+			}
+			else if (matchType(Kernel.TYPE_WARP2))
+			{
+				if (matchType(Kernel.TYPE_TEXTURE))
+				{
+					String name;
+					if ((name = matchName()) == null)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected warp texture name."));
+					WarpTexture warpTexture = animDefs.createWarpTexture(WarpType.WARP2, TextureType.TEXTURE, name);
+					parseWarpTextureBody(warpTexture);
+				}
+				else if (matchType(Kernel.TYPE_FLAT))
+				{
+					String name;
+					if ((name = matchName()) == null)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected warp flat name."));
+					WarpTexture warpTexture = animDefs.createWarpTexture(WarpType.WARP2, TextureType.FLAT, name);
 					parseWarpTextureBody(warpTexture);
 				}
 				else
@@ -1617,64 +1674,212 @@ public class AnimDefs implements TextObject
 
 		private void parseAnimatedDoorBody(AnimatedDoor animatedDoor)
 		{
-			// TODO Auto-generated method stub
+			while (currentType(Kernel.TYPE_PIC, Kernel.TYPE_ALLOWDECALS, Kernel.TYPE_OPENSOUND, Kernel.TYPE_CLOSESOUND))
+			{
+				if (matchType(Kernel.TYPE_OPENSOUND))
+				{
+					String sound;
+					if ((sound = matchName()) == null)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected sound name after \"opensound\"."));
+					animatedDoor.setOpenSound(sound);
+				}
+				else if (matchType(Kernel.TYPE_CLOSESOUND))
+				{
+					String sound;
+					if ((sound = matchName()) == null)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected sound name after \"closesound\"."));
+					animatedDoor.setCloseSound(sound);
+				}
+				else if (matchType(Kernel.TYPE_PIC))
+				{
+					String name = null;
+					Integer number = null;
+					if ((name = matchName()) == null)
+					{
+						if ((number = matchPositiveInteger()) == null)
+						{
+							throw new Lexer.Parser.Exception(getTokenInfoLine("Expected pic name or number after \"pic\"."));
+						}
+					}
+					
+					Pic pic;
+					if (name != null)
+						pic = new Pic(name);
+					else
+						pic = new Pic(number);
+					
+					animatedDoor.addPic(pic);
+				}
+				else if (matchType(Kernel.TYPE_ALLOWDECALS))
+				{
+					animatedDoor.setAllowDecals(true);
+				}
+			}
+
+			// fall back
 		}
 
-		private void parseSwitchBody(Switch swit1)
+		private void parseSwitchBody(Switch swit)
 		{
-			// TODO Auto-generated method stub
+			while (currentType(Kernel.TYPE_ON, Kernel.TYPE_OFF))
+			{
+				if (matchType(Kernel.TYPE_ON))
+				{
+					Position pos = new Position();
+					parseSwitchPosition(pos);
+					swit.setOn(pos);
+				}
+				else if (matchType(Kernel.TYPE_OFF))
+				{
+					Position pos = new Position();
+					parseSwitchPosition(pos);
+					swit.setOff(pos);
+				}
+			}
+			
+			// fall back
+		}
+		
+		private void parseSwitchPosition(Position position)
+		{
+			while (currentType(Kernel.TYPE_PIC, Kernel.TYPE_SOUND, Kernel.TYPE_TICS, Kernel.TYPE_RAND))
+			{
+				if (matchType(Kernel.TYPE_PIC))
+				{
+					String name = null;
+					Integer number = null;
+					if ((name = matchName()) == null)
+					{
+						if ((number = matchPositiveInteger()) == null)
+						{
+							throw new Lexer.Parser.Exception(getTokenInfoLine("Expected pic name or number after \"pic\"."));
+						}
+					}
+					
+					Pic pic;
+					if (name != null)
+						pic = new Pic(name);
+					else
+						pic = new Pic(number);
+					
+					position.addPic(pic);
+				}
+				else if (matchType(Kernel.TYPE_SOUND))
+				{
+					String sound;
+					if ((sound = matchName()) == null)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected sound name after \"sound\"."));
+					position.setSound(sound);
+				}
+				else if (matchType(Kernel.TYPE_TICS))
+				{
+					Integer duration;
+					if ((duration = matchPositiveInteger()) == null)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected duration tics after \"tics\"."));
+					
+					position.setDuration(duration);
+				}
+				else if (matchType(Kernel.TYPE_RAND))
+				{
+					Integer duration, durationMax;
+					if ((duration = matchPositiveInteger()) == null)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected duration tics after \"rand\"."));
+					if ((durationMax = matchPositiveInteger()) == null)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected max duration tics after duration."));
+
+					position.setDurationRand(duration, durationMax);
+				}
+			}
+			
+			// fall back
 		}
 
 		private void parseRenderTextureBody(RenderTexture renderTexture)
 		{
-			// TODO Auto-generated method stub
+			while (currentType(Kernel.TYPE_FIT))
+			{
+				if (matchType(Kernel.TYPE_FIT))
+				{
+					Integer width, height;
+					if ((width = matchPositiveInteger()) == null)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected width after \"fit\"."));
+					if ((height = matchPositiveInteger()) == null)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected height after width."));
+					
+					renderTexture.setFit(width, height);
+					
+					boolean worldPanning = matchType(Kernel.TYPE_WORLDPANNING);
+					renderTexture.setWorldPanning(worldPanning);
+				}
+			}
+			
+			// fall back
 		}
 
 		private void parseFireTextureBody(FireTexture fireTexture)
 		{
-			// TODO Auto-generated method stub
+			while (currentType(Kernel.TYPE_PALETTE, Kernel.TYPE_COLOR))
+			{
+				if (matchType(Kernel.TYPE_PALETTE))
+				{
+					Integer index;
+					if ((index = matchPositiveInteger()) == null)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected index after \"palette\"."));
+					if (index < 0 || index > 255)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Palette index is outside of the range 0-255."));
+					
+					fireTexture.addStep(new Step(index));
+				}
+				else if (matchType(Kernel.TYPE_COLOR))
+				{
+					Integer red, green, blue, alpha;
+					if ((red = matchPositiveInteger()) == null)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected red component after \"color\"."));
+					if (red < 0 || red > 255)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Red component is outside of the range 0-255."));
+
+					if ((green = matchPositiveInteger()) == null)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected green component after red component."));
+					if (green < 0 || green > 255)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Green component is outside of the range 0-255."));
+
+					if ((blue = matchPositiveInteger()) == null)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected blue component after green component."));
+					if (blue < 0 || blue > 255)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Blue component is outside of the range 0-255."));
+
+					if ((alpha = matchPositiveInteger()) == null)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected alpha component after blue component."));
+					if (alpha < 0 || alpha > 255)
+						throw new Lexer.Parser.Exception(getTokenInfoLine("Alpha component is outside of the range 0-255."));
+					
+					fireTexture.addStep(new Step(new Color(red, green, blue, alpha)));
+				}
+			}
+			
+			// fall back
 		}
 
 		private void parseWarpTextureBody(WarpTexture warpTexture)
 		{
-			// TODO Auto-generated method stub
-		}
+			boolean allowDecals;
+			allowDecals = matchType(Kernel.TYPE_ALLOWDECALS);
+			
+			if (allowDecals)
+				warpTexture.setAllowDecals(allowDecals);
+			else if (currentType(Kernel.TYPE_NUMBER))
+			{
+				Integer speed;
+				if ((speed = matchPositiveInteger()) == null)
+					throw new Lexer.Parser.Exception(getTokenInfoLine("Expected speed after name."));
 
-		private Float matchFloat()
-		{
-			if (matchType(Kernel.TYPE_DASH))
-			{
-				Float num = matchPositiveFloat();
-				if (num == null)
-					return null;
-				return -num;
+				warpTexture.setSpeed(speed);
+				
+				allowDecals = matchType(Kernel.TYPE_ALLOWDECALS);
+				warpTexture.setAllowDecals(allowDecals);
 			}
-			else
-				return matchPositiveFloat();
-		}
-	
-		private Float matchPositiveFloat()
-		{
-			if (currentType(Kernel.TYPE_NUMBER))
-			{
-				String out = currentLexeme();
-				nextToken();
-				return Float.parseFloat(out);
-			}
-			return null;
-		}
-	
-		private Integer matchInteger()
-		{
-			if (matchType(Kernel.TYPE_DASH))
-			{
-				Integer num = matchPositiveInteger();
-				if (num == null)
-					return null;
-				return -num;
-			}
-			else
-				return matchPositiveInteger();
+			
+			// fall back
 		}
 
 		private Integer matchPositiveInteger()
