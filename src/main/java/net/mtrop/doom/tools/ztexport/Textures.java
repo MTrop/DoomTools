@@ -213,13 +213,21 @@ public class Textures implements TextObject
 		return defineMap.remove(name) != null;
 	}
 	
-	@Override
-	public void readText(Reader reader) throws IOException
+	/**
+	 * Clears all of the entries in this object.
+	 */
+	public void clear()
 	{
 		nameMap.clear();
 		entryList.clear();
 		hiResMap.clear();
 		defineMap.clear();
+	}
+	
+	@Override
+	public void readText(Reader reader) throws IOException
+	{
+		clear();
 		try {
 			(new Parser(this, reader)).startParse();
 		} catch (Exception e) {
@@ -929,6 +937,7 @@ public class Textures implements TextObject
 		private static final int TYPE_COMMA = 0;
 		private static final int TYPE_LBRACE = 1;
 		private static final int TYPE_RBRACE = 2;
+		private static final int TYPE_DASH = 3;
 
 		private static final int TYPE_OPTIONAL = 5;
 		private static final int TYPE_TEXTURE = 6;
@@ -983,6 +992,7 @@ public class Textures implements TextObject
 			addDelimiter(",", TYPE_COMMA);
 			addDelimiter("{", TYPE_LBRACE);
 			addDelimiter("}", TYPE_RBRACE);
+			addDelimiter("-", TYPE_DASH);
 
 			addCommentDelimiter("/*", "*/");
 			addCommentLineDelimiter("//");
@@ -1092,9 +1102,9 @@ public class Textures implements TextObject
 			Integer width, height;
 			if ((name = matchName()) == null)
 				throw new Lexer.Parser.Exception(getTokenInfoLine("Expected name after \"define\"."));
-			if ((width = matchInteger()) == null)
+			if ((width = matchPositiveInteger()) == null)
 				throw new Lexer.Parser.Exception(getTokenInfoLine("Expected scale width after \"define\"."));
-			if ((height = matchInteger()) == null)
+			if ((height = matchPositiveInteger()) == null)
 				throw new Lexer.Parser.Exception(getTokenInfoLine("Expected scale height after scale width."));
 			
 			textures.addDefine(name, width, height);
@@ -1112,13 +1122,13 @@ public class Textures implements TextObject
 			if (!matchType(Kernel.TYPE_COMMA))
 				throw new Lexer.Parser.Exception(getTokenInfoLine("Expected \",\" after name."));
 			
-			if ((width = matchInteger()) == null)
+			if ((width = matchPositiveInteger()) == null)
 				throw new Lexer.Parser.Exception(getTokenInfoLine("Expected width."));
 			
 			if (!matchType(Kernel.TYPE_COMMA))
 				throw new Lexer.Parser.Exception(getTokenInfoLine("Expected \",\" after width."));
 
-			if ((height = matchInteger()) == null)
+			if ((height = matchPositiveInteger()) == null)
 				throw new Lexer.Parser.Exception(getTokenInfoLine("Expected height."));
 
 			Entry entry = textures.createEntry(name, type, optional, width, height);
@@ -1222,12 +1232,12 @@ public class Textures implements TextObject
 					matchBlend(component);
 					
 					if (matchType(Kernel.TYPE_COMMA))
-						if ((component.blendAlpha = matchFloat()) == null)
+						if ((component.blendAlpha = matchPositiveFloat()) == null)
 							throw new Lexer.Parser.Exception(getTokenInfoLine("Expected blend alpha after \",\"."));
 				}
 				else if (matchType(Kernel.TYPE_ALPHA))
 				{
-					if ((component.alpha = matchFloat()) == null)
+					if ((component.alpha = matchPositiveFloat()) == null)
 						throw new Lexer.Parser.Exception(getTokenInfoLine("Expected alpha value."));
 				}
 				else if (matchType(Kernel.TYPE_STYLE))
@@ -1280,7 +1290,7 @@ public class Textures implements TextObject
 			else if (matchType(Kernel.TYPE_DESATURATE))
 			{
 				out.type = TranslationType.DESATURATE;
-				if ((out.index = matchInteger()) == null)
+				if ((out.index = matchPositiveInteger()) == null)
 					throw new Lexer.Parser.Exception(getTokenInfoLine("Expected amount after \"desaturate\"."));
 				else if (out.index < 1 || out.index > 31)
 					throw new Lexer.Parser.Exception(getTokenInfoLine("Expected amount between 1 and 31 (inclusive)."));
@@ -1288,7 +1298,7 @@ public class Textures implements TextObject
 			else if (currentType(Kernel.TYPE_NUMBER))
 			{
 				out.type = TranslationType.INDEX;
-				if ((out.index = matchInteger()) == null)
+				if ((out.index = matchPositiveInteger()) == null)
 					throw new Lexer.Parser.Exception(getTokenInfoLine("Expected index after \"translation\"."));
 			}
 			else if (currentType(Kernel.TYPE_STRING, Kernel.TYPE_IDENTIFIER))
@@ -1337,6 +1347,19 @@ public class Textures implements TextObject
 
 		private Float matchFloat()
 		{
+			if (matchType(Kernel.TYPE_DASH))
+			{
+				Float num = matchPositiveFloat();
+				if (num == null)
+					return null;
+				return -num;
+			}
+			else
+				return matchPositiveFloat();
+		}
+	
+		private Float matchPositiveFloat()
+		{
 			if (currentType(Kernel.TYPE_NUMBER))
 			{
 				String out = currentLexeme();
@@ -1347,6 +1370,19 @@ public class Textures implements TextObject
 		}
 
 		private Integer matchInteger()
+		{
+			if (matchType(Kernel.TYPE_DASH))
+			{
+				Integer num = matchPositiveInteger();
+				if (num == null)
+					return null;
+				return -num;
+			}
+			else
+				return matchPositiveInteger();
+		}
+
+		private Integer matchPositiveInteger()
 		{
 			if (currentType(Kernel.TYPE_NUMBER))
 			{
