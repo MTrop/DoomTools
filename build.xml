@@ -93,7 +93,8 @@
 		net.mtrop.doom.tools.struct.util,
 		net.mtrop.doom.tools.wadmerge,
 		net.mtrop.doom.tools.wadscript,
-		net.mtrop.doom.tools.wtexport
+		net.mtrop.doom.tools.wtexport,
+		net.mtrop.doom.tools.ztexport
 		"
 	/>
 	
@@ -117,6 +118,7 @@
 	<property name="dimgconv.version" value="${build.version}" />
 	<property name="doommake.version" value="${build.version}" />
 	<property name="doomfetch.version" value="${build.version}" />
+	<property name="ztexport.version" value="${build.version}" />
 
 	
 	<!-- Filenames -->
@@ -195,6 +197,7 @@
 		<echo file="${build.versions.dir}/dimgconv.version" message="${dimgconv.version}" />
 		<echo file="${build.versions.dir}/doommake.version" message="${doommake.version}" />
 		<echo file="${build.versions.dir}/doomfetch.version" message="${doomfetch.version}" />
+		<echo file="${build.versions.dir}/ztexport.version" message="${ztexport.version}" />
 	</target>
 
 	<target name="compile.noupdate" depends="init.other" if="noupdate.message">
@@ -368,6 +371,9 @@
 		<!-- WTexport -->
 		<shell-cmd  name="wtexport"        todir="${build.dir}/shell/cmd"  options="${jvm.options.common}" mainclass="net.mtrop.doom.tools.WTExportMain" />
 		<shell-bash name="wtexport"        todir="${build.dir}/shell/bash" options="${jvm.options.common}" mainclass="net.mtrop.doom.tools.WTExportMain" />
+		<!-- ZTexport -->
+		<shell-cmd  name="ztexport"        todir="${build.dir}/shell/cmd"  options="${jvm.options.common}" mainclass="net.mtrop.doom.tools.ZTExportMain" />
+		<shell-bash name="ztexport"        todir="${build.dir}/shell/bash" options="${jvm.options.common}" mainclass="net.mtrop.doom.tools.ZTExportMain" />
 		<!-- WadScript -->
 		<shell-cmd  name="wadscript"       todir="${build.dir}/shell/cmd"  options="${jvm.options.common}" mainclass="net.mtrop.doom.tools.WadScriptMain" />
 		<shell-bash name="wadscript"       todir="${build.dir}/shell/bash" options="${jvm.options.common}" mainclass="net.mtrop.doom.tools.WadScriptMain" />

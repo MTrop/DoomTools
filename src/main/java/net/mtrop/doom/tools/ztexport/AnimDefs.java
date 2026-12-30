@@ -22,6 +22,8 @@ import com.blackrook.rookscript.struct.HashDequeMap;
 
 import net.mtrop.doom.object.TextObject;
 import net.mtrop.doom.struct.Lexer;
+import net.mtrop.doom.texture.Animated;
+import net.mtrop.doom.texture.Switches;
 import net.mtrop.doom.tools.ztexport.AnimDefs.FireTexture.Step;
 import net.mtrop.doom.tools.ztexport.AnimDefs.Switch.Position;
 
@@ -59,6 +61,16 @@ public class AnimDefs implements TextObject
 		this.noTrimTextures = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
 		
 		this.textureEntryPicMap = new HashDequeMap<>();
+	}
+	
+	public void mergeFrom(Animated animated)
+	{
+		// TODO: Finish this.
+	}
+	
+	public void mergeFrom(Switches switches)
+	{
+		// TODO: Finish this.
 	}
 	
 	/**

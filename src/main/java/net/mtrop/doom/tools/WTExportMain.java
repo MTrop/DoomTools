@@ -268,7 +268,7 @@ public final class WTExportMain
 		{
 			this.options = options;
 			this.baseUnit = null;
-			this.wadPriority = new LinkedList<WadUnit>();
+			this.wadPriority = new LinkedList<>();
 			this.textureSet = new HashSet<>();
 			this.flatSet = new HashSet<>();
 			this.textureList = new ArrayList<>();

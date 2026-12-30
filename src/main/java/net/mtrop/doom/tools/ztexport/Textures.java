@@ -241,6 +241,7 @@ public class Textures implements TextObject
 		for (Map.Entry<String, String> s : hiResMap.entrySet())
 		{
 			writer.append("remap").append(" ").append(s.getKey()).append(" ").append(s.getValue()).append('\n');
+			writer.flush();
 		}
 
 		for (Map.Entry<String, Map.Entry<Integer, Integer>> s : defineMap.entrySet())
@@ -248,12 +249,14 @@ public class Textures implements TextObject
 			writer.append("define").append(" ").append(s.getKey()).append(" ")
 				.append(String.valueOf(s.getValue().getKey())).append(" ")
 				.append(String.valueOf(s.getValue().getValue())).append('\n');
+			writer.flush();
 		}
 		
 		for (Entry entry : entryList)
 		{
 			entry.writeTo(writer);
 			writer.append("\n");
+			writer.flush();
 		}
 	}
 	

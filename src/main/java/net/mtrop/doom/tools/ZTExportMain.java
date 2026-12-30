@@ -7,6 +7,7 @@ package net.mtrop.doom.tools;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -14,51 +15,38 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.PrintStream;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import java.io.Reader;
+import java.nio.charset.Charset;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.Callable;
-import java.util.regex.Pattern;
 import java.util.zip.ZipException;
 import java.util.zip.ZipOutputStream;
 
 import net.mtrop.doom.DoomPK3;
 import net.mtrop.doom.Wad;
 import net.mtrop.doom.WadFile;
-import net.mtrop.doom.exception.TextureException;
 import net.mtrop.doom.exception.WadException;
 import net.mtrop.doom.object.BinaryObject;
-import net.mtrop.doom.struct.io.SerializerUtils;
-import net.mtrop.doom.texture.Animated;
-import net.mtrop.doom.texture.CommonTexture;
-import net.mtrop.doom.texture.CommonTextureList;
-import net.mtrop.doom.texture.DoomTextureList;
-import net.mtrop.doom.texture.PatchNames;
-import net.mtrop.doom.texture.StrifeTextureList;
-import net.mtrop.doom.texture.Switches;
-import net.mtrop.doom.texture.TextureSet;
-import net.mtrop.doom.texture.TextureSet.Texture;
+import net.mtrop.doom.object.TextObject;
+import net.mtrop.doom.struct.trie.CaseInsensitiveTrieMap;
 import net.mtrop.doom.tools.common.Utility;
 import net.mtrop.doom.tools.exception.OptionParseException;
 import net.mtrop.doom.tools.gui.DoomToolsGUIMain;
 import net.mtrop.doom.tools.gui.DoomToolsGUIMain.ApplicationNames;
-import net.mtrop.doom.tools.struct.util.FileUtils;
 import net.mtrop.doom.tools.struct.util.IOUtils;
 import net.mtrop.doom.tools.struct.util.ObjectUtils;
-import net.mtrop.doom.tools.wtexport.TextureTables;
-import net.mtrop.doom.util.NameUtils;
-import net.mtrop.doom.util.TextureUtils;
+import net.mtrop.doom.tools.ztexport.AnimDefs;
+import net.mtrop.doom.tools.ztexport.Textures;
 
 /**
- * Main class for TexMove.
+ * Main class for ZTEXport.
  * @author Matthew Tropiano
  */
 public final class ZTExportMain
@@ -76,7 +64,7 @@ public final class ZTExportMain
 	public static final String SWITCH_HELP1 = "--help";
 	public static final String SWITCH_HELP2 = "-h";
 	public static final String SWITCH_VERSION = "--version";
-	public static final String SWITCH_BASE1 = "--base-wad";
+	public static final String SWITCH_BASE1 = "--base-source";
 	public static final String SWITCH_BASE2 = "-b";
 	public static final String SWITCH_OUTPUT1 = "--output";
 	public static final String SWITCH_OUTPUT2 = "-o";
@@ -244,9 +232,67 @@ public final class ZTExportMain
 		/** Options. */
 		private Options options;
 
+		/** Base Unit. */
+		private Unit baseUnit;
+		/** WAD priority queue. */
+		private List<Unit> wadPriority;
+
+		/** List of texture names (need this list because order matters). */
+		private List<String> textureList; 
+		/** List of flat names (need this list because order matters). */
+		private List<String> flatList; 
+		/** Set of texture names (dupe test). */
+		private Set<String> textureSet; 
+		/** Set of flat names (dupe test). */
+		private Set<String> flatSet; 
+
 		private Context(Options options)
 		{
 			this.options = options;
+			this.wadPriority = new LinkedList<>();
+			this.textureSet = new HashSet<>();
+			this.flatSet = new HashSet<>();
+			this.textureList = new ArrayList<>();
+			this.flatList = new ArrayList<>();
+		}
+
+		private boolean scanFile(File sourceFile, boolean isBase)
+		{
+			try {
+				if (Wad.isWAD(sourceFile))
+				{
+					return scanWAD(sourceFile, isBase);
+				}
+				else if (sourceFile.isDirectory())
+				{
+					return scanDir(sourceFile, isBase);
+				}
+				else
+				{
+					return scanPK3(sourceFile, isBase);
+				}
+			} catch (IOException e) {
+				options.errf("ERROR: Could not open %s.\n", sourceFile.getPath());
+				return false;
+			}
+		}
+
+		private boolean scanWAD(File sourceFile, boolean isBase)
+		{
+			// TODO Auto-generated method stub
+			return false;
+		}
+
+		private boolean scanDir(File sourceFile, boolean isBase)
+		{
+			// TODO Auto-generated method stub
+			return false;
+		}
+
+		private boolean scanPK3(File sourceFile, boolean isBase)
+		{
+			// TODO Auto-generated method stub
+			return false;
 		}
 
 		private void readAndAddTextures(String t)
@@ -328,18 +374,64 @@ public final class ZTExportMain
 		}
 
 		/** 
+		 * Attempts to open an existing directory.
+		 * @param f the directory path.
+		 * @return the open DoomPK3.
+		 */
+		private DoomDirectory openDirectory(File f)
+		{
+			try {
+				if (f.exists())
+					return new DoomDirectory(f);
+				else
+				{
+					options.printf("ERROR: \"%s\" could not be opened.\n", f.getPath());
+					return null;
+				}
+			} catch (SecurityException e) {
+				options.printf("ERROR: \"%s\" could not be read. Access denied.\n", f.getPath());
+				return null;
+			}
+		}
+		
+		/** 
+		 * Attempts to open an existing PK3 file.
+		 * @param f the file path.
+		 * @return the open DoomPK3.
+		 */
+		private DoomPK3 openPK3File(File f)
+		{
+			try {
+				if (f.exists())
+					return new DoomPK3(f);
+				else
+				{
+					options.printf("ERROR: \"%s\" could not be opened.\n", f.getPath());
+					return null;
+				}
+			} catch (SecurityException e) {
+				options.printf("ERROR: \"%s\" could not be read. Access denied.\n", f.getPath());
+				return null;
+			} catch (ZipException e) {
+				options.printf("ERROR: \"%s\" is not a PK3 file.\n", f.getPath());
+				return null;
+			} catch (IOException e) {
+				options.printf("ERROR: \"%s\" could not be read.\n", f.getPath());
+				return null;
+			}
+		}
+		
+		/** 
 		 * Attempts to open an existing WAD file.
 		 * @param f the file path.
 		 * @param create if true, create it if it does not exist.
-		 * @return the created, open WadFile.
+		 * @return the open WadFile.
 		 */
-		private WadFile openWadFile(File f, boolean create)
+		private WadFile openWadFile(File f)
 		{
 			try {
 				if (f.exists())
 					return new WadFile(f);
-				else if (create)
-					return WadFile.createWadFile(f);
 				else
 				{
 					options.printf("ERROR: \"%s\" could not be opened.\n", f.getPath());
@@ -499,8 +591,16 @@ public final class ZTExportMain
 				}
 			}
 
-			/* STEP 1 : Scan all incoming WADs/PK3s so we know where crap is. */
+			/* STEP 1 : Scan all incoming WADs/PK3s/Directories so we know where crap is. */
 			
+			// scan base.
+			if (!scanFile(options.baseSource, true))
+				return ERROR_BAD_FILE;
+			
+			// scan others. 
+			for (String f : options.filePaths)
+				if (!scanFile(new File(f), false))
+					return ERROR_BAD_FILE;
 		
 			/* STEP 2 : Compile list of what we want. */
 		
@@ -522,29 +622,31 @@ public final class ZTExportMain
 	
 	private static class ExportSet
 	{
-		private Set<String> patchHash;
-		private Set<String> flatHash;
-		private Set<String> textureHash;
+		private Set<String> patchSet;
+		private Set<String> flatSet;
+		private Set<String> textureSet;
 		
-		private TextureSet textureSet;
 		private List<EntryData> patchData;
 		private List<EntryData> flatData;
 		private List<EntryData> textureData;
-		private Animated animatedData;
-		private Switches switchesData;
+		private List<EntryData> hiDefData;
+		
+		private AnimDefs animDefs;
+		private Textures textures;
 		
 		public ExportSet()
 		{
-			this.flatHash = new HashSet<>();
-			this.patchHash = new HashSet<>();
-			this.textureHash = new HashSet<>();
+			this.patchSet = new HashSet<>();
+			this.flatSet = new HashSet<>();
+			this.textureSet = new HashSet<>();
 			
-			this.textureSet = null;
 			this.patchData = new ArrayList<EntryData>();
 			this.flatData = new ArrayList<EntryData>();
 			this.textureData = new ArrayList<EntryData>();
-			this.animatedData = new Animated();
-			this.switchesData = new Switches();
+			this.hiDefData = new ArrayList<EntryData>();
+			
+			this.animDefs = new AnimDefs();
+			this.textures = new Textures();
 		}
 	}
 	
@@ -572,77 +674,270 @@ public final class ZTExportMain
 	 * A WAD-Texture unit that is stored in a queue
 	 * for figuring out from where textures should be extracted.
 	 */
-	private static class Unit
+	private static abstract class Unit
 	{
 		/** File path. */
-		File file; 
+		protected File file; 
 
-		/** Names in TEXTURE1/2. */
-		Set<String> textureNames;
+		/** Names in source. */
+		protected Set<String> textureNames;
 		
-		/** Patch ENTRY indices. */
-		HashMap<String, Integer> patchIndices; 		
-		/** Flat ENTRY indices. */
-		HashMap<String, Integer> flatIndices;
-		/** Namespace texture ENTRY indices. */
-		HashMap<String, Integer> textureIndices; 
+		/** AnimDefs accumulation. */
+		protected AnimDefs animdefs;
+		/** Textures accumulation. */
+		protected Textures textures;
 
-		/** Animated texture map. */
-		HashMap<String, String[]> animatedTexture;
-		/** Animated texture map. */
-		HashMap<String, String[]> animatedFlat;
-		/** Switches map. */
-		HashMap<String, String> switchMap;
-
-		// NOTE: The following lists are NOT sorted for a reason.
-		// In order to grab the correct textures between the indices of the Animated
-		// textures, the order must be preserved ALWAYS!
-
-		// In the future, there should maybe be a better type of check to speed some things
-		// up, but I'm leaving it for now since I'm really f'in tired and it works. -MTrop
-		
 		/** Texture names. */
-		List<String> textureList;
+		protected List<String> textureList;
 		/** Flat names. */
-		List<String> flatList;
+		protected List<String> flatList;
 		
-		Animated animated;
-		Switches switches;
-
-		private Unit()
+		Unit(String path)
 		{
-			this.textureNames = null;
-
-			this.patchIndices = new HashMap<String, Integer>();
-			this.flatIndices = new HashMap<String, Integer>();
-			this.textureIndices = new HashMap<String, Integer>();
+			this.file = new File(path);
 			
-			this.animatedTexture = new HashMap<String, String[]>();
-			this.animatedFlat = new HashMap<String, String[]>();
-			this.switchMap = new HashMap<String, String>();
+			this.textureNames = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+
+			this.animdefs = new AnimDefs();
+			this.textures = new Textures();
 			
 			this.textureList = new ArrayList<>();
 			this.flatList = new ArrayList<>();
-			this.animated = new Animated();
-			this.switches = new Switches();
+		}
+
+		public abstract byte[] getPatchData(String name);
+
+		public abstract byte[] getFlatData(String name);
+
+		public abstract byte[] getTextureData(String name);
+
+		public abstract byte[] getHiResData(String name);
+	}
+	
+	public static class WadUnit extends Unit
+	{
+		/** Patch entries. */
+		protected HashMap<String, Integer> patchEntries; 		
+		/** Flat entries. */
+		protected HashMap<String, Integer> flatEntries;
+		/** Texture entries. */
+		protected HashMap<String, Integer> textureEntries; 
+		/** Hi-res texture entries. */
+		protected HashMap<String, Integer> hiResEntries; 
+
+		WadUnit(WadFile file)
+		{
+			super(file.getFilePath());
+			this.patchEntries = new HashMap<>();
+			this.flatEntries = new HashMap<>();
+			this.textureEntries = new HashMap<>();
+			this.hiResEntries = new HashMap<>();
 		}
 		
-		private static Unit create(WadFile file)
+	}
+
+	public static class PK3Unit extends Unit
+	{
+		/** Patch entries. */
+		protected HashMap<String, String> patchEntries; 		
+		/** Flat entries. */
+		protected HashMap<String, String> flatEntries;
+		/** Texture entries. */
+		protected HashMap<String, String> textureEntries; 
+		/** Hi-res texture entries. */
+		protected HashMap<String, String> hiResEntries; 
+
+		PK3Unit(DoomPK3 file)
 		{
-			Unit out = new Unit();
-			out.file = new File(file.getFilePath());
-			return out;
+			super(file.getFilePath());
+			this.patchEntries = new HashMap<>();
+			this.flatEntries = new HashMap<>();
+			this.textureEntries = new HashMap<>();
+			this.hiResEntries = new HashMap<>();
 		}
 		
-		private static Unit create(DoomPK3 file)
+	}
+
+	public static class DirectoryUnit extends Unit
+	{
+		/** Patch entries. */
+		protected HashMap<String, String> patchEntries; 		
+		/** Flat entries. */
+		protected HashMap<String, String> flatEntries;
+		/** Texture entries. */
+		protected HashMap<String, String> textureEntries; 
+		/** Hi-res texture entries. */
+		protected HashMap<String, String> hiResEntries; 
+
+		DirectoryUnit(File file)
 		{
-			Unit out = new Unit();
-			out.file = new File(file.getFilePath());
-			return out;
+			super(file.getPath());
+			this.patchEntries = new HashMap<>();
+			this.flatEntries = new HashMap<>();
+			this.textureEntries = new HashMap<>();
+			this.hiResEntries = new HashMap<>();
+		}
+		
+	}
+
+	/**
+	 * An indexed directory.
+	 */
+	public static class DoomDirectory
+	{
+		/** File path. */
+		private File directory;
+		/** Map of directories and lists of internal files. */
+		private CaseInsensitiveTrieMap<File> entryTable;
+		
+		public DoomDirectory(File dir)
+		{
+			this.directory = dir;
+			refreshEntries();
+		}
+
+		/**
+		 * Refreshes the entry lists, if ZIP contents changed.
+		 */
+		public final void refreshEntries()
+		{
+			CaseInsensitiveTrieMap<File> entryList = new CaseInsensitiveTrieMap<>();
+			
+			File[] files = directory.listFiles();
+			Deque<File> fileQueue = new LinkedList<>();
+			for (int i = 0; i < files.length; i++)
+				fileQueue.add(files[i]);
+				
+			while (!fileQueue.isEmpty())
+			{
+				File file = fileQueue.pollFirst();
+				String path = file.getPath();
+				entryList.put(path.substring(directory.getPath().length() + 1, path.length()).replace("\\", "/"), file);
+			}
+			this.entryTable = entryList;
+		}
+
+		/**
+		 * Returns a list of all entries that start with a type of key.
+		 * This is treated case-insensitively.
+		 * @param key the start of an entry.
+		 * @return an array of entry names starting with the key string.  
+		 */
+		public List<String> getEntriesStartingWith(String key)
+		{
+			List<String> outList = new ArrayList<String>();
+			entryTable.getKeysAfterKey(key, outList);
+			return outList;
+		}
+
+		private File getEntry(String entryName)
+		{
+			return entryTable.get(entryName);
+		}
+		
+		/**
+		 * Checks if this Wad contains a particular entry.
+		 * <p>The name is case-insensitive.
+		 * @param entryName the name of the entry.
+		 * @return true if so, false if not.
+		 */
+		public boolean contains(String entryName)
+		{
+			return getEntry(entryName) != null;
+		}
+
+		/**
+		 * Gets the data in one entry in the PK3 by entry name (path and all).
+		 * @param entryName the entry to extract and return as a byte array.
+		 * @return a byte array of the entry's data, or null if the entry doesn't exist.
+		 * @throws IOException if a read error occurs.
+		 * @throws ZipException if a ZIP format error has occurred
+		 * @throws IllegalStateException if the zip file has been closed 
+		 */
+		public byte[] getData(String entryName) throws IOException
+		{
+			File entry = getEntry(entryName);
+			return entry != null ? IOUtils.getBinaryContents(entry) : null;
+		}
+
+		/**
+		 * Gets the data in one entry in the PK3 as an input stream by entry name (path and all).
+		 * @param entryName the entry to extract and return as a byte array.
+		 * @return an InputStream of the entry's data, or null if the entry doesn't exist.
+		 * @throws IOException if a read error occurs. 
+		 * @throws ZipException if a ZIP format error has occurred
+		 * @throws IllegalStateException if the zip file has been closed 
+		 */
+		public InputStream getInputStream(String entryName) throws IOException
+		{
+			File entry = getEntry(entryName);
+			return entry != null ? new FileInputStream(entry) : null;
+		}
+		
+		/**
+		 * Retrieves a Reader for a particular entry as a decoded stream of characters.
+		 * <p>The name is case-insensitive.
+		 * @param entryName the name of the entry to find.
+		 * @param charset the source charset.
+		 * @return a Reader for reading the character stream, or null if the entry doesn't exist.
+		 * @throws IOException if the data couldn't be retrieved.
+		 * @throws ZipException if a ZIP format error has occurred
+		 * @throws IllegalStateException if the zip file has been closed 
+		 * @throws NullPointerException if <code>entryName</code> is <code>null</code>.
+		 * @see BinaryObject#create(Class, byte[])
+		 */
+		public Reader getReader(String entryName, Charset charset) throws IOException
+		{
+			InputStream in = getInputStream(entryName);
+			return in != null ? new BufferedReader(new InputStreamReader(in, charset)) : null;
+		}
+
+		/**
+		 * Retrieves the data of the first occurrence of a particular entry as an interpreted text-originating object.
+		 * <p>The name is case-insensitive.
+		 * @param <TO> the result type.
+		 * @param entryName the name of the entry to find.
+		 * @param charset the source charset encoding.
+		 * @param type the object type to convert the text data to.
+		 * @return the data, decoded, or null if the entry doesn't exist.
+		 * @throws IOException if the data couldn't be retrieved or the entry's offsets breach the file extents.
+		 * @throws ZipException if a ZIP format error has occurred
+		 * @throws IllegalStateException if the zip file has been closed 
+		 * @throws NullPointerException if <code>entryName</code> is <code>null</code>.
+		 * @see TextObject#read(Class, Reader)
+		 */
+		public <TO extends TextObject> TO getTextDataAs(String entryName, Charset charset, Class<TO> type) throws IOException
+		{
+			if (!contains(entryName))
+				return null;
+			
+			try (Reader reader = getReader(entryName, charset))
+			{
+				return TextObject.read(type, reader);
+			}
+		}
+
+		/**
+		 * Retrieves the data for a particular entry as a deserialized lump.
+		 * <p>The name is case-insensitive.
+		 * @param <BO> a type that extends BinaryObject.
+		 * @param entryName the name of the entry to find.
+		 * @param type the class type to deserialize into.
+		 * @return the data, deserialized, or null if the entry doesn't exist.
+		 * @throws IOException if the data couldn't be retrieved.
+		 * @throws ZipException if a ZIP format error has occurred
+		 * @throws IllegalStateException if the zip file has been closed 
+		 * @throws NullPointerException if <code>entryName</code> is <code>null</code>.
+		 * @see BinaryObject#create(Class, byte[])
+		 */
+		public <BO extends BinaryObject> BO getDataAs(String entryName, Class<BO> type) throws IOException
+		{
+			byte[] data = getData(entryName);
+			return data != null ? BinaryObject.create(type, data) : null;
 		}
 
 	}
-	
+
 	/**
 	 * Reads command line arguments and sets options.
 	 * @param out the standard output print stream.
@@ -824,32 +1119,27 @@ public final class ZTExportMain
 		out.println("                          uses WTexScan to generate the list.");
 		out.println();
 		out.println("[files]:");
-		out.println("    <filenames>           A valid WAD file (that contains the textures to");
-		out.println("                          extract). Accepts wildcards for multiple WAD files.");
+		out.println("    <filenames>           A valid PK3 file or directory (that contains the");
+		out.println("                          textures to extract). Accepts wildcards for multiple");
+		out.println("                          PK3 files.");
 		out.println();
-		out.println("    --base-wad [base]     The WAD file to use for reference for extraction.");
-		out.println("    -b [base]             Any texture resources found in this file are NOT");
-		out.println("                          extracted, except for the TEXTUREx and PNAMES lumps");
-		out.println("                          to use as a base. (Usually an IWAD)");
+		out.println("    --base-source [base]  The PK3/WAD file or directory to use for reference");
+		out.println("    -b [base]             for extraction. Any texture resources found in this");
+		out.println("                          file are NOT extracted.");
 		out.println();
-		out.println("    --output [wad]        The output WAD file.");
+		out.println("    --output [wad]        The output PK3 file.");
 		out.println("    -o [wad]");
 		out.println();
-		out.println("    --create              If specified, the specified output WAD file is");
-		out.println("    -c                    created, TEXTUREx and PNAMES lumps are overwritten, and the");
-		out.println("                          extracted contents are APPENDED to it. If the output");
-		out.println("                          file already exists, it is replaced COMPLETELY");
-		out.println("                          (be careful)!");
+		out.println("    --create              If specified, the specified output PK3 file is");
+		out.println("    -c                    created. If the output file already exists, it");
+		out.println("                          is replaced COMPLETELY (be careful)!");
 		out.println();
-		out.println("    --add                 If specified, if the output WAD exists, the target's");
-		out.println("    -a                    TEXTUREx and PNAMES lumps are overwritten, and the");
-		out.println("                          extracted contents are APPENDED to it. If the WAD");
-		out.println("                          does not exist, it is created.");
+		out.println("    --add                 If specified, if the output PK3 exists, the target");
+		out.println("    -a                    is reopened, and the extracted contents are");
+		out.println("                          APPENDED to it. If the PK3 does not exist, it is");
+		out.println("                          created.");
 		out.println();
 		out.println("[switches]:");
-		out.println("    --null-texture [tex]  If specified, the next argument is the null");
-		out.println("                          texture that is always sorted first.");
-		out.println();
 		out.println("    --no-animated         If specified, do not include other textures in");
 		out.println("                          a texture's animation sequence, and ignore ANIMATED");
 		out.println("                          lumps.");
