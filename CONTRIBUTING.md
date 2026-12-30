@@ -43,3 +43,5 @@ To contribute to this project, you must follow the Code of Conduct and Coding St
 
 9. Your code must be compatible with the license of this project, and be written with the understanding that it will be published under this project's license.  
 
+10. Use of AI in drafting Pull Requests is *discouraged*, as it will potentially muddle the codebase with code that cannot be vouched for in terms of license-ability (see point **9**). It also can potentially create incongruencies in how code is formatted or code that does not fit the style and flow of existing code, making reviews laborious. Ultimately, the code maintainer will have final say in what makes it in or not, but writing code this way will work against its inclusion.  
+
