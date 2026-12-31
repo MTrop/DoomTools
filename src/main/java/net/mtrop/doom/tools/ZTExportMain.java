@@ -28,6 +28,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.Callable;
 import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
 import java.util.zip.ZipException;
 import java.util.zip.ZipOutputStream;
 
@@ -325,23 +326,23 @@ public final class ZTExportMain
 			}
 
 			options.println("    Scanning patch entries...");
-			if (!scanWADNamespace("P", "PP", PATCH_MARKER, unit, wf, unit.patchEntries, null))
+			if (!scanWADNamespace("P", "PP", PATCH_MARKER, unit, wf, unit.patchNamespaceEntries, null))
 				return false;
-			if (!scanWADNamespace("PP", "P", null, unit, wf, unit.patchEntries, null))
+			if (!scanWADNamespace("PP", "P", null, unit, wf, unit.patchNamespaceEntries, null))
 				return false;
-			options.printf("        %d patches.\n", unit.patchEntries.size());
+			options.printf("        %d patches.\n", unit.patchNamespaceEntries.size());
 			options.println("    Scanning flat entries...");
-			if (!scanWADNamespace("F", "FF", FLAT_MARKER, unit, wf, unit.flatEntries, unit.flatList))
+			if (!scanWADNamespace("F", "FF", FLAT_MARKER, unit, wf, unit.flatNamespaceEntries, unit.flatList))
 				return false;
-			if (!scanWADNamespace("FF", "F", null, unit, wf, unit.flatEntries, unit.flatList))
+			if (!scanWADNamespace("FF", "F", null, unit, wf, unit.flatNamespaceEntries, unit.flatList))
 				return false;
-			options.printf("        %d flats.\n", unit.flatEntries.size());
+			options.printf("        %d flats.\n", unit.flatNamespaceEntries.size());
 			options.println("    Scanning texture namespace entries...");
 			if (!scanWADNamespace("TX", null, null, unit, wf, unit.textureNamespaceEntries, unit.textureList))
 				return false;
 			options.printf("        %d namespace textures.\n", unit.textureNamespaceEntries.size());
 			options.println("    Scanning hi-res entries...");
-			if (!scanWADNamespace("HI", null, null, unit, wf, unit.hiResEntries, null))
+			if (!scanWADNamespace("HI", null, null, unit, wf, unit.hiResNamespaceEntries, null))
 				return false;
 			options.printf("        %d hi-res textures.\n", unit.textureNamespaceEntries.size());
 			
@@ -465,19 +466,19 @@ public final class ZTExportMain
 			PK3Unit unit = new PK3Unit(pk3);
 			
 			options.println("    Scanning patch entries...");
-			if (!scanPK3Path("patches/", unit, pk3, unit.patchEntries, null))
+			if (!scanPK3Path("patches/", pk3, unit.patchNamespaceEntries, null))
 				return false;
-			options.printf("        %d patches.\n", unit.patchEntries.size());
+			options.printf("        %d patches.\n", unit.patchNamespaceEntries.size());
 			options.println("    Scanning flat entries...");
-			if (!scanPK3Path("flats/", unit, pk3, unit.flatEntries, unit.flatList))
+			if (!scanPK3Path("flats/", pk3, unit.flatNamespaceEntries, unit.flatList))
 				return false;
-			options.printf("        %d flats.\n", unit.flatEntries.size());
+			options.printf("        %d flats.\n", unit.flatNamespaceEntries.size());
 			options.println("    Scanning texture namespace entries...");
-			if (!scanPK3Path("textures/", unit, pk3, unit.textureNamespaceEntries, unit.textureList))
+			if (!scanPK3Path("textures/", pk3, unit.textureNamespaceEntries, unit.textureList))
 				return false;
 			options.printf("        %d namespace textures.\n", unit.textureNamespaceEntries.size());
 			options.println("    Scanning hi-res entries...");
-			if (!scanPK3Path("hires/", unit, pk3, unit.hiResEntries, null))
+			if (!scanPK3Path("hires/", pk3, unit.hiResNamespaceEntries, null))
 				return false;
 			options.printf("        %d hi-res textures.\n", unit.textureNamespaceEntries.size());
 			
@@ -542,16 +543,123 @@ public final class ZTExportMain
 			return true;
 		}
 
-		private boolean scanPK3Path(String string, PK3Unit unit, DoomPK3 pk3, HashMap<String, String> hiResEntries, List<String> list)
+		private boolean scanPK3Path(String prefix, DoomPK3 pk3, HashMap<String, String> entries, List<String> list)
 		{
-			// TODO Auto-generated method stub
-			return false;
+			List<String> pk3Entries = pk3.getEntriesStartingWith(prefix);
+			for (String path : pk3Entries)
+			{
+				String e = DoomPK3.getEntryName(pk3.getEntry(path));
+				if (!entries.containsKey(e))
+				{
+					entries.put(e, path);
+					if (list != null)
+						list.add(e);
+				}
+			}
+			return true;
 		}
 
 		private boolean scanDir(File sourceFile, boolean isBase)
 		{
-			// TODO Auto-generated method stub
-			return false;
+			options.printf("Scanning %s...\n", sourceFile.getPath());
+			DoomDirectory dir = openDirectory(sourceFile);
+			if (dir == null)
+				return false;
+			
+			DirectoryUnit unit = new DirectoryUnit(dir);
+			
+			options.println("    Scanning patch entries...");
+			if (!scanDirPath("patches/", dir, unit.patchNamespaceEntries, null))
+				return false;
+			options.printf("        %d patches.\n", unit.patchNamespaceEntries.size());
+			options.println("    Scanning flat entries...");
+			if (!scanDirPath("flats/", dir, unit.flatNamespaceEntries, unit.flatList))
+				return false;
+			options.printf("        %d flats.\n", unit.flatNamespaceEntries.size());
+			options.println("    Scanning texture namespace entries...");
+			if (!scanDirPath("textures/", dir, unit.textureNamespaceEntries, unit.textureList))
+				return false;
+			options.printf("        %d namespace textures.\n", unit.textureNamespaceEntries.size());
+			options.println("    Scanning hi-res entries...");
+			if (!scanDirPath("hires/", dir, unit.hiResNamespaceEntries, null))
+				return false;
+			options.printf("        %d hi-res textures.\n", unit.textureNamespaceEntries.size());
+			
+			List<String> entries;
+
+			entries = dir.getEntriesStartingWith("TEXTURES.");
+			if (entries.size() > 0)
+				options.printf("    Scanning %d TEXTURES entries...\n", entries.size());
+			for (int i = 0; i < entries.size(); i++)
+			{
+				try {
+					Textures tx = dir.getTextDataAs(entries.get(i), StandardCharsets.UTF_8, Textures.class);
+					options.printf("        Scanned TEXTURES.\n");
+					unit.textures.mergeFrom(tx);
+				} catch (IOException e) {
+					options.printf("ERROR: %s: %s\n", dir.getFilePath(), e.getMessage());
+				}
+			}
+			
+			entries = dir.getEntriesStartingWith("ANIMDEFS.");
+			if (entries.size() > 0)
+				options.printf("    Scanning %d ANIMDEFS entries...\n", entries.size());
+			for (int i = 0; i < entries.size(); i++)
+			{
+				try {
+					AnimDefs ad = dir.getTextDataAs(entries.get(i), StandardCharsets.UTF_8, AnimDefs.class);
+					options.printf("        Scanned ANIMDEFS.\n");
+					unit.animdefs.mergeFrom(ad);
+				} catch (IOException e) {
+					options.printf("ERROR: %s: %s\n", dir.getFilePath(), e.getMessage());
+				}
+			}
+			
+			entries = dir.getEntriesStartingWith("ANIMATED.");
+			if (entries.size() > 0)
+				options.printf("    Scanning %d ANIMATED entries...\n", entries.size());
+			for (int i = 0; i < entries.size(); i++)
+			{
+				try {
+					Animated an = dir.getDataAs(entries.get(i), Animated.class);
+					options.printf("        Scanned ANIMATED.\n");
+					unit.animdefs.mergeFrom(an);
+				} catch (IOException e) {
+					options.printf("ERROR: %s: %s\n", dir.getFilePath(), e.getMessage());
+				}
+			}
+			
+			entries = dir.getEntriesStartingWith("SWITCHES.");
+			if (entries.size() > 0)
+				options.printf("    Scanning %d SWITCHES entries...\n", entries.size());
+			for (int i = 0; i < entries.size(); i++)
+			{
+				try {
+					Switches sw = dir.getDataAs(entries.get(i), Switches.class);
+					options.printf("        Scanned SWITCHES.\n");
+					unit.animdefs.mergeFrom(sw);
+				} catch (IOException e) {
+					options.printf("ERROR: %s: %s\n", dir.getFilePath(), e.getMessage());
+				}
+			}
+			
+			return true;
+		}
+
+		private boolean scanDirPath(String prefix, DoomDirectory dir, HashMap<String, String> entries, List<String> list)
+		{
+			List<String> dirEntries = dir.getEntriesStartingWith(prefix);
+			for (String path : dirEntries)
+			{
+				String e = DoomDirectory.getEntryName(dir.getEntry(path));
+				if (!entries.containsKey(e))
+				{
+					entries.put(e, path);
+					if (list != null)
+						list.add(e);
+				}
+			}
+			return true;
 		}
 
 		private void readAndAddTextures(String t)
@@ -977,35 +1085,35 @@ public final class ZTExportMain
 	{
 		protected WadFile wadFile;
 		/** Patch entries. */
-		protected HashMap<String, Integer> patchEntries; 		
+		protected HashMap<String, Integer> patchNamespaceEntries; 		
 		/** Flat entries. */
-		protected HashMap<String, Integer> flatEntries;
+		protected HashMap<String, Integer> flatNamespaceEntries;
 		/** Texture entries. */
 		protected HashMap<String, Integer> textureNamespaceEntries; 
 		/** Hi-res texture entries. */
-		protected HashMap<String, Integer> hiResEntries; 
+		protected HashMap<String, Integer> hiResNamespaceEntries; 
 
 		WadUnit(WadFile file)
 		{
 			super(file.getFilePath());
 			this.wadFile = file;
-			this.patchEntries = new HashMap<>();
-			this.flatEntries = new HashMap<>();
+			this.patchNamespaceEntries = new HashMap<>();
+			this.flatNamespaceEntries = new HashMap<>();
 			this.textureNamespaceEntries = new HashMap<>();
-			this.hiResEntries = new HashMap<>();
+			this.hiResNamespaceEntries = new HashMap<>();
 		}
 
 		@Override
 		public byte[] getPatchData(String name) throws IOException
 		{
-			Integer index = patchEntries.get(name);
+			Integer index = patchNamespaceEntries.get(name);
 			return index != null ? wadFile.getData(index) : null;
 		}
 
 		@Override
 		public byte[] getFlatData(String name) throws IOException
 		{
-			Integer index = flatEntries.get(name);
+			Integer index = flatNamespaceEntries.get(name);
 			return index != null ? wadFile.getData(index) : null;
 		}
 
@@ -1019,7 +1127,7 @@ public final class ZTExportMain
 		@Override
 		public byte[] getHiResData(String name) throws IOException
 		{
-			Integer index = hiResEntries.get(name);
+			Integer index = hiResNamespaceEntries.get(name);
 			return index != null ? wadFile.getData(index) : null;
 		}
 		
@@ -1029,35 +1137,35 @@ public final class ZTExportMain
 	{
 		protected DoomPK3 pk3File;
 		/** Patch entries. */
-		protected HashMap<String, String> patchEntries; 		
+		protected HashMap<String, String> patchNamespaceEntries; 		
 		/** Flat entries. */
-		protected HashMap<String, String> flatEntries;
+		protected HashMap<String, String> flatNamespaceEntries;
 		/** Texture entries. */
 		protected HashMap<String, String> textureNamespaceEntries; 
 		/** Hi-res texture entries. */
-		protected HashMap<String, String> hiResEntries; 
+		protected HashMap<String, String> hiResNamespaceEntries; 
 
 		PK3Unit(DoomPK3 file)
 		{
 			super(file.getFilePath());
 			this.pk3File = file;
-			this.patchEntries = new HashMap<>();
-			this.flatEntries = new HashMap<>();
+			this.patchNamespaceEntries = new HashMap<>();
+			this.flatNamespaceEntries = new HashMap<>();
 			this.textureNamespaceEntries = new HashMap<>();
-			this.hiResEntries = new HashMap<>();
+			this.hiResNamespaceEntries = new HashMap<>();
 		}
 
 		@Override
 		public byte[] getPatchData(String name) throws IOException
 		{
-			String entry = patchEntries.get(name);
+			String entry = patchNamespaceEntries.get(name);
 			return entry != null ? pk3File.getData(entry) : null;
 		}
 
 		@Override
 		public byte[] getFlatData(String name) throws IOException
 		{
-			String entry = flatEntries.get(name);
+			String entry = flatNamespaceEntries.get(name);
 			return entry != null ? pk3File.getData(entry) : null;
 		}
 
@@ -1071,7 +1179,7 @@ public final class ZTExportMain
 		@Override
 		public byte[] getHiResData(String name) throws IOException
 		{
-			String entry = hiResEntries.get(name);
+			String entry = hiResNamespaceEntries.get(name);
 			return entry != null ? pk3File.getData(entry) : null;
 		}
 		
@@ -1081,35 +1189,35 @@ public final class ZTExportMain
 	{
 		protected DoomDirectory doomDir;
 		/** Patch entries. */
-		protected HashMap<String, String> patchEntries; 		
+		protected HashMap<String, String> patchNamespaceEntries; 		
 		/** Flat entries. */
-		protected HashMap<String, String> flatEntries;
+		protected HashMap<String, String> flatNamespaceEntries;
 		/** Texture entries. */
 		protected HashMap<String, String> textureNamespaceEntries; 
 		/** Hi-res texture entries. */
-		protected HashMap<String, String> hiResEntries; 
+		protected HashMap<String, String> hiResNamespaceEntries; 
 
 		DirectoryUnit(DoomDirectory file)
 		{
 			super(file.getFilePath());
 			this.doomDir = file;
-			this.patchEntries = new HashMap<>();
-			this.flatEntries = new HashMap<>();
+			this.patchNamespaceEntries = new HashMap<>();
+			this.flatNamespaceEntries = new HashMap<>();
 			this.textureNamespaceEntries = new HashMap<>();
-			this.hiResEntries = new HashMap<>();
+			this.hiResNamespaceEntries = new HashMap<>();
 		}
 
 		@Override
 		public byte[] getPatchData(String name) throws IOException
 		{
-			String path = patchEntries.get(name);
+			String path = patchNamespaceEntries.get(name);
 			return path != null ? doomDir.getData(path) : null;
 		}
 
 		@Override
 		public byte[] getFlatData(String name) throws IOException
 		{
-			String path = flatEntries.get(name);
+			String path = flatNamespaceEntries.get(name);
 			return path != null ? doomDir.getData(path) : null;
 		}
 
@@ -1123,7 +1231,7 @@ public final class ZTExportMain
 		@Override
 		public byte[] getHiResData(String name) throws IOException
 		{
-			String path = hiResEntries.get(name);
+			String path = hiResNamespaceEntries.get(name);
 			return path != null ? doomDir.getData(path) : null;
 		}
 		
@@ -1143,6 +1251,22 @@ public final class ZTExportMain
 		{
 			this.directory = dir;
 			refreshEntries();
+		}
+
+		/**
+		 * Gets the "entry name" for a File, which is just the filename itself minus extension.
+		 * @param entry the file to use.
+		 * @return the "entry name" for this ZipEntry.
+		 */
+		public static String getEntryName(File entry)
+		{
+			String name = entry.getName();
+			int pindex = name.lastIndexOf("/")+1;
+			int eindex = name.lastIndexOf(".");
+			if (eindex > -1)
+				return name.substring(pindex, eindex);
+			else
+				return name.substring(pindex);
 		}
 
 		public String getFilePath()
@@ -1165,8 +1289,13 @@ public final class ZTExportMain
 			while (!fileQueue.isEmpty())
 			{
 				File file = fileQueue.pollFirst();
-				String path = file.getPath();
-				entryList.put(path.substring(directory.getPath().length() + 1, path.length()).replace("\\", "/"), file);
+				if (file.isDirectory())
+					fileQueue.add(file);
+				else
+				{
+					String path = file.getPath();
+					entryList.put(path.substring(directory.getPath().length() + 1, path.length()).replace("\\", "/"), file);
+				}
 			}
 			this.entryTable = entryList;
 		}
