@@ -67,6 +67,7 @@ public final class DoomToolsMain
 		ObjectUtils.keyValue("wtexscan",   WTexScanMain.class),
 		ObjectUtils.keyValue("wtexlist",   WTexListMain.class),
 		ObjectUtils.keyValue("wtexport",   WTExportMain.class),
+		ObjectUtils.keyValue("ztexport",   ZTExportMain.class),
 		ObjectUtils.keyValue("wadscript",  WadScriptMain.class),
 		ObjectUtils.keyValue("decohack",   DecoHackMain.class),
 		ObjectUtils.keyValue("dmxconv",    DMXConvertMain.class),

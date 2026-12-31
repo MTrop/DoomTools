@@ -25,7 +25,6 @@ import net.mtrop.doom.struct.Lexer;
 import net.mtrop.doom.texture.Animated;
 import net.mtrop.doom.texture.Switches;
 import net.mtrop.doom.tools.ztexport.AnimDefs.FireTexture.Step;
-import net.mtrop.doom.tools.ztexport.AnimDefs.Switch.Position;
 
 
 /**
@@ -65,12 +64,30 @@ public class AnimDefs implements TextObject
 	
 	public void mergeFrom(Animated animated)
 	{
-		// TODO: Finish this.
+		for (Animated.Entry entry : animated)
+		{
+			AnimatedTexture texture;
+			if (entry.isTexture())
+				texture = createAnimatedTexture(TextureType.TEXTURE, entry.getFirstName());
+			else
+				texture = createAnimatedTexture(TextureType.FLAT, entry.getFirstName());
+			
+			Range range = new Range(entry.getLastName());
+			range.setDuration(entry.getTicks());
+			texture.setRange(range);
+		}
 	}
 	
 	public void mergeFrom(Switches switches)
 	{
-		// TODO: Finish this.
+		for (Switches.Entry entry : switches)
+		{
+			Switch swit = createSwitch(entry.getOffName());
+			Switch.Position on = new Switch.Position();
+			on.setDuration(0);
+			on.addPic(new Pic(entry.getOnName()));
+			swit.setOn(on);
+		}
 	}
 	
 	/**
@@ -380,8 +397,8 @@ public class AnimDefs implements TextObject
 		
 		for (Map.Entry<String, Switch> entry : switches.entrySet())
 		{
-			Position on = entry.getValue().getOn();
-			Position off = entry.getValue().getOff();
+			Switch.Position on = entry.getValue().getOn();
+			Switch.Position off = entry.getValue().getOff();
 			if (on != null) for (Pic frame : on.getPics())
 				if (frame.isName())
 					textureEntryPicMap.add(frame.getName().toLowerCase(), entry.getValue());
@@ -700,7 +717,7 @@ public class AnimDefs implements TextObject
 			private int durationMax;
 			private List<Pic> pics;
 
-			private Position()
+			public Position()
 			{
 				this.sound = null;
 				this.durationType = DurationType.TICS;
@@ -1906,13 +1923,13 @@ public class AnimDefs implements TextObject
 			{
 				if (matchType(Kernel.TYPE_ON))
 				{
-					Position pos = new Position();
+					Switch.Position pos = new Switch.Position();
 					parseSwitchPosition(pos);
 					swit.setOn(pos);
 				}
 				else if (matchType(Kernel.TYPE_OFF))
 				{
-					Position pos = new Position();
+					Switch.Position pos = new Switch.Position();
 					parseSwitchPosition(pos);
 					swit.setOff(pos);
 				}
@@ -1921,7 +1938,7 @@ public class AnimDefs implements TextObject
 			// fall back
 		}
 		
-		private void parseSwitchPosition(Position position)
+		private void parseSwitchPosition(Switch.Position position)
 		{
 			while (currentType(Kernel.TYPE_PIC, Kernel.TYPE_SOUND, Kernel.TYPE_TICS, Kernel.TYPE_RAND))
 			{

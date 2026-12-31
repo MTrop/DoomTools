@@ -17,6 +17,7 @@ import java.util.TreeMap;
 
 import net.mtrop.doom.object.TextObject;
 import net.mtrop.doom.struct.Lexer;
+import net.mtrop.doom.texture.TextureSet;
 import net.mtrop.doom.tools.ztexport.Textures.Component.Translation;
 
 /**
@@ -38,6 +39,27 @@ public class Textures implements TextObject
 		this.entryList = new ArrayList<>(16);
 		this.hiResMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 		this.defineMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+	}
+	
+	/**
+	 * Merges a TextureSet into this one.
+	 * @param textureSet the TextureSet object to merge.
+	 */
+	public void mergeFrom(TextureSet textureSet)
+	{
+		for (TextureSet.Texture t : textureSet)
+		{
+			Entry e = new Entry();
+			e.setName(t.getName());
+			e.setWidth(t.getWidth());
+			e.setHeight(t.getHeight());
+			for (TextureSet.Patch p : t)
+			{
+				Component c = e.createComponent(p.getName(), ComponentType.PATCH, p.getOriginX(), p.getOriginY());
+				c.setStyle(ComponentStyle.OVERLAY);
+			}
+			addEntry(e);
+		}
 	}
 	
 	/**
