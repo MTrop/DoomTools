@@ -1366,6 +1366,16 @@ public class AnimDefs implements TextObject
 			return out;
 		}
 
+		public String getEndName()
+		{
+			return endName;
+		}
+		
+		public Integer getEndAmount()
+		{
+			return endAmount;
+		}
+		
 		public DurationType getDurationType()
 		{
 			return durationType;

@@ -10,6 +10,8 @@ import java.io.Reader;
 import java.io.Writer;
 import java.util.AbstractMap.SimpleEntry;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -26,17 +28,15 @@ import net.mtrop.doom.tools.ztexport.Textures.Component.Translation;
  */
 public class Textures implements TextObject 
 {
-	private Map<String, Entry> nameMap;
-	private List<Entry> entryList;
-
+	private Map<EntryType, EntrySet> entrySetMap;
+	
 	// Deprecated TEXTURES stuff
 	private Map<String, String> hiResMap;
 	private Map<String, Map.Entry<Integer, Integer>> defineMap;
 	
 	public Textures()
 	{
-		this.nameMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-		this.entryList = new ArrayList<>(16);
+		this.entrySetMap = new HashMap<>();
 		this.hiResMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 		this.defineMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 	}
@@ -68,8 +68,9 @@ public class Textures implements TextObject
 	 */
 	public void mergeFrom(Textures textures)
 	{
-		for (Entry e : textures.entryList)
-			addEntryCopy(e);
+		for (Map.Entry<EntryType, EntrySet> entry : textures.entrySetMap.entrySet())
+			for (Entry e : entry.getValue().orderedList)
+				addEntryCopy(e);
 		for (Map.Entry<String, String> s : hiResMap.entrySet())
 			addHiResEntry(s.getKey(), s.getValue());
 		for (Map.Entry<String, Map.Entry<Integer, Integer>> s : defineMap.entrySet())
@@ -103,8 +104,10 @@ public class Textures implements TextObject
 	 */
 	public void addEntry(Entry entry)
 	{
-		nameMap.put(entry.name, entry);
-		entryList.add(entry);
+		EntrySet set;
+		if ((set = entrySetMap.get(entry.getType())) == null)
+			entrySetMap.put(entry.getType(), set = new EntrySet());
+		set.addEntry(entry);
 	}
 	
 	/**
@@ -124,54 +127,59 @@ public class Textures implements TextObject
 	 */
 	public boolean removeEntry(Entry entry)
 	{
-		Entry toRemove;
-		if ((toRemove = nameMap.remove(entry.name)) != null)
-			return entryList.remove(toRemove);
-		return false;
+		EntrySet set = entrySetMap.get(entry.getType());
+		return set != null ? set.removeEntry(entry) : false;
 	}
 	
 	/**
 	 * Gets an entry by name.
+	 * @param type the entry type.
 	 * @param name the name of the entry.
 	 * @return the corresponding entry, or null if no entry by that name.
 	 */
-	public Entry getEntryByName(String name)
+	public Entry getEntryByName(EntryType type, String name)
 	{
-		return nameMap.get(name);
+		EntrySet set = entrySetMap.get(type);
+		return set != null ? set.getEntryByName(name) : null;
 	}
 	
 	/**
 	 * Gets a range of entries by name.
+	 * @param type the entry type.
 	 * @param startName the start name.
 	 * @param endName the end name.
 	 * @return the list of entries in the range, or null if the names are not found.
 	 */
-	public List<Entry> getEntryRange(String startName, String endName)
+	public List<Entry> getEntryRange(EntryType type, String startName, String endName)
 	{
-		int start = getIndexOfName(startName);
-		int end = getIndexOfName(endName);
-		
-		if (start >= 0 && end >= 0)
-		{
-			int lo = Math.min(start, end);
-			int hi = Math.max(start, end);
-			
-			List<Entry> out = new ArrayList<>(hi - lo + 1);
-			for (int i = lo; i <= hi; i++)
-				out.add(entryList.get(i));
-			return out;
-		}
-		
-		return null;
+		EntrySet set = entrySetMap.get(type);
+		return set != null ? set.getEntryRange(startName, endName) : null;
 	}
 	
-	private int getIndexOfName(String name)
+	/**
+	 * Gets a range of entries by name.
+	 * @param type the entry type.
+	 * @param startName the start name.
+	 * @param amount the range amount.
+	 * @return the list of entries in the range, or null if the names are not found.
+	 */
+	public List<Entry> getEntryRange(EntryType type, String startName, int amount)
 	{
-		int i = 0;
-		for (i = 0; i < entryList.size(); i++)
-			if (entryList.get(i).name.equalsIgnoreCase(name))
-				return i;
-		return -1;
+		EntrySet set = entrySetMap.get(type);
+		return set != null ? set.getEntryRange(startName, amount) : null;
+	}
+	
+	/**
+	 * Gets a range of entries by name.
+	 * @param type the entry type.
+	 * @param startName the start name.
+	 * @param offset the offset from the texture entry.
+	 * @return the list of entries in the range, or null if the names are not found.
+	 */
+	public Entry getEntryOffsetFrom(EntryType type, String startName, int offset)
+	{
+		EntrySet set = entrySetMap.get(type);
+		return set != null ? set.getEntryOffsetFrom(startName, offset) : null;
 	}
 	
 	/**
@@ -240,8 +248,7 @@ public class Textures implements TextObject
 	 */
 	public void clear()
 	{
-		nameMap.clear();
-		entryList.clear();
+		entrySetMap.clear();
 		hiResMap.clear();
 		defineMap.clear();
 	}
@@ -274,9 +281,9 @@ public class Textures implements TextObject
 			writer.flush();
 		}
 		
-		for (Entry entry : entryList)
+		for (Map.Entry<EntryType, EntrySet> entry : entrySetMap.entrySet())
 		{
-			entry.writeTo(writer);
+			entry.getValue().writeTo(writer);
 			writer.append("\n");
 			writer.flush();
 		}
@@ -334,6 +341,144 @@ public class Textures implements TextObject
 		INVERSE,
 		RED,
 		CUSTOM;
+	}
+	
+	public static class EntrySet
+	{
+		private Map<String, Entry> nameMap;
+		private List<Entry> orderedList;
+		
+		private EntrySet()
+		{
+			this.nameMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+			this.orderedList = new ArrayList<>(16);
+		}
+		
+		/**
+		 * Adds an entry to this TEXTURES set.
+		 * @param entry the entry to add.
+		 */
+		public void addEntry(Entry entry)
+		{
+			nameMap.put(entry.getName(), entry);
+			orderedList.add(entry);
+		}
+
+		/**
+		 * Removes an entry from this set.
+		 * @param entry the entry to remove.
+		 * @return true if removed, false if not.
+		 */
+		public boolean removeEntry(Entry entry)
+		{
+			Entry toRemove;
+			if ((toRemove = nameMap.remove(entry.name)) != null)
+				return orderedList.remove(toRemove);
+			return false;
+		}
+
+		/**
+		 * Gets an entry by name.
+		 * @param name the name of the entry.
+		 * @return the corresponding entry, or null if no entry by that name.
+		 */
+		public Entry getEntryByName(String name)
+		{
+			return nameMap.get(name);
+		}
+
+		/**
+		 * Gets a range of entries by name.
+		 * @param startName the start name.
+		 * @param endName the end name.
+		 * @return the list of entries in the range, or null if the names are not found.
+		 */
+		public List<Entry> getEntryRange(String startName, String endName)
+		{
+			int start = getIndexOfName(startName);
+			int end = getIndexOfName(endName);
+			
+			if (start >= 0 && end >= 0)
+			{
+				int lo = Math.min(start, end);
+				int hi = Math.max(start, end);
+				
+				List<Entry> out = new ArrayList<>(hi - lo + 1);
+				for (int i = lo; i <= hi; i++)
+					out.add(orderedList.get(i));
+				return out;
+			}
+			
+			return null;
+		}
+
+		/**
+		 * Gets a range of entries by name.
+		 * @param startName the start name.
+		 * @param amount the range amount.
+		 * @return the list of entries in the range, or null if the names are not found.
+		 */
+		public List<Entry> getEntryRange(String startName, int amount)
+		{
+			int start = getIndexOfName(startName);
+			if (start >= 0)
+			{
+				int end = start + amount;
+				
+				List<Entry> out = new ArrayList<>(amount + 1);
+				for (int i = start; i <= end; i++)
+					out.add(orderedList.get(i));
+				return out;
+			}
+			
+			return null;
+		}
+
+		/**
+		 * Gets a range of entries by name.
+		 * @param startName the start name.
+		 * @param offset the offset from the texture entry.
+		 * @return the list of entries in the range, or null if the names are not found.
+		 */
+		public Entry getEntryOffsetFrom(String startName, int offset)
+		{
+			int start = getIndexOfName(startName);
+			if (start >= 0)
+			{
+				return orderedList.get(start + offset);
+			}
+			
+			return null;
+		}
+
+		private int getIndexOfName(String name)
+		{
+			int i = 0;
+			for (i = 0; i < orderedList.size(); i++)
+				if (orderedList.get(i).name.equalsIgnoreCase(name))
+					return i;
+			return -1;
+		}
+
+		/**
+		 * Clears all of the entries in this object.
+		 */
+		public void clear()
+		{
+			nameMap.clear();
+			orderedList.clear();
+		}
+
+		public void writeTo(Writer writer) throws IOException
+		{
+			for (Entry entry : orderedList)
+			{
+				entry.writeTo(writer);
+				writer.append("\n");
+				writer.flush();
+			}
+		}
+		
 	}
 
 	/**
@@ -585,6 +730,11 @@ public class Textures implements TextObject
 		public void setNoDecals(boolean noDecals)
 		{
 			this.noDecals = noDecals;
+		}
+		
+		public List<Component> getComponents()
+		{
+			return Collections.unmodifiableList(components);
 		}
 		
 	}
